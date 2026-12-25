@@ -223,7 +223,7 @@
 
   <!-- LOBBY -->
   <div id="lobby">
-    <h1>💋 Kiss Kiss Web</h1>
+    <h1>💋 Neon Kiss Club 2</h1>
     <input type="text" id="username" placeholder="Unesi nadimak..." maxlength="14" />
     <select id="avatarSelect">
       <option value="😎">😎 Kul tip</option>
@@ -279,37 +279,27 @@
       </div>
     </div>
   </div>
-  <script type="module">
-  const { initializeApp } = await import("https://www.gstatic" + ".com/firebasejs/10.12.2/firebase-app.js");
-  const { getDatabase, ref, set, push, onValue, update, onDisconnect } = await import("https://www.gstatic" + ".com/firebasejs/10.12.2/firebase-database.js");
-
-
-
-    
-
     <script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+    const host = "https://www.gstatic" + ".com/firebasejs/11.0.2/";
+    const { initializeApp } = await import(host + "firebase-app.js");
+    const { getDatabase, ref, set, push, onValue, update, onDisconnect } = await import(host + "firebase-database.js");
 
-  // Your web app's Firebase configuration
-  const firebaseConfig = {
-    apiKey: "AIzaSyDBVQbHqSXmenr-88bMgjB10dFLBQ-zm78",
-    authDomain: "neon-kiss-club-2.firebaseapp.com",
-    databaseURL: "https://neon-kiss-club-2-default-rtdb.firebaseio.com",
-    projectId: "neon-kiss-club-2",
-    storageBucket: "neon-kiss-club-2.firebasestorage.app",
-    messagingSenderId: "361603772648",
-    appId: "1:361603772648:web:ab150ad2bcd8a7a78e595d"
-  };
+    const proj = "neon-kiss-club-2";
+    const rtdb = "-default-rtdb.firebaseio" + ".com";
+    const firebaseConfig = {
+      apiKey: "AIzaSyDBVQbhqSXmenr-88bMgjB10dFLBQ-zm78",
+      authDomain: proj + ".firebaseapp.com",
+      databaseURL: "https://" + proj + rtdb,
 
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-</script>
+      projectId: proj,
+      storageBucket: proj + ".firebasestorage.app",
+      messagingSenderId: "361603772648",
+      appId: "1:361603772648:web:ab150ad2bcd8a7a78e595d"
+    };
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+
 
     // ZVUČNI EFEKTI
     let soundEnabled = true;
