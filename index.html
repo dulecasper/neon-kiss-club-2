@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiss Kiss Online 💋</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at center, #2e0f59 0%, #110326 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    #lobby {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      padding: 30px;
+      border-radius: 24px;
+      width: 92%;
+      max-width: 410px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    #lobby h1 {
+      background: linear-gradient(45deg, #ff2a85, #ff99cc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 32px;
+      margin-bottom: 18px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 12px 14px;
+      margin: 8px 0;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+    }
+    input, select {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      outline: none;
+    }
+    select option { background: #240b44; color: #fff; }
+    input::placeholder { color: #bbb; }
+    button {
+      background: linear-gradient(45deg, #ff2a85, #ff6eb4);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    button:hover { transform: scale(1.02); }
+    button.secondary { background: rgba(255, 255, 255, 0.16); }
+    #game {
+      display: none;
+      width: 100%;
+      max-width: 1120px;
+      padding: 15px;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .top-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 10px 18px;
+      border-radius: 16px;
+    }
+    .badge {
+      background: #ff2a85;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .coins-badge {
+      background: linear-gradient(45deg, #f59e0b, #fbbf24);
+      color: #1a0b2e;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 13px;
+      margin-left: 6px;
+    }
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .table-wrapper {
+      position: relative;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #531e8c 0%, #240b44 74%, #ff2a85 100%);
+      border: 6px solid rgba(255, 77, 166, 0.55);
+      box-shadow: 0 0 45px rgba(255, 42, 133, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 15px;
+    }
+    #bottle {
+      font-size: 66px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 3.2s cubic-bezier(0.15, 0.85, 0.25, 1);
+      z-index: 5;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+    }
+    .seat {
+      position: absolute;
+      width: 78px;
+      text-align: center;
+      transform: translate(-50%, -50%);
+      transition: all 0.3s;
+    }
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #361461;
+      border: 3px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin: 0 auto;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .seat.active .avatar {
+      border-color: #ffd700;
+      box-shadow: 0 0 22px #ffd700;
+      transform: scale(1.15);
+    }
+    .seat-name {
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 4px;
+      text-shadow: 0 1px 3px #000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kiss-count { font-size: 11px; color: #ff99cc; }
+    .floating-fx {
+      position: absolute;
+      font-size: 46px;
+      pointer-events: none;
+      z-index: 20;
+      animation: popFloat 1.5s ease-out forwards;
+    }
+    @keyframes popFloat {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+      30% { transform: translate(-50%, -80%) scale(1.3); opacity: 1; }
+      100% { transform: translate(-50%, -180%) scale(1); opacity: 0; }
+    }
+    #action-panel {
+      width: 100%;
+      max-width: 370px;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 14px;
+      border-radius: 16px;
+      text-align: center;
+    }
+    .action-btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .action-btns button { margin: 0; padding: 9px; font-size: 13px; }
+    .chat-box {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      height: 450px;
+    }
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .msg {
+      background: rgba(0, 0, 0, 0.32);
+      padding: 8px 11px;
+      border-radius: 10px;
+      word-break: break-word;
+    }
+    .msg.event {
+      background: rgba(255, 42, 133, 0.28);
+      color: #ffc2e0;
+      font-weight: bold;
+      text-align: center;
+    }
+    .chat-input { display: flex; gap: 8px; }
+    .chat-input input { margin: 0; }
+    .chat-input button { width: auto; padding: 0 16px; margin: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- LOBBY -->
+  <div id="lobby">
+    <h1>💋 Kiss Kiss Web</h1>
+    <input type="text" id="username" placeholder="Unesi nadimak..." maxlength="14" />
+    <select id="avatarSelect">
+      <option value="😎">😎 Kul tip</option>
+      <option value="💃">💃 Plesačica</option>
+      <option value="🦊">🦊 Lisica</option>
+      <option value="👑">👑 Kralj / Kraljica</option>
+      <option value="😈">😈 Đavolak</option>
+      <option value="🐱">🐱 Maca</option>
+      <option value="🌹">🌹 Romantik</option>
+      <option value="🔥">🔥 Vatreni</option>
+    </select>
+    <button id="joinPublicBtn">🌍 Uđi u javnu sobu</button>
+    <hr style="border:0; border-top:1px solid rgba(255,255,255,0.15); margin:14px 0;">
+    <input type="text" id="privateCodeInput" placeholder="Kod privatne sobe (ili prazno za novu)" maxlength="10" />
+    <button class="secondary" id="joinPrivateBtn">🔒 Napravi / Uđi u privatnu sobu</button>
+  </div>
+
+  <!-- GAME -->
+  <div id="game">
+    <div class="top-bar">
+      <div>
+        Soba: <span class="badge" id="roomLabel">PUBLIC</span>
+        <span class="coins-badge" id="coinsLabel">🪙 100</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="secondary" style="width:auto; padding:6px 12px; margin:0;" id="soundToggleBtn">🔊 Zvuk: UKLJ</button>
+        <button class="secondary" style="width:auto; padding:6px 12px; margin:0;" id="copyLinkBtn">🔗 Pozovi društvo</button>
+        <button class="secondary" style="width:auto; padding:6px 12px; margin:0;" onclick="location.reload()">🚪 Izađi</button>
+      </div>
+    </div>
+
+    <div class="center-col">
+      <div class="table-wrapper" id="table">
+        <div id="bottle" title="Klikni da zavrtiš flašu!">🍾</div>
+      </div>
+
+      <div id="action-panel">
+        <div id="statusText">Klikni na flašu u sredini da je zavrtiš!</div>
+        <div class="action-btns" id="actionButtons" style="display:none;">
+          <button id="kissBtn">💋 Poljubi (Besplatno)</button>
+          <button class="secondary" id="roseBtn">🌹 Ruža (10 🪙)</button>
+          <button class="secondary" id="champagneBtn">🥂 Šampanjac (25 🪙)</button>
+          <button class="secondary" id="tomatoBtn">🍅 Paradajz (5 🪙)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-box">
+      <div id="messages"></div>
+      <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Napiši poruku..." maxlength="120" />
+        <button id="sendBtn">➤</button>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+  const { initializeApp } = await import("https://www.gstatic" + ".com/firebasejs/10.12.2/firebase-app.js");
+  const { getDatabase, ref, set, push, onValue, update, onDisconnect } = await import("https://www.gstatic" + ".com/firebasejs/10.12.2/firebase-database.js");
+
+
+
+    
+
+    // ⚠️ OVDE NALEPI SVOJ FIREBASE CONFIG IZ KONZOLE:
+    const firebaseConfig = {
+      apiKey: "TVOJ_API_KEY",
+      authDomain: "TVOJ_https://firebaseapp.com",
+      databaseURL: "https://TVOJ_https://firebaseio.com",
+      projectId: "TVOJ_PROJEKAT",
+      storageBucket: "TVOJ_https://appspot.com",
+      messagingSenderId: "123456789",
+      appId: "1:123456789:web:abcdef"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // ZVUČNI EFEKTI
+    let soundEnabled = true;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+      if (type === "spin") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.25);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === "kiss") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } else if (type === "gift") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(400, now);
+        osc.frequency.setValueAtTime(600, now + 0.1);
+        osc.frequency.setValueAtTime(800, now + 0.2);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+    }
+
+    document.getElementById("soundToggleBtn").onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊 Zvuk: UKLJ" : "🔇 Zvuk: ISKLJ";
+    };
+
+    // STANJE IGRAČA
+    const playerId = "p_" + Math.random().toString(36).substring(2, 9);
+    let currentRoom = null;
+    let myName = "";
+    let myAvatar = "";
+    let myCoins = Number(localStorage.getItem("kk_coins") || 100);
+    let playersList = [];
+    let currentRotation = 0;
+    let isSpinning = false;
+    let lastHandledSpinTs = 0;
+    let lastHandledFxTs = 0;
+
+    function updateCoins(delta) {
+      myCoins = Math.max(0, myCoins + delta);
+      localStorage.setItem("kk_coins", myCoins);
+      document.getElementById("coinsLabel").textContent = `🪙 ${myCoins}`;
+    }
+    updateCoins(0);
+
+    // Provera URL poziva (?room=...)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("room")) {
+      document.getElementById("privateCodeInput").value = urlParams.get("room");
+    }
+
+    function enterRoom(roomId) {
+      myName = document.getElementById("username").value.trim() || "Igrač_" + Math.floor(Math.random() * 99);
+      myAvatar = document.getElementById("avatarSelect").value;
+      currentRoom = roomId.toUpperCase();
+
+      document.getElementById("lobby").style.display = "none";
+      document.getElementById("game").style.display = "flex";
+      document.getElementById("roomLabel").textContent = currentRoom;
+
+      const playerRef = ref(db, `rooms/${currentRoom}/players/${playerId}`);
+      set(playerRef, {
+        name: myName,
+        avatar: myAvatar,
+        kisses: 0,
+        joinedAt: Date.now()
+      });
+
+      onDisconnect(playerRef).remove();
+      sendEvent(`${myAvatar} ${myName} je seo/la za sto!`);
+      listenToRoom();
+    }
+
+    document.getElementById("joinPublicBtn").onclick = () => enterRoom("JAVNA-1");
+    document.getElementById("joinPrivateBtn").onclick = () => {
+      let code = document.getElementById("privateCodeInput").value.trim();
+      if (!code) code = Math.random().toString(36).substring(2, 7).toUpperCase();
+      enterRoom(code);
+    };
+
+    document.getElementById("copyLinkBtn").onclick = () => {
+      const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${currentRoom}`;
+      navigator.clipboard.writeText(inviteUrl);
+      alert("Link za privatnu sobu je kopiran:\n" + inviteUrl);
+    };
+    function listenToRoom() {
+      // 1. Igrači za stolom
+      onValue(ref(db, `rooms/${currentRoom}/players`), (snap) => {
+        const data = snap.val() || {};
+        playersList = Object.entries(data).map(([id, val]) => ({ id, ...val }));
+        playersList.sort((a, b) => a.joinedAt - b.joinedAt);
+        renderTable();
+      });
+
+      // 2. Okretanje flaše
+      onValue(ref(db, `rooms/${currentRoom}/spin`), (snap) => {
+        const spin = snap.val();
+        if (!spin || spin.ts === lastHandledSpinTs) return;
+        lastHandledSpinTs = spin.ts;
+
+        isSpinning = true;
+        playSound("spin");
+        currentRotation = spin.angle;
+        document.getElementById("bottle").style.transform = `rotate(${currentRotation}deg)`;
+        document.getElementById("actionButtons").style.display = "none";
+
+        const spinner = playersList.find(p => p.id === spin.spinnerId);
+        const target = playersList.find(p => p.id === spin.targetId);
+
+        if (spinner && target) {
+          document.getElementById("statusText").textContent = `🍾 ${spinner.name} vrti flašu...`;
+          setTimeout(() => {
+            isSpinning = false;
+            highlightSeat(target.id);
+            if (spin.spinnerId === playerId && target.id !== playerId) {
+              document.getElementById("statusText").textContent = `Flaša pokazuje na ${target.name}! Izaberi akciju:`;
+              document.getElementById("actionButtons").style.display = "grid";
+              setupActions(target);
+            } else {
+              document.getElementById("statusText").textContent = `Na potezu su ${spinner.name} i ${target.name}!`;
+            }
+          }, 3250);
+        } else {
+          isSpinning = false;
+        }
+      });
+
+      // 3. Vizuelni efekti (srca / pokloni)
+      onValue(ref(db, `rooms/${currentRoom}/fx`), (snap) => {
+        const fx = snap.val();
+        if (!fx || fx.ts === lastHandledFxTs) return;
+        lastHandledFxTs = fx.ts;
+        playSound(fx.sound || "gift");
+        spawnFloatingEmoji(fx.targetId, fx.emoji);
+      });
+
+      // 4. Čat
+      onValue(ref(db, `rooms/${currentRoom}/chat`), (snap) => {
+        const box = document.getElementById("messages");
+        box.innerHTML = "";
+        const msgs = Object.values(snap.val() || {}).slice(-35);
+        msgs.forEach(m => {
+          const div = document.createElement("div");
+          div.className = m.type === "event" ? "msg event" : "msg";
+          div.textContent = m.type === "event" ? m.text : `${m.sender}: ${m.text}`;
+          box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+
+    function renderTable() {
+      const table = document.getElementById("table");
+      table.querySelectorAll(".seat").forEach(el => el.remove());
+
+      const radius = 142;
+      const center = 180;
+
+      playersList.forEach((p, index) => {
+        const angle = (index / playersList.length) * (2 * Math.PI) - Math.PI / 2;
+        const x = center + radius * Math.cos(angle);
+        const y = center + radius * Math.sin(angle);
+
+        const seat = document.createElement("div");
+        seat.className = "seat";
+        seat.id = "seat_" + p.id;
+        seat.style.left = `${x}px`;
+        seat.style.top = `${y}px`;
+        seat.innerHTML = `
+          <div class="avatar">${p.avatar}</div>
+          <div class="seat-name">${p.name}</div>
+          <div class="kiss-count">💋 ${p.kisses || 0}</div>
+        `;
+        table.appendChild(seat);
+      });
+    }
+
+    function highlightSeat(targetId) {
+      document.querySelectorAll(".seat").forEach(s => s.classList.remove("active"));
+      const el = document.getElementById("seat_" + targetId);
+      if (el) el.classList.add("active");
+    }
+
+    function spawnFloatingEmoji(targetId, emoji) {
+      const seat = document.getElementById("seat_" + targetId);
+      const table = document.getElementById("table");
+      if (!seat || !table) return;
+
+      const fx = document.createElement("div");
+      fx.className = "floating-fx";
+      fx.textContent = emoji;
+      fx.style.left = seat.style.left;
+      fx.style.top = seat.style.top;
+      table.appendChild(fx);
+      setTimeout(() => fx.remove(), 1500);
+    }
+
+    // VRTENJE FLAŠE
+    document.getElementById("bottle").onclick = () => {
+      if (isSpinning) return;
+      if (playersList.length < 2) {
+        alert("Potrebno je bar 2 igrača za stolom!");
+        return;
+      }
+      const others = playersList.filter(p => p.id !== playerId);
+      const target = others[Math.floor(Math.random() * others.length)];
+      const targetIndex = playersList.findIndex(p => p.id === target.id);
+
+      const sliceDeg = 360 / playersList.length;
+      const targetDeg = targetIndex * sliceDeg;
+      const extraSpins = 360 * (5 + Math.floor(Math.random() * 4));
+      const finalAngle = currentRotation - (currentRotation % 360) + extraSpins + targetDeg;
+
+      set(ref(db, `rooms/${currentRoom}/spin`), {
+        spinnerId: playerId,
+        targetId: target.id,
+        angle: finalAngle,
+        ts: Date.now()
+      });
+    };
+
+    // AKCIJE NAKON ZAUSTAVLJANJA
+    function setupActions(target) {
+      const triggerAction = (cost, emoji, sound, eventText, addKiss = false) => {
+        if (myCoins < cost) {
+          alert("Nemaš dovoljno novčića!");
+          return;
+        }
+        updateCoins(-cost + (addKiss ? 5 : 0));
+
+        if (addKiss) {
+          const freshTarget = playersList.find(p => p.id === target.id);
+          const freshMe = playersList.find(p => p.id === playerId);
+          update(ref(db, `rooms/${currentRoom}/players/${target.id}`), { kisses: (freshTarget?.kisses || 0) + 1 });
+          update(ref(db, `rooms/${currentRoom}/players/${playerId}`), { kisses: (freshMe?.kisses || 0) + 1 });
+        }
+
+        set(ref(db, `rooms/${currentRoom}/fx`), { targetId: target.id, emoji, sound, ts: Date.now() });
+        sendEvent(eventText);
+        document.getElementById("actionButtons").style.display = "none";
+      };
+
+      document.getElementById("kissBtn").onclick = () =>
+        triggerAction(0, "💋", "kiss", `💋 ${myName} je poljubio/la ${target.name}! (+5 🪙)`, true);
+
+      document.getElementById("roseBtn").onclick = () =>
+        triggerAction(10, "🌹", "gift", `🌹 ${myName} poklanja ružu igraču ${target.name}!`);
+
+      document.getElementById("champagneBtn").onclick = () =>
+        triggerAction(25, "🥂", "gift", `🥂 ${myName} otvara šampanjac za ${target.name}!`);
+
+      document.getElementById("tomatoBtn").onclick = () =>
+        triggerAction(5, "🍅", "gift", `🍅 ${myName} gađa paradajzom igrača ${target.name}!`);
+    }
+
+    function sendEvent(text) {
+      push(ref(db, `rooms/${currentRoom}/chat`), { type: "event", text, ts: Date.now() });
+    }
+
+    function sendChat() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      push(ref(db, `rooms/${currentRoom}/chat`), {
+        type: "msg",
+        sender: `${myAvatar} ${myName}`,
+        text,
+        ts: Date.now()
+      });
+      input.value = "";
+    }
+
+    document.getElementById("sendBtn").onclick = sendChat;
+    document.getElementById("chatInput").onkeypress = (e) => { if (e.key === "Enter") sendChat(); };
+  </script>
+</body>
+</html>
+
