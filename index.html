@@ -123,9 +123,9 @@
         <span class="timer-pill">🕒 8d 16č</span>
       </div>
     </div>
-    <!-- CENTRALNI STO ZA 10 IGRAČA (VELIKE SLIKE KAO NA SLICI) -->
+        <!-- CENTRALNI STO ZA 12 IGRAČA (KAO KISS KISS) -->
     <div class="game-arena">
-      <!-- GORNJI RED: 4 VELIKE SLIKE -->
+      <!-- GORNJI RED: 4 MESTA -->
       <div class="seats-row-4">
         <div class="seat" data-seat="0"></div>
         <div class="seat" data-seat="1"></div>
@@ -133,9 +133,12 @@
         <div class="seat" data-seat="3"></div>
       </div>
 
-      <!-- SREDNJI RED: 1 LEVO | FLAŠA U CENTRU | 1 DESNO -->
-      <div class="seats-row-mid">
-        <div class="seat" data-seat="4"></div>
+      <!-- SREDNJI DEO: 2 LEVO | FLAŠA U CENTRU | 2 DESNO -->
+      <div class="seats-mid-grid">
+        <div class="side-col">
+          <div class="seat" data-seat="4"></div>
+          <div class="seat" data-seat="5"></div>
+        </div>
 
         <div class="center-bottle-zone">
           <svg id="bottleSpinner" class="bottle-graphic" viewBox="0 0 64 160" onclick="document.getElementById('btnSpin').click()">
@@ -159,36 +162,42 @@
             <text x="32" y="120" font-size="7" font-weight="bold" text-anchor="middle" fill="#fde047">CLUB</text>
             <rect x="17" y="60" width="3" height="80" rx="1.5" fill="rgba(255,255,255,0.35)"/>
           </svg>
-          <div id="tableStatusText" class="status-caption">Sačekajte...</div>
+          <div id="tableStatusText" class="status-caption">Klikni na flašu da zavrtiš</div>
           <button id="btnSpin" class="spin-btn">Zavrti</button>
         </div>
 
-        <div class="seat" data-seat="5"></div>
+        <div class="side-col">
+          <div class="seat" data-seat="6"></div>
+          <div class="seat" data-seat="7"></div>
+        </div>
       </div>
 
-      <!-- DONJI RED: 4 VELIKE SLIKE -->
+      <!-- DONJI RED: 4 MESTA -->
       <div class="seats-row-4">
-        <div class="seat" data-seat="6"></div>
-        <div class="seat" data-seat="7"></div>
         <div class="seat" data-seat="8"></div>
         <div class="seat" data-seat="9"></div>
+        <div class="seat" data-seat="10"></div>
+        <div class="seat" data-seat="11"></div>
       </div>
 
       <div id="giftAnimationLayer" class="gift-layer"></div>
     </div>
 
+    <!-- ČAT PRI DNU EKRANA SA STRELICOM ZA SKRIVANJE (^) -->
     <div class="bottom-chat-wrapper">
       <div id="chatFeed" class="chat-feed"></div>
 
       <form id="chatForm" class="bottom-bar">
         <div class="input-wrap">
-          <input type="text" id="chatInput" placeholder="Poruka" maxlength="180" autocomplete="off" />
+          <input type="text" id="chatInput" placeholder="Pritisni da pišeš u četu" maxlength="180" autocomplete="off" />
           <span class="emoji-btn">😊</span>
         </div>
-        <button type="button" id="btnQuickGift" class="icon-action gift-action" title="Pošalji poklon za sto">🧁</button>
-        <button type="submit" class="icon-action send-action" title="Pošalji poruku">➤</button>
+        <button type="button" id="btnQuickGift" class="icon-action gift-action" title="Pošalji poklon">🧁</button>
+        <button type="button" id="btnToggleChat" class="icon-action" onclick="document.getElementById('chatFeed').classList.toggle('collapsed')" title="Sakrij/Prikaži čat">⌄</button>
+        <button type="submit" class="icon-action send-action" title="Pošalji poruku">↑</button>
       </form>
     </div>
+
   </section>
 
       <script>
