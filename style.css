@@ -126,7 +126,7 @@ button:active { transform: scale(0.96); }
   position: fixed;
   left: 10px;
   bottom: 8px;
-  width: 390px;
+  width: 520px;
   max-width: calc(100vw - 20px);
   display: flex;
   flex-direction: column;
@@ -134,7 +134,7 @@ button:active { transform: scale(0.96); }
   z-index: 25;
 }
 
-.chat-feed { max-height: 155px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; transition: max-height 0.25s ease; }
+.chat-feed { max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; transition: max-height 0.25s ease; }
 .chat-feed.collapsed { max-height: 0; overflow: hidden; }
 
 .chat-bubble {
@@ -151,8 +151,8 @@ button:active { transform: scale(0.96); }
   border: 1px solid rgba(163, 230, 53, 0.55);
 }
 
-.chat-ava { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
-.chat-content { flex: 1; font-size: 0.82rem; }
+.chat-ava { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+.chat-content { flex: 1; font-size: 0.96rem; }
 .chat-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
 .chat-nick { font-weight: 800; color: #bef264; font-size: 0.82rem; }
 .lvl-tag { background: #fef3c7; color: #78350f; font-size: 0.65rem; padding: 1px 6px; border-radius: 8px; font-weight: 800; }
