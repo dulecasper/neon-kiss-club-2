@@ -168,15 +168,14 @@
     </div>
   </section>
 
-    <script>
+      <script>
     const DB_URL = "https://neon-kiss-club-2-default-rtdb.firebaseio.com";
-    const BOSS_PASS = "skafikafnjak";
+    const BOSS_PASS = "skafiskafnjak";
     const BOSS_AVATAR = "badges/boss(Tvoj carski BOSS grb).jpg";
 
     let currentUser = null;
     let logoTapCount = 0;
     let currentBottleDeg = 0;
-    let lastGiftTs = 0;
 
     function showScreen(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -185,9 +184,9 @@
 
     // 1. GODINE (18+)
     document.getElementById("btnVerifyAge").onclick = function() {
-      const d = parseInt(document.getElementById("ageDay").value, 10);
-      const m = parseInt(document.getElementById("ageMonth").value, 10);
-      const y = parseInt(document.getElementById("ageYear").value, 10);
+      const d = Number(document.getElementById("ageDay").value);
+      const m = Number(document.getElementById("ageMonth").value);
+      const y = Number(document.getElementById("ageYear").value);
       const err = document.getElementById("ageError");
 
       if (!d || !m || !y || y < 1930 || y > 2026) {
@@ -197,9 +196,7 @@
       const birth = new Date(y, m - 1, d);
       const today = new Date();
       let age = today.getFullYear() - birth.getFullYear();
-      if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) {
-        age--;
-      }
+      if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age--;
       if (age < 18) {
         err.textContent = "Pristup je dozvoljen samo osobama starijim od 18 godina.";
         return;
@@ -221,7 +218,7 @@
         document.getElementById("loginError").textContent = "Pogrešna BOSS lozinka!";
         return;
       }
-      const bossProfile = {
+      const boss = {
         uid: "boss_duki",
         name: "BOSS",
         photo: BOSS_AVATAR,
@@ -233,39 +230,21 @@
         diamonds: 999999999
       };
       try {
-        await fetch(DB_URL + "/players/boss_duki.json", {
-          method: "PATCH",
-          body: JSON.stringify(bossProfile)
-        });
+        await fetch(DB_URL + "/players/boss_duki.json", { method: "PATCH", body: JSON.stringify(boss) });
       } catch (e) {}
-      enterLobby(bossProfile);
+      enterLobby(boss);
     };
 
     // 3. GOOGLE PRIJAVA
     window.handleGoogleLogin = async function(response) {
       try {
-        const base64Url = response.credential.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const payload = JSON.parse(decodeURIComponent(escape(window.atob(base64))));
+        const payload = JSON.parse(decodeURIComponent(escape(window.atob(response.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))));
         const uid = "g_" + payload.sub;
         const res = await fetch(DB_URL + "/players/" + uid + ".json");
         let data = await res.json();
         if (!data) {
-          data = {
-            uid: uid,
-            name: payload.name || "Član",
-            photo: payload.picture || "ai-icon.png",
-            isBoss: false,
-            rankId: 1,
-            level: 1,
-            coins: 3000,
-            hearts: 0,
-            diamonds: 10
-          };
-          await fetch(DB_URL + "/players/" + uid + ".json", {
-            method: "PUT",
-            body: JSON.stringify(data)
-          });
+          data = { uid: uid, name: payload.name || "Član", photo: payload.picture || "ai-icon.png", isBoss: false, rankId: 1, level: 1, coins: 3000, hearts: 0, diamonds: 10 };
+          await fetch(DB_URL + "/players/" + uid + ".json", { method: "PUT", body: JSON.stringify(data) });
         }
         enterLobby(data);
       } catch (e) {
@@ -273,29 +252,17 @@
       }
     };
 
-    // 4. LOBI
-    function formatStat(val, isBoss) {
-      return isBoss ? "∞" : Number(val || 0).toLocaleString("sr-RS");
-    }
-
+    // 4. LOBI I SOBA
     function enterLobby(user) {
       currentUser = user;
       document.getElementById("lobbyName").textContent = user.name;
       document.getElementById("lobbyAvatar").src = user.photo || "ai-icon.png";
-      const ring = document.getElementById("lobbyFrame");
-      const badge = document.getElementById("lobbyRank");
-      if (user.isBoss) {
-        ring.classList.add("boss-ring");
-        badge.classList.add("boss-badge");
-        badge.textContent = "👑 CARSKI BOSS (Nivo 99)";
-      } else {
-        ring.classList.remove("boss-ring");
-        badge.classList.remove("boss-badge");
-        badge.textContent = "Član • Nivo " + (user.level || 1);
-      }
-      document.getElementById("lobbyCoins").textContent = formatStat(user.coins, user.isBoss);
-      document.getElementById("lobbyHearts").textContent = formatStat(user.hearts, user.isBoss);
-      document.getElementById("lobbyDiamonds").textContent = formatStat(user.diamonds, user.isBoss);
+      document.getElementById("lobbyFrame").className = user.isBoss ? "avatar-ring boss-ring" : "avatar-ring";
+      document.getElementById("lobbyRank").className = user.isBoss ? "rank-badge boss-badge" : "rank-badge";
+      document.getElementById("lobbyRank").textContent = user.isBoss ? "👑 CARSKI BOSS (Nivo 99)" : "Član • Nivo " + (user.level || 1);
+      document.getElementById("lobbyCoins").textContent = user.isBoss ? "∞" : Number(user.coins || 0).toLocaleString("sr-RS");
+      document.getElementById("lobbyHearts").textContent = user.isBoss ? "∞" : Number(user.hearts || 0).toLocaleString("sr-RS");
+      document.getElementById("lobbyDiamonds").textContent = user.isBoss ? "∞" : Number(user.diamonds || 0).toLocaleString("sr-RS");
       showScreen("screenLobby");
     }
 
@@ -307,49 +274,21 @@
       showScreen("screenLogin");
     };
 
-    // 5. SOBA ZA IGRU
     document.getElementById("btnEnterRoom").onclick = async function() {
       if (!currentUser) return;
-      document.getElementById("hudCoins").textContent = formatStat(currentUser.coins, currentUser.isBoss);
-      document.getElementById("hudHearts").textContent = formatStat(currentUser.hearts, currentUser.isBoss);
-      document.getElementById("hudDiamonds").textContent = formatStat(currentUser.diamonds, currentUser.isBoss);
-
-      const res = await fetch(DB_URL + "/room1/seats.json");
-      const seats = (await res.json()) || {};
-      let mySeat = currentUser.isBoss ? 0 : -1;
-      if (mySeat === -1) {
-        for (let i = 1; i < 10; i++) {
-          if (!seats[i]) { mySeat = i; break; }
-        }
-      }
-      if (mySeat !== -1) {
-        await fetch(DB_URL + "/room1/seats/" + mySeat + ".json", {
-          method: "PUT",
-          body: JSON.stringify({
-            uid: currentUser.uid,
-            name: currentUser.name,
-            photo: currentUser.photo,
-            isBoss: !!currentUser.isBoss,
-            hearts: currentUser.isBoss ? "∞" : (currentUser.hearts || 0)
-          })
-        });
-      }
+      document.getElementById("hudCoins").textContent = currentUser.isBoss ? "∞" : currentUser.coins;
+      document.getElementById("hudHearts").textContent = currentUser.isBoss ? "∞" : currentUser.hearts;
+      document.getElementById("hudDiamonds").textContent = currentUser.isBoss ? "∞" : currentUser.diamonds;
+      const seat = currentUser.isBoss ? 0 : 1;
+      await fetch(DB_URL + "/room1/seats/" + seat + ".json", {
+        method: "PUT",
+        body: JSON.stringify({ uid: currentUser.uid, name: currentUser.name, photo: currentUser.photo, isBoss: !!currentUser.isBoss, hearts: currentUser.isBoss ? "∞" : 0 })
+      });
       showScreen("screenRoom");
       syncRoom();
     };
 
-    document.getElementById("btnExitRoom").onclick = async function() {
-      if (currentUser) {
-        const res = await fetch(DB_URL + "/room1/seats.json");
-        const seats = (await res.json()) || {};
-        for (const idx of Object.keys(seats)) {
-          if (seats[idx] && seats[idx].uid === currentUser.uid) {
-            await fetch(DB_URL + "/room1/seats/" + idx + ".json", { method: "DELETE" });
-          }
-        }
-      }
-      showScreen("screenLobby");
-    };
+    document.getElementById("btnExitRoom").onclick = function() { showScreen("screenLobby"); };
 
     async function syncRoom() {
       if (!document.getElementById("screenRoom").classList.contains("active")) return;
@@ -358,29 +297,21 @@
         const room = (await res.json()) || {};
         const seats = room.seats || {};
         document.querySelectorAll(".seat").forEach(el => {
-          const idx = el.getAttribute("data-seat");
-          const p = seats[idx];
+          const p = seats[el.getAttribute("data-seat")];
           if (!p) { el.className = "seat"; el.innerHTML = ""; return; }
           el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
-          el.innerHTML = (p.isBoss ? '<span class="seat-crown">👑</span>' : '') +
-            '<img class="player-pic" src="' + p.photo + '" alt="" />' +
-            '<span class="seat-label">' + p.name + '</span>' +
-            '<span class="seat-hearts-badge">❤️ ' + p.hearts + '</span>';
+          el.innerHTML = (p.isBoss ? '<span class="seat-crown">👑</span>' : '') + '<img class="player-pic" src="' + p.photo + '"><span class="seat-label">' + p.name + '</span><span class="seat-hearts-badge">❤️ ' + p.hearts + '</span>';
         });
         if (room.bottle) {
           document.getElementById("bottleSpinner").style.transform = "rotate(" + room.bottle.deg + "deg)";
           document.getElementById("tableStatusText").textContent = room.bottle.spinner + " je zavrteo/la flašu!";
         }
         const feed = document.getElementById("chatFeed");
-        const msgs = room.chat ? Object.values(room.chat).slice(-25) : [];
         feed.innerHTML = "";
-        msgs.forEach(m => {
+        (room.chat ? Object.values(room.chat).slice(-25) : []).forEach(m => {
           const div = document.createElement("div");
           div.className = m.isBoss ? "chat-bubble boss-bubble" : "chat-bubble";
-          div.innerHTML = '<img class="chat-ava" src="' + m.photo + '" alt="" />' +
-            '<div class="chat-content"><div class="chat-meta"><span class="chat-nick">' +
-            (m.isBoss ? '👑 ' + m.name : m.name) + '</span><span class="lvl-tag">' +
-            (m.isBoss ? 'BOSS' : m.level + ' niv.') + '</span></div><div class="chat-text">' + m.text + '</div></div>';
+          div.innerHTML = '<img class="chat-ava" src="' + m.photo + '"><div class="chat-content"><div class="chat-meta"><span class="chat-nick">' + (m.isBoss ? '👑 ' + m.name : m.name) + '</span><span class="lvl-tag">' + (m.isBoss ? 'BOSS' : m.level + ' niv.') + '</span></div><div class="chat-text">' + m.text + '</div></div>';
           feed.appendChild(div);
         });
         feed.scrollTop = feed.scrollHeight;
@@ -391,19 +322,11 @@
     document.getElementById("btnSpin").onclick = async function() {
       if (!currentUser) return;
       currentBottleDeg += 720 + Math.floor(Math.random() * 360);
-      await fetch(DB_URL + "/room1/bottle.json", {
-        method: "PUT",
-        body: JSON.stringify({ deg: currentBottleDeg, spinner: currentUser.name, ts: Date.now() })
-      });
+      await fetch(DB_URL + "/room1/bottle.json", { method: "PUT", body: JSON.stringify({ deg: currentBottleDeg, spinner: currentUser.name, ts: Date.now() }) });
       syncRoom();
     };
 
-    document.getElementById("btnQuickGift").onclick = async function() {
-      if (!currentUser) return;
-      await fetch(DB_URL + "/room1/giftEvent.json", {
-        method: "PUT",
-        body: JSON.stringify({ sender: currentUser.name, emoji: "🧁", ts: Date.now() })
-      });
+    document.getElementById("btnQuickGift").onclick = function() {
       const layer = document.getElementById("giftAnimationLayer");
       for (let i = 0; i < 6; i++) {
         const cup = document.createElement("div");
@@ -419,28 +342,25 @@
     document.getElementById("chatForm").onsubmit = async function(e) {
       e.preventDefault();
       const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text || !currentUser) return;
+      if (!input.value.trim() || !currentUser) return;
+      const txt = input.value.trim();
       input.value = "";
-    document.getElementById("chatForm").onsubmit = async function(e) {
-      e.preventDefault();
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text || !currentUser) return;
-      input.value = "";
-      await fetch(DB_URL + "/room1/chat.json", {
+            await fetch(DB_URL + "/room1/chat.json", {
         method: "POST",
         body: JSON.stringify({
           name: currentUser.name,
           photo: currentUser.photo,
           level: currentUser.level || 1,
           isBoss: !!currentUser.isBoss,
-          text: text,
+          text: txt,
           ts: Date.now()
         })
       });
+
       syncRoom();
     };
   </script>
 </body>
 </html>
+
+      
