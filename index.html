@@ -281,6 +281,33 @@
         </div>
       </div>
     </div>
+    <!-- FULL-SCREEN MINI-IGRA VOĆKICE -->
+    <div id="modalSlots" class="full-modal hidden">
+      <div class="modal-header">
+        <h2>🎰 NEON VOĆKICE</h2>
+        <button type="button" class="btn-close-modal" onclick="document.getElementById('modalSlots').classList.add('hidden')">✖ Zatvori</button>
+      </div>
+
+      <div class="slot-machine-box">
+        <div class="slot-balance">Stanje: 🪙 <span id="slotCoinsDisplay">0</span></div>
+
+        <div class="slot-reels">
+          <div id="reel1" class="reel-cell">🍒</div>
+          <div id="reel2" class="reel-cell">7️⃣</div>
+          <div id="reel3" class="reel-cell">🍋</div>
+        </div>
+
+        <div class="slot-bets">
+          <button type="button" class="bet-btn active-bet" onclick="setSlotBet(50, this)">50</button>
+          <button type="button" class="bet-btn" onclick="setSlotBet(100, this)">100</button>
+          <button type="button" class="bet-btn" onclick="setSlotBet(500, this)">500</button>
+          <button type="button" class="bet-btn" onclick="setSlotBet(1000, this)">1000</button>
+        </div>
+
+        <button type="button" id="btnSpinSlots" class="btn-gold" style="width:100%;font-size:1.1rem;padding:14px;">🎰 POKRENI</button>
+        <div id="slotResultMsg" class="slot-msg"></div>
+      </div>
+    </div>
 
   </section>
 
@@ -590,6 +617,80 @@ badge: BOSS_BADGE,
         body: JSON.stringify({ ip: ip, until: until, bannedAt: Date.now() })
       });
       msg.textContent = "🚫 IP adresa " + ip + " je banovana (" + (days === "permanent" ? "TRAJNO" : days + " dana") + ")!";
+    };
+    // === 🎰 MINI-IGRA VOĆKICE ===
+    let currentSlotBet = 50;
+    const slotSymbols = ["🍒", "🍋", "🍇", "🍉", "🔔", "💎", "7️⃣", "🍀"];
+
+
+    window.setSlotBet = function(amount, btn) {
+      currentSlotBet = amount;
+      document.querySelectorAll(".bet-btn").forEach(b => b.classList.remove("active-bet"));
+      btn.classList.add("active-bet");
+    };
+
+    document.getElementById("btnMenuSlots").onclick = function() {
+      if (!currentUser) return;
+      document.getElementById("modalMenu").classList.add("hidden");
+      document.getElementById("slotCoinsDisplay").textContent = currentUser.isBoss ? "∞" : Number(currentUser.coins || 0).toLocaleString("sr-RS");
+      document.getElementById("slotResultMsg").textContent = "";
+      document.getElementById("modalSlots").classList.remove("hidden");
+    };
+
+    document.getElementById("btnSpinSlots").onclick = async function() {
+      if (!currentUser) return;
+      const msg = document.getElementById("slotResultMsg");
+      const btn = document.getElementById("btnSpinSlots");
+
+      if (!currentUser.isBoss && (Number(currentUser.coins) || 0) < currentSlotBet) {
+        msg.style.color = "#f87171";
+        msg.textContent = "❌ Nemate dovoljno poena za ovu rundu!";
+        return;
+      }
+
+      btn.disabled = true;
+      msg.style.color = "#fbbf24";
+      msg.textContent = "Vrti se...";
+
+      const r1 = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
+      const r2 = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
+      const r3 = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
+
+      setTimeout(async () => {
+        document.getElementById("reel1").textContent = r1;
+        document.getElementById("reel2").textContent = r2;
+        document.getElementById("reel3").textContent = r3;
+
+        let win = 0;
+        if (r1 === "7️⃣" && r2 === "7️⃣" && r3 === "7️⃣") {
+          win = currentSlotBet * 20;
+          msg.style.color = "#fde047";
+          msg.textContent = "🎉 TRI SEDMICE! Osvojili ste +" + win + " 🪙!";
+        } else if (r1 === r2 && r2 === r3) {
+          win = currentSlotBet * 5;
+          msg.style.color = "#4ade80";
+          msg.textContent = "🔥 3 ISTA! Osvojili ste +" + win + " 🪙!";
+        } else if (r1 === r2 || r2 === r3 || r1 === r3) {
+          win = currentSlotBet * 2;
+          msg.style.color = "#38bdf8";
+          msg.textContent = "✨ 2 ISTA! Osvojili ste +" + win + " 🪙!";
+        } else {
+          msg.style.color = "#94a3b8";
+          msg.textContent = "Bez poklapanja. Pokušajte ponovo!";
+        }
+
+        if (!currentUser.isBoss) {
+          currentUser.coins = Math.max(0, (Number(currentUser.coins) || 0) - currentSlotBet + win);
+          localStorage.setItem("nkc_saved_user", JSON.stringify(currentUser));
+          document.getElementById("slotCoinsDisplay").textContent = Number(currentUser.coins).toLocaleString("sr-RS");
+          document.getElementById("hudCoins").textContent = Number(currentUser.coins).toLocaleString("sr-RS");
+          await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
+            method: "PATCH",
+            body: JSON.stringify({ coins: currentUser.coins })
+          });
+        }
+        btn.disabled = false;
+      }, 450);
     };
 
   </script>
