@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Neon Kiss Club</title>
   <link rel="stylesheet" href="style.css" />
-  <script src="https://google.com/gsi/client" async defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
@@ -24,15 +24,14 @@
     </div>
   </section>
 
-  <!-- 2. EKRAN: ORIGINALNA PRIJAVA (GOOGLE + KLASIČNA + 5x KLIK BOSS) -->
+  <!-- 2. EKRAN: PRIJAVA (SAMO GOOGLE + TAJNI 5x KLIK ZA BOSS) -->
   <section id="screenLogin" class="screen">
     <div class="auth-card login-box">
       <h1 id="secretBossLogo" class="neon-title">💋 NEON KISS CLUB</h1>
-      <p class="auth-sub">Prijavi se ili napravi nalog</p>
+      <p class="auth-sub">Prijavi se putem Google naloga da uđeš u klub</p>
 
-      <!-- PRAVO GOOGLE DUGME -->
       <div id="g_id_onload"
-           data-client_id="https://googleusercontent.com"
+           data-client_id="581900662400-5gorvecml9jogdqsa9ocomp2gcpkm597.apps.googleusercontent.com"
            data-callback="handleGoogleLogin"
            data-auto_prompt="false">
       </div>
@@ -46,32 +45,9 @@
            style="display:flex;justify-content:center;margin-bottom:14px;">
       </div>
 
-      <div class="divider-txt">— ili klasična prijava —</div>
-
-      <div class="form-group">
-        <label>Nadimak u klubu:</label>
-        <input type="text" id="classicNick" placeholder="Upiši svoje ime..." maxlength="24" />
-      </div>
-
-      <div class="form-group">
-        <label>Pol (automatski prilagođava rangove):</label>
-        <select id="classicGender">
-          <option value="M">Muško (Male)</option>
-          <option value="F">Žensko (Female)</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Lozinka (izaberi svoju šifru):</label>
-        <input type="password" id="classicPass" placeholder="Upiši lozinku..." />
-      </div>
-
-      <button id="btnClassicLogin" class="btn-pink">📝 UĐI KAO ČLAN (+3.000 🪙)</button>
-
       <a href="neon-kiss-club.apk" class="apk-link" download>⬇ Preuzmi Android Aplikaciju (.apk)</a>
 
-      <!-- TAJNI BOSS ULAZ (pojavljuje se tek posle 5 klikova na 💋 NEON KISS CLUB) -->
-      <div id="secretBossBox" class="boss-secret hidden">
+      <div id="secretBossBox" class="boss-secret" style="display: none;">
         <input type="password" id="bossPassInput" placeholder="Unesi tajnu BOSS šifru..." />
         <button id="btnBossLogin" class="btn-gold">👑 UĐI KAO BOSS (∞)</button>
       </div>
