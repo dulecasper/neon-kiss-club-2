@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Neon Kiss Club</title>
   <link rel="stylesheet" href="style.css" />
+  <script src="https://google.com" async defer></script>
 </head>
 <body>
 
   <!-- 1. EKRAN: PROVERA DATUMA ROĐENJA (18+) -->
   <section id="screenAge" class="screen active">
     <div class="auth-card">
-      <h1 class="neon-title">NEON KISS CLUB</h1>
+      <h1 class="neon-title">💋 NEON KISS CLUB</h1>
       <p class="auth-sub">Potvrdite datum rođenja za ulazak (18+)</p>
       <div class="age-row">
         <input type="number" id="ageDay" placeholder="Dan" min="1" max="31" />
@@ -23,21 +24,58 @@
     </div>
   </section>
 
-  <!-- 2. EKRAN: PRIJAVA (GOOGLE + TAJNI 5x KLIK ZA BOSS) -->
+  <!-- 2. EKRAN: ORIGINALNA PRIJAVA (GOOGLE + KLASIČNA + 5x KLIK BOSS) -->
   <section id="screenLogin" class="screen">
-    <div class="auth-card">
-      <h1 id="secretBossLogo" class="neon-title">NEON KISS CLUB</h1>
-      <p class="auth-sub">Uđi u klub, zavrti flašu i osvoji poljupce</p>
+    <div class="auth-card login-box">
+      <h1 id="secretBossLogo" class="neon-title">💋 NEON KISS CLUB</h1>
+      <p class="auth-sub">Prijavi se ili napravi nalog</p>
 
-      <button id="btnGoogleLogin" class="btn-google">
-        🔵 Prijavi se putem Google-a
-      </button>
-
-      <!-- Skriveni BOSS ulaz (otvara se tek na 5 klikova na naslov iznad) -->
-      <div id="secretBossBox" class="boss-secret hidden">
-        <input type="password" id="bossPassInput" placeholder="BOSS lozinka..." />
-        <button id="btnBossLogin" class="btn-gold">👑 Uđi kao BOSS</button>
+      <!-- PRAVO GOOGLE DUGME -->
+      <div id="g_id_onload"
+           data-client_id="https://googleusercontent.com"
+           data-callback="handleGoogleLogin"
+           data-auto_prompt="false">
       </div>
+      <div class="g_id_signin"
+           data-type="standard"
+           data-size="large"
+           data-theme="filled_black"
+           data-text="signin_with"
+           data-shape="pill"
+           data-width="280"
+           style="display:flex;justify-content:center;margin-bottom:14px;">
+      </div>
+
+      <div class="divider-txt">— ili klasična prijava —</div>
+
+      <div class="form-group">
+        <label>Nadimak u klubu:</label>
+        <input type="text" id="classicNick" placeholder="Upiši svoje ime..." maxlength="24" />
+      </div>
+
+      <div class="form-group">
+        <label>Pol (automatski prilagođava rangove):</label>
+        <select id="classicGender">
+          <option value="M">Muško (Male)</option>
+          <option value="F">Žensko (Female)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Lozinka (izaberi svoju šifru):</label>
+        <input type="password" id="classicPass" placeholder="Upiši lozinku..." />
+      </div>
+
+      <button id="btnClassicLogin" class="btn-pink">📝 UĐI KAO ČLAN (+3.000 🪙)</button>
+
+      <a href="neon-kiss-club.apk" class="apk-link" download>⬇ Preuzmi Android Aplikaciju (.apk)</a>
+
+      <!-- TAJNI BOSS ULAZ (pojavljuje se tek posle 5 klikova na 💋 NEON KISS CLUB) -->
+      <div id="secretBossBox" class="boss-secret hidden">
+        <input type="password" id="bossPassInput" placeholder="Unesi tajnu BOSS šifru..." />
+        <button id="btnBossLogin" class="btn-gold">👑 UĐI KAO BOSS (∞)</button>
+      </div>
+
       <p id="loginError" class="err-msg"></p>
     </div>
   </section>
@@ -45,7 +83,7 @@
   <!-- 3. EKRAN: LOBI / PROFIL -->
   <section id="screenLobby" class="screen">
     <div class="lobby-top">
-      <span class="brand-txt">NEON KISS CLUB</span>
+      <span class="brand-txt">💋 NEON KISS CLUB</span>
       <button id="btnLogout" class="btn-small">Odjavi se</button>
     </div>
 
@@ -77,7 +115,6 @@
 
   <!-- 4. EKRAN: SOBA ZA IGRU -->
   <section id="screenRoom" class="screen room-screen">
-    <!-- GORNJA STATUS TRAKA -->
     <header class="hud-top">
       <div class="hud-pill coins-pill">
         <span class="coin-ico">🪙</span>
@@ -103,7 +140,6 @@
       <button id="btnExitRoom" class="hud-power-btn" title="Nazad u profil">⏻</button>
     </header>
 
-    <!-- DRUGA TRAKA: DOGAĐAJI I ALBUM -->
     <div class="hud-sub">
       <button class="sub-btn events-btn">Događaji ›</button>
       <div class="album-bar">
@@ -112,7 +148,6 @@
       </div>
     </div>
 
-    <!-- CENTRALNI STO ZA 10 IGRAČA -->
     <div class="game-arena">
       <div class="seats-row-4">
         <div class="seat" data-seat="0"></div>
@@ -143,7 +178,6 @@
       <div id="giftAnimationLayer" class="gift-layer"></div>
     </div>
 
-    <!-- ČAT PRI DNU EKRANA -->
     <div class="bottom-chat-wrapper">
       <div id="chatFeed" class="chat-feed"></div>
 
@@ -157,7 +191,6 @@
       </form>
     </div>
   </section>
-
 
   <script src="app.js"></script>
 </body>
