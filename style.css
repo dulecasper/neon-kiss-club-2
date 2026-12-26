@@ -94,14 +94,6 @@ button:active {
   font-size: 1rem;
 }
 
-.btn-google {
-  width: 100%;
-  padding: 13px;
-  background: #fff;
-  color: #111;
-  font-size: 0.95rem;
-}
-
 .boss-secret {
   margin-top: 16px;
   padding-top: 14px;
@@ -123,6 +115,15 @@ button:active {
   font-size: 0.85rem;
   margin-top: 10px;
   min-height: 18px;
+}
+
+.apk-link {
+  display: block;
+  margin-top: 14px;
+  color: #38bdf8;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 /* LOBI */
@@ -199,12 +200,19 @@ button:active {
   color: #ffd700;
 }
 
-/* SOBA ZA IGRU (DIZAJN KAO SA SLIKE) */
+/* SOBA ZA IGRU - PREKO CELOG EKRANA + ČAT U DONJEM UGLU */
 .room-screen.active {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 14px;
+  overflow: hidden;
   justify-content: space-between;
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 8px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(236, 72, 153, 0.22) 0%, rgba(88, 28, 135, 0.48) 45%, rgba(9, 4, 18, 0.96) 100%),
+    linear-gradient(135deg, #1b092b 0%, #090312 100%);
 }
 
 .hud-top {
@@ -212,137 +220,20 @@ button:active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-}
-
-.hud-pill {
-  background: rgba(18, 9, 32, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 22px;
-  padding: 4px 6px 4px 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  font-size: 0.9rem;
-}
-
-.plus-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #f59e0b;
-  color: #000;
-  font-weight: 900;
-  font-size: 1rem;
-}
-
-.hud-center-group {
-  display: flex;
-  align-items: center;
-  background: rgba(25, 12, 44, 0.9);
-  border-radius: 20px;
-  padding: 4px 10px;
-  gap: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.hud-mini {
-  text-align: center;
-  line-height: 1.1;
-  font-size: 0.78rem;
-}
-
-.hud-mini small {
-  display: block;
-  color: #a78bfa;
-  font-size: 0.65rem;
-}
-
-.hud-results-btn {
-  background: linear-gradient(180deg, #7e22ce, #4c1d95);
-  color: #fff;
-  padding: 4px 10px;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 0.7rem;
-}
-
-.hud-power-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(18, 9, 32, 0.9);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  font-size: 1.1rem;
-}
-
-/* DRUGA TRAKA: DOGAĐAJI I ALBUM */
-.hud-sub {
-  width: 100%;
-  display: flex;
   gap: 8px;
-  margin: 6px 0;
-}
-
-.sub-btn {
-  background: rgba(35, 16, 62, 0.9);
-  color: #fff;
-  padding: 6px 12px;
-  border-radius: 16px;
-  font-size: 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.album-bar {
-  flex: 1;
-  background: linear-gradient(90deg, #6b21a8, #be185d);
-  border-radius: 16px;
-  padding: 6px 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.timer-pill {
-  background: #e11d48;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-size: 0.72rem;
-}
-
-/* SOBA ZA IGRU - IDENTIČAN KISS KISS RASPORED SA VELIKIM SLIKAMA I ČATOM */
-.room-screen.active {
-  justify-content: space-between;
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 6px;
-  background: radial-gradient(circle at 50% 35%, #3b1847 0%, #1c0b24 55%, #0d0512 100%);
-}
-
-.hud-top {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
+  z-index: 10;
 }
 
 .hud-pill {
   background: rgba(18, 9, 32, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 215, 0, 0.35);
   border-radius: 22px;
-  padding: 4px 6px 4px 10px;
+  padding: 5px 8px 5px 12px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 .plus-btn {
@@ -360,70 +251,71 @@ button:active {
   align-items: center;
   background: rgba(25, 12, 44, 0.92);
   border-radius: 20px;
-  padding: 4px 10px;
-  gap: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 4px 14px;
+  gap: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .hud-mini {
   text-align: center;
   line-height: 1.1;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
 }
 
 .hud-mini small {
   display: block;
   color: #c084fc;
-  font-size: 0.65rem;
+  font-size: 0.68rem;
 }
 
 .hud-results-btn {
-  background: linear-gradient(180deg, #7e22ce, #4c1d95);
+  background: linear-gradient(180deg, #9333ea, #581c87);
   color: #fff;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
 }
 
 .hud-power-btn {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: rgba(18, 9, 32, 0.95);
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   font-size: 1.1rem;
 }
 
-/* DRUGA TRAKA: DOGAĐAJI I ALBUM */
 .hud-sub {
   width: 100%;
+  max-width: 680px;
   display: flex;
-  gap: 6px;
-  margin: 5px 0;
+  gap: 8px;
+  margin: 4px auto;
+  z-index: 10;
 }
 
 .sub-btn {
   background: rgba(35, 16, 62, 0.92);
   color: #fff;
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-radius: 16px;
-  font-size: 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.82rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .album-bar {
   flex: 1;
   background: linear-gradient(90deg, #6b21a8, #be185d);
   border-radius: 16px;
-  padding: 6px 12px;
+  padding: 6px 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
 }
 
@@ -431,39 +323,44 @@ button:active {
   background: #e11d48;
   padding: 2px 8px;
   border-radius: 10px;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
 }
 
-/* ARENA SA 10 VELIKIH KVADRATNIH SLIKA (4 GORE, 2 SREDINA, 4 DOLE) */
 .game-arena {
   position: relative;
   width: 100%;
+  max-width: 560px;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 2px 0;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto;
+  z-index: 2;
 }
 
 .seats-row-4 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
+  gap: 10px;
 }
 
 .seats-row-mid {
   display: grid;
   grid-template-columns: 1fr 2fr 1fr;
-  gap: 5px;
+  gap: 10px;
   align-items: center;
 }
 
 .seat {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1.05;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  max-width: 105px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.16);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -473,36 +370,36 @@ button:active {
 .seat.filled {
   border: 2px solid #c084fc;
   background: #1a0b2e;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
 }
 
 .seat.boss-seat {
   border: 2.5px solid #ffd700;
-  box-shadow: 0 0 16px rgba(255, 215, 0, 0.8), inset 0 0 8px rgba(255, 215, 0, 0.45);
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.85), inset 0 0 8px rgba(255, 215, 0, 0.45);
 }
 
 .seat img.player-pic {
   width: 100%;
   height: 100%;
-  border-radius: 12px;
+  border-radius: 13px;
   object-fit: cover;
 }
 
 .seat-crown {
   position: absolute;
-  top: -11px;
-  right: -5px;
-  font-size: 1.2rem;
+  top: -12px;
+  right: -6px;
+  font-size: 1.25rem;
   filter: drop-shadow(0 2px 4px #000);
   z-index: 3;
 }
 
 .seat-hearts-badge {
   position: absolute;
-  bottom: -6px;
+  bottom: -7px;
   background: linear-gradient(90deg, #ec4899, #8b5cf6);
   color: #fff;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 800;
   padding: 1px 8px;
   border-radius: 10px;
@@ -512,11 +409,11 @@ button:active {
 
 .seat-label {
   position: absolute;
-  bottom: 8px;
-  background: rgba(0, 0, 0, 0.65);
-  padding: 1px 6px;
+  bottom: 9px;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 1px 7px;
   border-radius: 6px;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   max-width: 90%;
   overflow: hidden;
@@ -524,7 +421,6 @@ button:active {
   white-space: nowrap;
 }
 
-/* CENTAR SA FLAŠOM IZMEĐU LEVE I DESNE SLIKE */
 .center-bottle-zone {
   text-align: center;
   display: flex;
@@ -534,41 +430,40 @@ button:active {
 }
 
 .bottle-graphic {
-  width: 38px;
-  height: 92px;
+  width: 44px;
+  height: 106px;
   transition: transform 2.6s cubic-bezier(0.18, 0.85, 0.32, 1);
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75));
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8));
   cursor: pointer;
 }
 
 .status-caption {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: #fff;
   text-shadow: 0 1px 4px #000;
-  margin: 3px 0 5px;
+  margin: 4px 0 6px;
 }
 
 .spin-btn {
   background: linear-gradient(90deg, #ff2a85, #9333ea);
   color: #fff;
-  padding: 4px 16px;
+  padding: 5px 18px;
   border-radius: 14px;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
 }
 
-/* ANIMACIJA POKLONA */
 .gift-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  z-index: 10;
+  z-index: 15;
 }
 
 .flying-cupcake {
   position: absolute;
-  font-size: 2.3rem;
+  font-size: 2.4rem;
   animation: flyGift 1.5s ease-out forwards;
 }
 
@@ -578,20 +473,24 @@ button:active {
   100% { transform: scale(0.9) translateY(-40px); opacity: 0; }
 }
 
-/* ČAT IDENTIČAN KAO SA SLIKE (TAMNO-ZLATNI OKVIRI, BEDŽEVI I DONJA TRAKA) */
 .bottom-chat-wrapper {
-  width: 100%;
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  width: 340px;
+  max-width: calc(100vw - 24px);
   display: flex;
   flex-direction: column;
   gap: 6px;
+  z-index: 20;
 }
 
 .chat-feed {
-  height: 165px;
+  height: 160px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   padding: 2px;
 }
 
@@ -600,15 +499,15 @@ button:active {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  background: linear-gradient(180deg, rgba(48, 30, 32, 0.92), rgba(28, 17, 22, 0.95));
+  background: linear-gradient(180deg, rgba(48, 30, 32, 0.9), rgba(28, 17, 22, 0.94));
   border-radius: 12px;
-  padding: 7px 10px;
+  padding: 6px 10px;
   border: 1.5px solid rgba(180, 130, 70, 0.45);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
 }
 
 .chat-bubble.boss-bubble {
-  background: linear-gradient(180deg, rgba(68, 42, 24, 0.95), rgba(36, 20, 16, 0.96));
+  background: linear-gradient(180deg, rgba(68, 42, 24, 0.94), rgba(36, 20, 16, 0.96));
   border: 1.5px solid #d97706;
 }
 
@@ -617,13 +516,13 @@ button:active {
   position: absolute;
   top: 4px;
   right: 8px;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   opacity: 0.85;
 }
 
 .chat-ava {
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   border-radius: 8px;
   object-fit: cover;
   border: 1px solid rgba(255, 255, 255, 0.25);
@@ -632,28 +531,27 @@ button:active {
 
 .chat-content {
   flex: 1;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
 }
 
 .chat-meta {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 5px;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .chat-nick {
   font-weight: 800;
   color: #fbbf24;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
 }
 
 .lvl-tag {
   background: linear-gradient(90deg, #10b981, #059669);
   color: #fff;
-  font-size: 0.68rem;
-  padding: 1px 7px;
+  font-size: 0.65rem;
+  padding: 1px 6px;
   border-radius: 10px;
   font-weight: 800;
 }
@@ -664,7 +562,6 @@ button:active {
   word-break: break-word;
 }
 
-/* DONJA TRAKA SA POLJEM ZA PORUKU */
 .bottom-bar {
   width: 100%;
   display: flex;
@@ -681,40 +578,30 @@ button:active {
 
 .input-wrap input {
   border-radius: 22px;
-  padding: 10px 36px 10px 14px;
+  padding: 9px 34px 9px 14px;
   background: rgba(18, 10, 26, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .emoji-btn {
   position: absolute;
-  right: 12px;
-  font-size: 1.1rem;
+  right: 10px;
+  font-size: 1.05rem;
 }
 
 .icon-action {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: rgba(30, 15, 52, 0.95);
   color: #fff;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .gift-action {
   background: linear-gradient(135deg, #ec4899, #f59e0b);
 }
-
-.apk-link {
-  display: block;
-  margin-top: 14px;
-  color: #38bdf8;
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
