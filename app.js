@@ -1,6 +1,6 @@
 // === PODEŠAVANJA ===
 const DB_URL = "https://neon-kiss-club-2-default-rtdb.firebaseio.com";
-const BOSS_PASSWORDS = ["skafikafnjak"];
+const BOSS_PASSWORDS = ["skafiskafnjak"];
 const BOSS_AVATAR = "badges/boss(Tvoj carski BOSS grb).jpg";
 
 let currentUser = null;
