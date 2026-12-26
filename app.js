@@ -325,3 +325,6 @@ document.getElementById("chatForm").addEventListener("submit", async e => {
   });
   syncRoom();
 });
+window.onerror = function(msg, url, line) {
+  alert("Greška u redu " + line + ": " + msg);
+};
