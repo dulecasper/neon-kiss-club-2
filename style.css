@@ -572,3 +572,43 @@ button:active {
 .gift-action {
   background: linear-gradient(135deg, #ec4899, #f59e0b);
 }
+/* DODATAK ZA ORIGINALNU FORMU PRIJAVE */
+.divider-txt {
+  text-align: center;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+  margin-bottom: 12px;
+}
+
+.form-group {
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.82rem;
+  color: #e9d5ff;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #581c87;
+  background: #140824;
+  color: #fff;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.apk-link {
+  display: block;
+  margin-top: 14px;
+  color: #38bdf8;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
