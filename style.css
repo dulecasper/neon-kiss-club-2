@@ -69,7 +69,7 @@ button:active { transform: scale(0.96); }
     linear-gradient(180deg, #0f172a 0%, #020617 100%);
 }
 
-.hud-top { width: 100%; max-width: 760px; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.hud-top { width: 100%; max-width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
 .hud-pill { background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 22px; padding: 4px 6px 4px 10px; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.9rem; }
 .plus-btn { width: 24px; height: 24px; border-radius: 50%; background: #f59e0b; color: #000; font-weight: 900; font-size: 1rem; }
 .hud-center-group { display: flex; align-items: center; background: rgba(15, 23, 42, 0.92); border-radius: 20px; padding: 4px 12px; gap: 12px; border: 1px solid rgba(255, 255, 255, 0.15); }
@@ -78,13 +78,13 @@ button:active { transform: scale(0.96); }
 .hud-results-btn { background: linear-gradient(180deg, #7e22ce, #4c1d95); color: #fff; padding: 4px 10px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; }
 .hud-power-btn { width: 36px; height: 36px; border-radius: 50%; background: rgba(15, 23, 42, 0.95); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); font-size: 1.1rem; }
 
-.hud-sub { width: 100%; max-width: 760px; display: flex; gap: 8px; margin-bottom: 8px; }
+.hud-sub { width: 100%; max-width: 100%; display: flex; gap: 8px; margin-bottom: 8px; }
 .sub-btn { background: rgba(30, 41, 59, 0.92); color: #fff; padding: 6px 14px; border-radius: 16px; font-size: 0.8rem; border: 1px solid rgba(255, 255, 255, 0.18); }
 .album-bar { flex: 1; background: linear-gradient(90deg, #1d4ed8, #7e22ce); border-radius: 16px; padding: 6px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700; }
 .timer-pill { background: #e11d48; padding: 2px 8px; border-radius: 10px; font-size: 0.72rem; }
 
 /* 12 MESTA OKO STOLA (4 GORE, 2 LEVO, 2 DESNO, 4 DOLE) */
-.game-arena { position: relative; width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 8px; margin: 0 auto; }
+.game-arena { position: relative; width: 100%; max-width: 100%; display: flex; flex-direction: column; gap: 14px; margin: 0 auto; }
 .seats-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .seats-mid-grid { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; align-items: center; }
 .side-col { display: flex; flex-direction: column; gap: 8px; }
@@ -134,7 +134,7 @@ button:active { transform: scale(0.96); }
   z-index: 25;
 }
 
-.chat-feed { max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; transition: max-height 0.25s ease; }
+.chat-feed { max-height: 138px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; transition: max-height 0.25s ease; }
 .chat-feed.collapsed { max-height: 0; overflow: hidden; }
 
 .chat-bubble {
