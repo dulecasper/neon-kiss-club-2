@@ -1,18 +1,19 @@
-// === GLOBALNO STANJE ===
-let currentUser = null;
-let logoTapCount = 0;
-let currentBottleDeg = 0;
-
+// === PODEŠAVANJA ===
+const DB_URL = "https://firebaseio.com";
 const BOSS_PASSWORDS = ["skafikafnjak", "duki123", "BOSS2026", "neonboss"];
 const BOSS_AVATAR = "badges/boss(Tvoj carski BOSS grb).jpg";
 
-// === PROMENA EKRANA ===
-function showScreen(screenId) {
+let currentUser = null;
+let logoTapCount = 0;
+let currentBottleDeg = 0;
+let lastGiftTs = 0;
+
+function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(screenId).classList.add("active");
+  document.getElementById(id).classList.add("active");
 }
 
-// === 1. PROVERA DATUMA ROĐENJA (18+) ===
+// === 1. PROVERA GODINA (18+) ===
 if (localStorage.getItem("nkc_age_verified") === "true") {
   showScreen("screenLogin");
 }
@@ -52,7 +53,7 @@ document.getElementById("secretBossLogo").addEventListener("click", () => {
   }
 });
 
-document.getElementById("btnBossLogin").addEventListener("click", () => {
+document.getElementById("btnBossLogin").addEventListener("click", async () => {
   const pass = document.getElementById("bossPassInput").value.trim();
   if (!BOSS_PASSWORDS.includes(pass)) {
     document.getElementById("loginError").textContent = "Pogrešna BOSS lozinka!";
@@ -71,39 +72,44 @@ document.getElementById("btnBossLogin").addEventListener("click", () => {
     diamonds: 999999999
   };
 
-  db.ref("players/boss_duki").update(bossProfile);
+  await fetch(`${DB_URL}/players/boss_duki.json`, {
+    method: "PATCH",
+    body: JSON.stringify(bossProfile)
+  });
+
   enterLobby(bossProfile);
 });
 
-// === GOOGLE PRIJAVA ZA OSTALE ČLANOVE ===
-document.getElementById("btnGoogleLogin").addEventListener("click", () => {
-  const provider = new firebase.auth.GoogleAuthProvider();
-  auth.signInWithPopup(provider)
-    .then(res => {
-      const u = res.user;
-      const playerRef = db.ref("players/" + u.uid);
-      playerRef.once("value", snap => {
-        let data = snap.val();
-        if (!data) {
-          data = {
-            uid: u.uid,
-            name: u.displayName || "Igrač",
-            photo: u.photoURL || "ai-icon.png",
-            isBoss: false,
-            rankId: 1,
-            level: 1,
-            coins: 500,
-            hearts: 0,
-            diamonds: 10
-          };
-          playerRef.set(data);
-        }
-        enterLobby(data);
-      });
-    })
-    .catch(err => {
-      document.getElementById("loginError").textContent = "Greška pri prijavi: " + err.message;
+// === PRIJAVA ZA ČLANOVE ===
+document.getElementById("btnGoogleLogin").addEventListener("click", async () => {
+  const nick = prompt("Unesite vaš nadimak za ulazak u klub:");
+  if (!nick || !nick.trim()) return;
+
+  const cleanNick = nick.trim();
+  const uid = "player_" + cleanNick.toLowerCase().replace(/[^a-z0-9]/g, "_");
+
+  const res = await fetch(`${DB_URL}/players/${uid}.json`);
+  let data = await res.json();
+
+  if (!data) {
+    data = {
+      uid: uid,
+      name: cleanNick,
+      photo: "ai-icon.png",
+      isBoss: false,
+      rankId: 1,
+      level: 1,
+      coins: 500,
+      hearts: 0,
+      diamonds: 10
+    };
+    await fetch(`${DB_URL}/players/${uid}.json`, {
+      method: "PUT",
+      body: JSON.stringify(data)
     });
+  }
+
+  enterLobby(data);
 });
 
 // === 3. LOBI / PROFIL ===
@@ -138,166 +144,181 @@ function enterLobby(user) {
 
 document.getElementById("btnLogout").addEventListener("click", () => {
   currentUser = null;
-  auth.signOut().catch(() => {});
   showScreen("screenLogin");
 });
 
 // === 4. ULAZAK U SOBU I SINHRONIZACIJA STOLA ===
-document.getElementById("btnEnterRoom").addEventListener("click", () => {
+document.getElementById("btnEnterRoom").addEventListener("click", async () => {
   if (!currentUser) return;
 
   document.getElementById("hudCoins").textContent = formatStat(currentUser.coins, currentUser.isBoss);
   document.getElementById("hudHearts").textContent = formatStat(currentUser.hearts, currentUser.isBoss);
   document.getElementById("hudDiamonds").textContent = formatStat(currentUser.diamonds, currentUser.isBoss);
 
-  db.ref("room1/seats").once("value", snap => {
-    const seats = snap.val() || {};
-    let mySeat = currentUser.isBoss ? 0 : -1;
+  const res = await fetch(`${DB_URL}/room1/seats.json`);
+  const seats = (await res.json()) || {};
+  let mySeat = currentUser.isBoss ? 0 : -1;
 
-    if (mySeat === -1) {
-      for (let i = 1; i < 10; i++) {
-        if (!seats[i]) {
-          mySeat = i;
-          break;
-        }
+  if (mySeat === -1) {
+    for (let i = 1; i < 10; i++) {
+      if (!seats[i]) {
+        mySeat = i;
+        break;
       }
     }
+  }
 
-    if (mySeat !== -1) {
-      const seatRef = db.ref("room1/seats/" + mySeat);
-      seatRef.set({
+  if (mySeat !== -1) {
+    await fetch(`${DB_URL}/room1/seats/${mySeat}.json`, {
+      method: "PUT",
+      body: JSON.stringify({
         uid: currentUser.uid,
         name: currentUser.name,
         photo: currentUser.photo,
         isBoss: !!currentUser.isBoss,
         hearts: currentUser.isBoss ? "∞" : (currentUser.hearts || 0)
-      });
-      seatRef.onDisconnect().remove();
-    }
-  });
+      })
+    });
+  }
 
   showScreen("screenRoom");
+  syncRoom();
 });
 
-document.getElementById("btnExitRoom").addEventListener("click", () => {
+document.getElementById("btnExitRoom").addEventListener("click", async () => {
   if (currentUser) {
-    db.ref("room1/seats").once("value", snap => {
-      const seats = snap.val() || {};
-      Object.keys(seats).forEach(idx => {
-        if (seats[idx] && seats[idx].uid === currentUser.uid) {
-          db.ref("room1/seats/" + idx).remove();
-        }
-      });
-    });
+    const res = await fetch(`${DB_URL}/room1/seats.json`);
+    const seats = (await res.json()) || {};
+    for (const idx of Object.keys(seats)) {
+      if (seats[idx] && seats[idx].uid === currentUser.uid) {
+        await fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "DELETE" });
+      }
+    }
   }
   showScreen("screenLobby");
 });
 
-// Iscrtavanje 10 mesta oko stola (bez treperenja!)
-db.ref("room1/seats").on("value", snap => {
-  const seats = snap.val() || {};
-  document.querySelectorAll(".seat").forEach(el => {
-    const idx = el.getAttribute("data-seat");
-    const p = seats[idx];
+// === SINHRONIZACIJA STOLA, FLAŠE, POKLONA I ČATA ===
+async function syncRoom() {
+  if (!document.getElementById("screenRoom").classList.contains("active")) return;
 
-    if (!p) {
-      el.className = "seat";
-      el.innerHTML = "";
-      return;
+  try {
+    const res = await fetch(`${DB_URL}/room1.json`);
+    const room = (await res.json()) || {};
+
+    const seats = room.seats || {};
+    document.querySelectorAll(".seat").forEach(el => {
+      const idx = el.getAttribute("data-seat");
+      const p = seats[idx];
+      if (!p) {
+        el.className = "seat";
+        el.innerHTML = "";
+        return;
+      }
+      el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
+      el.innerHTML = `
+        ${p.isBoss ? '<span class="seat-crown">👑</span>' : ''}
+        <img class="player-pic" src="${p.photo}" alt="${p.name}" />
+        <span class="seat-label">${p.name}</span>
+        <span class="seat-hearts-badge">❤️ ${p.hearts}</span>
+      `;
+    });
+
+    if (room.bottle) {
+      document.getElementById("bottleSpinner").style.transform = `rotate(${room.bottle.deg}deg)`;
+      document.getElementById("tableStatusText").textContent = `${room.bottle.spinner} je zavrteo/la flašu!`;
     }
 
-    el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
-    el.innerHTML = `
-      ${p.isBoss ? '<span class="seat-crown">👑</span>' : ''}
-      <img class="player-pic" src="${p.photo}" alt="${p.name}" />
-      <span class="seat-label">${p.name}</span>
-      <span class="seat-hearts-badge">❤️ ${p.hearts}</span>
-    `;
-  });
-});
+    if (room.giftEvent && room.giftEvent.ts > lastGiftTs && Date.now() - room.giftEvent.ts < 5000) {
+      lastGiftTs = room.giftEvent.ts;
+      triggerGiftAnimation(room.giftEvent.emoji || "🧁");
+    }
+
+    const feed = document.getElementById("chatFeed");
+    const msgs = room.chat ? Object.values(room.chat).slice(-25) : [];
+    feed.innerHTML = "";
+    msgs.forEach(m => {
+      const div = document.createElement("div");
+      div.className = m.isBoss ? "chat-bubble boss-bubble" : "chat-bubble";
+      div.innerHTML = `
+        <img class="chat-ava" src="${m.photo}" alt="" />
+        <div class="chat-content">
+          <div class="chat-meta">
+            <span class="chat-nick">${m.isBoss ? '👑 ' + m.name : m.name}</span>
+            <span class="lvl-tag">${m.isBoss ? 'BOSS' : m.level + ' niv.'}</span>
+          </div>
+          <div class="chat-text">${m.text}</div>
+        </div>
+      `;
+      feed.appendChild(div);
+    });
+    feed.scrollTop = feed.scrollHeight;
+  } catch (e) {}
+}
+
+setInterval(syncRoom, 2000);
 
 // === OKRETANJE FLAŠE ===
-document.getElementById("btnSpin").addEventListener("click", () => {
+document.getElementById("btnSpin").addEventListener("click", async () => {
   if (!currentUser) return;
-  const extra = 720 + Math.floor(Math.random() * 360);
-  currentBottleDeg += extra;
-  db.ref("room1/bottle").set({
-    deg: currentBottleDeg,
-    spinner: currentUser.name,
-    ts: Date.now()
+  currentBottleDeg += 720 + Math.floor(Math.random() * 360);
+  await fetch(`${DB_URL}/room1/bottle.json`, {
+    method: "PUT",
+    body: JSON.stringify({
+      deg: currentBottleDeg,
+      spinner: currentUser.name,
+      ts: Date.now()
+    })
   });
+  syncRoom();
 });
 
-db.ref("room1/bottle").on("value", snap => {
-  const b = snap.val();
-  if (!b) return;
-  document.getElementById("bottleSpinner").style.transform = `rotate(${b.deg}deg)`;
-  document.getElementById("tableStatusText").textContent = `${b.spinner} je zavrteo/la flašu!`;
-});
-
-// === SLANJE POKLONA (MAFINI) ===
-document.getElementById("btnQuickGift").addEventListener("click", () => {
-  if (!currentUser) return;
-  db.ref("room1/giftEvent").set({
-    sender: currentUser.name,
-    emoji: "🧁",
-    ts: Date.now()
-  });
-});
-
-db.ref("room1/giftEvent").on("value", snap => {
-  const g = snap.val();
-  if (!g || Date.now() - g.ts > 4000) return;
+// === SLANJE POKLONA ===
+function triggerGiftAnimation(emoji) {
   const layer = document.getElementById("giftAnimationLayer");
   for (let i = 0; i < 6; i++) {
     const cup = document.createElement("div");
     cup.className = "flying-cupcake";
-    cup.textContent = g.emoji || "🧁";
+    cup.textContent = emoji;
     cup.style.left = (15 + Math.random() * 70) + "%";
     cup.style.top = (25 + Math.random() * 45) + "%";
     cup.style.animationDelay = (i * 0.12) + "s";
     layer.appendChild(cup);
     setTimeout(() => cup.remove(), 1800);
   }
+}
+
+document.getElementById("btnQuickGift").addEventListener("click", async () => {
+  if (!currentUser) return;
+  await fetch(`${DB_URL}/room1/giftEvent.json`, {
+    method: "PUT",
+    body: JSON.stringify({
+      sender: currentUser.name,
+      emoji: "🧁",
+      ts: Date.now()
+    })
+  });
+  syncRoom();
 });
 
-// === JAVNI ČAT (OGRANIČEN NA ZADNJIH 30 PORUKA) ===
-document.getElementById("chatForm").addEventListener("submit", e => {
+// === SLANJE PORUKE U ČAT ===
+document.getElementById("chatForm").addEventListener("submit", async e => {
   e.preventDefault();
   const input = document.getElementById("chatInput");
   const text = input.value.trim();
   if (!text || !currentUser) return;
 
-  db.ref("room1/chat").push({
-    name: currentUser.name,
-    photo: currentUser.photo,
-    level: currentUser.level || 1,
-    isBoss: !!currentUser.isBoss,
-    text: text,
-    ts: Date.now()
-  });
-
   input.value = "";
-});
-
-db.ref("room1/chat").limitToLast(30).on("value", snap => {
-  const feed = document.getElementById("chatFeed");
-  feed.innerHTML = "";
-  const msgs = snap.val() || {};
-  Object.values(msgs).forEach(m => {
-    const div = document.createElement("div");
-    div.className = m.isBoss ? "chat-bubble boss-bubble" : "chat-bubble";
-    div.innerHTML = `
-      <img class="chat-ava" src="${m.photo}" alt="" />
-      <div class="chat-content">
-        <div class="chat-meta">
-          <span class="chat-nick">${m.isBoss ? '👑 ' + m.name : m.name}</span>
-          <span class="lvl-tag">${m.isBoss ? 'BOSS' : m.level + ' niv.'}</span>
-        </div>
-        <div class="chat-text">${m.text}</div>
-      </div>
-    `;
-    feed.appendChild(div);
+  await fetch(`${DB_URL}/room1/chat.json`, {
+    method: "POST",
+    body: JSON.stringify({
+      name: currentUser.name,
+      photo: currentUser.photo,
+      level: currentUser.level || 1,
+      isBoss: !!currentUser.isBoss,
+      text: text,
+      ts: Date.now()
+    })
   });
-  feed.scrollTop = feed.scrollHeight;
+  syncRoom();
 });
