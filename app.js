@@ -1,5 +1,5 @@
 // === PODEŠAVANJA ===
-const DB_URL = "https://firebaseio.com";
+const DB_URL = "https://neon-kiss-club-2-default-rtdb.firebaseio.com";
 const BOSS_PASSWORDS = ["skafikafnjak", "duki123", "BOSS2026", "neonboss"];
 const BOSS_AVATAR = "badges/boss(Tvoj carski BOSS grb).jpg";
 
@@ -45,7 +45,7 @@ document.getElementById("btnVerifyAge").addEventListener("click", () => {
   showScreen("screenLogin");
 });
 
-// === 2. SKRIVENI 5x KLIK ZA BOSS ULAZ ===
+// === 2A. TAJNI 5x KLIK ZA BOSS ULAZ ===
 document.getElementById("secretBossLogo").addEventListener("click", () => {
   logoTapCount++;
   if (logoTapCount >= 5) {
@@ -63,6 +63,7 @@ document.getElementById("btnBossLogin").addEventListener("click", async () => {
   const bossProfile = {
     uid: "boss_duki",
     name: "BOSS",
+    gender: "M",
     photo: BOSS_AVATAR,
     isBoss: true,
     rankId: 99,
@@ -80,26 +81,74 @@ document.getElementById("btnBossLogin").addEventListener("click", async () => {
   enterLobby(bossProfile);
 });
 
-// === PRIJAVA ZA ČLANOVE ===
-document.getElementById("btnGoogleLogin").addEventListener("click", async () => {
-  const nick = prompt("Unesite vaš nadimak za ulazak u klub:");
-  if (!nick || !nick.trim()) return;
+// === 2B. GOOGLE PRIJAVA ===
+window.handleGoogleLogin = async function(response) {
+  try {
+    const base64Url = response.credential.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(decodeURIComponent(escape(window.atob(base64))));
 
-  const cleanNick = nick.trim();
-  const uid = "player_" + cleanNick.toLowerCase().replace(/[^a-z0-9]/g, "_");
+    const uid = "g_" + payload.sub;
+    const res = await fetch(`${DB_URL}/players/${uid}.json`);
+    let data = await res.json();
 
+    if (!data) {
+      data = {
+        uid: uid,
+        name: payload.name || "Član",
+        gender: "M",
+        photo: payload.picture || "ai-icon.png",
+        isBoss: false,
+        rankId: 1,
+        level: 1,
+        coins: 3000,
+        hearts: 0,
+        diamonds: 10
+      };
+      await fetch(`${DB_URL}/players/${uid}.json`, {
+        method: "PUT",
+        body: JSON.stringify(data)
+      });
+    }
+
+    enterLobby(data);
+  } catch (e) {
+    document.getElementById("loginError").textContent = "Greška pri Google prijavi.";
+  }
+};
+
+// === 2C. KLASIČNA PRIJAVA (NADIMAK + POL + LOZINKA + 3.000 NOVČIĆA) ===
+document.getElementById("btnClassicLogin").addEventListener("click", async () => {
+  const nick = document.getElementById("classicNick").value.trim();
+  const gender = document.getElementById("classicGender").value;
+  const pass = document.getElementById("classicPass").value.trim();
+  const err = document.getElementById("loginError");
+
+  if (!nick || !pass) {
+    err.textContent = "Upišite nadimak i lozinku!";
+    return;
+  }
+
+  const uid = "user_" + nick.toLowerCase().replace(/[^a-z0-9]/g, "_");
   const res = await fetch(`${DB_URL}/players/${uid}.json`);
   let data = await res.json();
 
-  if (!data) {
+  if (data) {
+    if (data.password && data.password !== pass) {
+      err.textContent = "Pogrešna lozinka za ovaj nadimak!";
+      return;
+    }
+  } else {
     data = {
       uid: uid,
-      name: cleanNick,
+      name: nick,
+      gender: gender,
+      password: pass,
       photo: "ai-icon.png",
       isBoss: false,
       rankId: 1,
       level: 1,
-      coins: 500,
+      coins: 3000,
       hearts: 0,
       diamonds: 10
     };
@@ -132,7 +181,7 @@ function enterLobby(user) {
   } else {
     ring.classList.remove("boss-ring");
     badge.classList.remove("boss-badge");
-    badge.textContent = "Nivo " + (user.level || 1);
+    badge.textContent = (user.gender === "F" ? "Početnica" : "Početnik") + " • Nivo " + (user.level || 1);
   }
 
   document.getElementById("lobbyCoins").textContent = formatStat(user.coins, user.isBoss);
