@@ -298,11 +298,15 @@ badge: BOSS_BADGE,
       document.getElementById("lobbyCoins").textContent = user.isBoss ? "∞" : Number(user.coins || 0).toLocaleString("sr-RS");
       document.getElementById("lobbyHearts").textContent = user.isBoss ? "∞" : Number(user.hearts || 0).toLocaleString("sr-RS");
       document.getElementById("lobbyDiamonds").textContent = user.isBoss ? "∞" : Number(user.diamonds || 0).toLocaleString("sr-RS");
+      localStorage.setItem("nkc_saved_user", JSON.stringify(user));
+
       showScreen("screenLobby");
     }
 
     document.getElementById("btnLogout").onclick = function() {
       currentUser = null;
+      localStorage.removeItem("nkc_saved_user");
+
       logoTapCount = 0;
       document.getElementById("secretBossBox").style.display = "none";
       document.getElementById("bossPassInput").value = "";
@@ -385,6 +389,7 @@ badge: BOSS_BADGE,
         body: JSON.stringify({
           name: currentUser.name,
           photo: currentUser.photo,
+          badge: currentUser.badge || "",
           level: currentUser.level || 1,
           isBoss: !!currentUser.isBoss,
           text: txt,
@@ -394,6 +399,11 @@ badge: BOSS_BADGE,
 
       syncRoom();
     };
+            const savedUser = localStorage.getItem("nkc_saved_user");
+    if (savedUser) {
+      enterLobby(JSON.parse(savedUser));
+    }
+
   </script>
 </body>
 </html>
