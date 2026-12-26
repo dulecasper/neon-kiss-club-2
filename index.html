@@ -339,7 +339,8 @@ badge: BOSS_BADGE,
           const p = seats[el.getAttribute("data-seat")];
           if (!p) { el.className = "seat"; el.innerHTML = ""; return; }
           el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
-          el.innerHTML = (p.isBoss ? '<span class="seat-crown">👑</span>' : '') + '<img class="player-pic" src="' + p.photo + '"><span class="seat-label">' + p.name + '</span><span class="seat-hearts-badge">❤️ ' + p.hearts + '</span>';
+          el.innerHTML = (p.badge ? '<img src="' + p.badge + '" style="position:absolute;top:-10px;right:-8px;width:28px;height:28px;border-radius:6px;border:1.5px solid #ffd700;z-index:4;">' : '') + '<img class="player-pic" src="' + p.photo + '"><span class="seat-label">' + p.name + '</span><span class="seat-hearts-badge">❤️ ' + p.hearts + '</span>';
+
         });
         if (room.bottle) {
           document.getElementById("bottleSpinner").style.transform = "rotate(" + room.bottle.deg + "deg)";
@@ -350,7 +351,8 @@ badge: BOSS_BADGE,
         (room.chat ? Object.values(room.chat).slice(-25) : []).forEach(m => {
           const div = document.createElement("div");
           div.className = m.isBoss ? "chat-bubble boss-bubble" : "chat-bubble";
-          div.innerHTML = '<img class="chat-ava" src="' + m.photo + '"><div class="chat-content"><div class="chat-meta"><span class="chat-nick">' + (m.isBoss ? '👑 ' + m.name : m.name) + '</span><span class="lvl-tag">' + (m.isBoss ? 'BOSS' : m.level + ' niv.') + '</span></div><div class="chat-text">' + m.text + '</div></div>';
+          div.innerHTML = '<img class="chat-ava" src="' + m.photo + '"><div class="chat-content"><div class="chat-meta"><span class="chat-nick">' + m.name + '</span>' + (m.badge ? '<img src="' + m.badge + '" style="width:24px;height:24px;border-radius:5px;border:1px solid #ffd700;vertical-align:middle;">' : '<span class="lvl-tag">' + m.level + ' niv.</span>') + '</div><div class="chat-text">' + m.text + '</div></div>';
+
           feed.appendChild(div);
         });
         feed.scrollTop = feed.scrollHeight;
