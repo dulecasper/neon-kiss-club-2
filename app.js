@@ -14,10 +14,6 @@ function showScreen(id) {
 }
 
 // === 1. PROVERA GODINA (18+) ===
-if (localStorage.getItem("nkc_age_verified") === "true") {
-  showScreen("screenLogin");
-}
-
 document.getElementById("btnVerifyAge").addEventListener("click", () => {
   const d = parseInt(document.getElementById("ageDay").value, 10);
   const m = parseInt(document.getElementById("ageMonth").value, 10);
@@ -41,7 +37,6 @@ document.getElementById("btnVerifyAge").addEventListener("click", () => {
     return;
   }
 
-  localStorage.setItem("nkc_age_verified", "true");
   showScreen("screenLogin");
 });
 
@@ -49,7 +44,7 @@ document.getElementById("btnVerifyAge").addEventListener("click", () => {
 document.getElementById("secretBossLogo").addEventListener("click", () => {
   logoTapCount++;
   if (logoTapCount >= 5) {
-    document.getElementById("secretBossBox").classList.remove("hidden");
+    document.getElementById("secretBossBox").style.display = "flex";
   }
 });
 
@@ -117,50 +112,6 @@ window.handleGoogleLogin = async function(response) {
   }
 };
 
-// === 2C. KLASIČNA PRIJAVA (NADIMAK + POL + LOZINKA + 3.000 NOVČIĆA) ===
-document.getElementById("btnClassicLogin").addEventListener("click", async () => {
-  const nick = document.getElementById("classicNick").value.trim();
-  const gender = document.getElementById("classicGender").value;
-  const pass = document.getElementById("classicPass").value.trim();
-  const err = document.getElementById("loginError");
-
-  if (!nick || !pass) {
-    err.textContent = "Upišite nadimak i lozinku!";
-    return;
-  }
-
-  const uid = "user_" + nick.toLowerCase().replace(/[^a-z0-9]/g, "_");
-  const res = await fetch(`${DB_URL}/players/${uid}.json`);
-  let data = await res.json();
-
-  if (data) {
-    if (data.password && data.password !== pass) {
-      err.textContent = "Pogrešna lozinka za ovaj nadimak!";
-      return;
-    }
-  } else {
-    data = {
-      uid: uid,
-      name: nick,
-      gender: gender,
-      password: pass,
-      photo: "ai-icon.png",
-      isBoss: false,
-      rankId: 1,
-      level: 1,
-      coins: 3000,
-      hearts: 0,
-      diamonds: 10
-    };
-    await fetch(`${DB_URL}/players/${uid}.json`, {
-      method: "PUT",
-      body: JSON.stringify(data)
-    });
-  }
-
-  enterLobby(data);
-});
-
 // === 3. LOBI / PROFIL ===
 function formatStat(val, isBoss) {
   return isBoss ? "∞" : Number(val || 0).toLocaleString("sr-RS");
@@ -181,7 +132,7 @@ function enterLobby(user) {
   } else {
     ring.classList.remove("boss-ring");
     badge.classList.remove("boss-badge");
-    badge.textContent = (user.gender === "F" ? "Početnica" : "Početnik") + " • Nivo " + (user.level || 1);
+    badge.textContent = "Član • Nivo " + (user.level || 1);
   }
 
   document.getElementById("lobbyCoins").textContent = formatStat(user.coins, user.isBoss);
@@ -193,6 +144,9 @@ function enterLobby(user) {
 
 document.getElementById("btnLogout").addEventListener("click", () => {
   currentUser = null;
+  logoTapCount = 0;
+  document.getElementById("secretBossBox").style.display = "none";
+  document.getElementById("bossPassInput").value = "";
   showScreen("screenLogin");
 });
 
