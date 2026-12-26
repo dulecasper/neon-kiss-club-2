@@ -164,3 +164,23 @@ button:active { transform: scale(0.96); }
 .emoji-btn { position: absolute; right: 10px; font-size: 1.05rem; }
 .icon-action { width: 38px; height: 38px; border-radius: 50%; background: rgba(30, 41, 59, 0.95); color: #fff; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.2); }
 .gift-action { background: linear-gradient(135deg, #ec4899, #f59e0b); }
+
+/* BOJE OBLAČIĆA U ČATU ZA SVIH 18 VAŠIH RANGOVA (1-17 I 99 ZA BOSS) */
+.chat-bubble.rank-1  { background: rgba(30, 41, 59, 0.92); border-color: #64748b; } /* Novajlija */
+.chat-bubble.rank-2  { background: rgba(23, 37, 84, 0.92); border-color: #3b82f6; } /* Napredni */
+.chat-bubble.rank-3  { background: rgba(8, 51, 68, 0.92);  border-color: #06b6d4; } /* Zvezda kluba */
+.chat-bubble.rank-4  { background: rgba(6, 78, 59, 0.92);  border-color: #10b981; } /* Osvajač */
+.chat-bubble.rank-5  { background: rgba(20, 83, 45, 0.92); border-color: #22c55e; } /* VIP 1 */
+.chat-bubble.rank-6  { background: rgba(54, 83, 20, 0.92); border-color: #84cc16; } /* VIP 2 */
+.chat-bubble.rank-7  { background: rgba(63, 63, 70, 0.92); border-color: #a1a1aa; } /* VIP 3 */
+.chat-bubble.rank-8  { background: rgba(49, 46, 129, 0.92); border-color: #6366f1; } /* VIP 4 */
+.chat-bubble.rank-9  { background: rgba(76, 29, 149, 0.92); border-color: #8b5cf6; } /* VIP 5 */
+.chat-bubble.rank-10 { background: rgba(88, 28, 135, 0.92); border-color: #a855f7; } /* VIP 6 */
+.chat-bubble.rank-11 { background: rgba(112, 26, 117, 0.92); border-color: #d946ef; } /* VIP 7 */
+.chat-bubble.rank-12 { background: rgba(131, 24, 67, 0.92); border-color: #ec4899; } /* VIP 8 */
+.chat-bubble.rank-13 { background: rgba(136, 19, 55, 0.92); border-color: #f43f5e; } /* VIP 9 */
+.chat-bubble.rank-14 { background: rgba(127, 29, 29, 0.92); border-color: #ef4444; } /* VIP 10 */
+.chat-bubble.rank-15 { background: rgba(124, 45, 18, 0.92); border-color: #f97316; } /* MODERATOR */
+.chat-bubble.rank-16 { background: rgba(120, 53, 15, 0.92); border-color: #f59e0b; } /* Legendary */
+.chat-bubble.rank-17 { background: linear-gradient(90deg, rgba(88, 28, 135, 0.94), rgba(157, 23, 77, 0.94)); border-color: #f472b6; } /* Mistik */
+.chat-bubble.rank-99 { background: linear-gradient(90deg, rgba(120, 53, 15, 0.96), rgba(161, 98, 7, 0.92), rgba(69, 26, 3, 0.96)); border: 1.5px solid #ffd700; box-shadow: 0 0 12px rgba(255, 215, 0, 0.45); } /* BOSS */
