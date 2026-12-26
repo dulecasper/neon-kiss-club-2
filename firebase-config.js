@@ -1,7 +1,7 @@
 const firebaseConfig = {
   apiKey: "AIzaSyDBVQbHqSXmenr-88bMgjB10dFLBQ-zm78",
-  authDomain: "https://firebaseapp.com",
-  databaseURL: "https://firebaseio.com",
+  authDomain: "https://neon-kiss-club-2-default-rtdb.firebaseio.com",
+  databaseURL: "https://neon-kiss-club-2-default-rtdb.firebaseio.com",
   projectId: "neon-kiss-club-2",
   storageBucket: "neon-kiss-club-2.firebasestorage.app",
   messagingSenderId: "361603772648",
