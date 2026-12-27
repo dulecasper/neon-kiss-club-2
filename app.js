@@ -218,13 +218,15 @@ async function syncRoom() {
         el.innerHTML = "";
         return;
       }
-      el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
-      el.innerHTML = `
-        ${p.isBoss ? '<span class="seat-crown">👑</span>' : ''}
-        <img class="player-pic" src="${p.photo}" alt="${p.name}" />
-        <span class="seat-label">${p.name}</span>
-        <span class="seat-hearts-badge">❤️ ${p.hearts}</span>
-      `;
+          el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
+    const ramSlika = p.isBoss ? "ram-boss.jpg" : (p.frame || "");
+    el.innerHTML = `
+      ${ramSlika ? `<img class="vip-frame-img" src="${ramSlika}" alt="" />` : ''}
+      <img class="player-pic" src="${p.photo}" alt="${p.name}" />
+      <span class="seat-label">${p.name}</span>
+      <span class="seat-hearts-badge">💋 ${p.hearts}</span>
+    `;
+
     });
 
     if (room.bottle) {
