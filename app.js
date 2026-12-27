@@ -7,6 +7,60 @@ let currentUser = null;
 let logoTapCount = 0;
 let currentBottleDeg = 0;
 let lastGiftTs = 0;
+// === PROVERA IP BANA IZ BOSS PANELA ===
+async function checkIpBan() {
+  try {
+    const ipRes = await fetch("https://ipify.org");
+    const ipData = await ipRes.json();
+    const ip = ipData && ipData.ip;
+    if (!ip) return false;
+
+    window.currentVisitorIp = ip;
+    const safeIp = ip.replace(/\./g, "_");
+    const banRes = await fetch(`${DB_URL}/bannedIps/${safeIp}.json`);
+    const ban = await banRes.json();
+
+    if (!ban) return false;
+
+    const isPermanent = ban.until === "permanent";
+    const isStillBanned = isPermanent || (Number(ban.until) > Date.now());
+
+    if (isStillBanned) {
+      // Ako je igrač bio na stolici, odmah ga skini
+      if (typeof currentUser !== "undefined" && currentUser && currentUser.uid) {
+        await removeUserFromSeats(currentUser.uid);
+      }
+
+      const untilText = isPermanent
+        ? "TRAJNO"
+        : new Date(Number(ban.until)).toLocaleString("sr-RS");
+
+      document.body.innerHTML = `
+        <div style="position:fixed;inset:0;background:#0d0618;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:sans-serif;z-index:999999;">
+          <div style="font-size:56px;margin-bottom:12px;">🚫</div>
+          <h2 style="color:#ff3b7f;margin:0 0 10px 0;">PRISTUP JE ZABRANJEN</h2>
+          <p style="color:#d8c8f0;max-width:340px;line-height:1.5;margin:0 0 16px 0;">
+            Vaša IP adresa (<b>${ip}</b>) je banovana od strane administratora kluba.
+          </p>
+          <div style="background:rgba(255,59,127,0.15);border:1px solid #ff3b7f;padding:10px 18px;border-radius:10px;color:#ffd1e1;font-size:14px;">
+            Trajanje zabrane: <b>${untilText}</b>
+          </div>
+        </div>
+      `;
+      return true;
+    } else {
+      // Ban je istekao -> obriši ga iz baze
+      await fetch(`${DB_URL}/bannedIps/${safeIp}.json`, { method: "PUT", body: "null" });
+      return false;
+    }
+  } catch (e) {
+    return false;
+  }
+}
+
+// Pokreni proveru odmah pri učitavanju stranice i na svakih 10 sekundi (da izbaci igrača uživo čim ga BOSS banuje)
+checkIpBan();
+setInterval(checkIpBan, 10000);
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -103,6 +157,13 @@ window.handleGoogleLogin = async function(response) {
       await fetch(`${DB_URL}/players/${uid}.json`, {
         method: "PUT",
         body: JSON.stringify(data)
+      });
+    }
+    if (window.currentVisitorIp) {
+      data.ip = window.currentVisitorIp;
+      await fetch(`${DB_URL}/players/${uid}.json`, {
+        method: "PATCH",
+        body: JSON.stringify({ ip: window.currentVisitorIp })
       });
     }
 
