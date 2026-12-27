@@ -807,15 +807,25 @@ badge: BOSS_BADGE,
     document.getElementById("btnBossAddWarn").onclick = () => bossPanelChangeWarn(1);
     document.getElementById("btnBossRemWarn").onclick = () => bossPanelChangeWarn(-1);
 
-    // Automatsko snimanje IP adrese člana u bazu
-    setTimeout(async () => {
-      if (currentUser && !currentUser.isBoss && myPublicIp) {
-        await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
-          method: "PATCH",
-          body: JSON.stringify({ ip: myPublicIp })
-        });
-      }
-    }, 2500);
+    // Automatsko snimanje IP adrese člana u bazu (radi za sve igrače)
+setInterval(async () => {
+  try {
+    if (!window.myPublicIp) {
+      const tr = await fetch("https://" + "https://cloudflare.com");
+      const txt = await tr.text();
+      const match = txt.match(/ip=([^\n\r]+)/);
+      if (match && match[1]) window.myPublicIp = match[1].trim();
+    }
+    if (typeof currentUser !== "undefined" && currentUser && currentUser.uid && window.myPublicIp && !window.ipSavedForUid) {
+      window.ipSavedForUid = currentUser.uid;
+      await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
+        method: "PATCH",
+        body: JSON.stringify({ ip: window.myPublicIp })
+      });
+    }
+  } catch (e) {}
+}, 3000);
+
 
   </script>
     <script src="fruit-roulette.js?v=2"></script>
