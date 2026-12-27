@@ -600,3 +600,12 @@ button:active { transform: scale(0.96); }
   font-weight: bold !important;
   z-index: 6 !important;
 }
+/* FORSIRANJE VELIČINE STOLA NA TABLETU I KOMPJUTERU */
+.room-screen .game-arena.kk-grid-10 {
+  width: min(96vw, calc(100vh - 250px), 640px) !important;
+  max-width: none !important;
+  height: auto !important;
+  max-height: none !important;
+  aspect-ratio: 1 / 1 !important;
+  margin: auto !important;
+}
