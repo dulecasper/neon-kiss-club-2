@@ -163,7 +163,7 @@ document.getElementById("btnEnterRoom").addEventListener("click", async () => {
   let mySeat = currentUser.isBoss ? 0 : -1;
 
   if (mySeat === -1) {
-    for (let i = 1; i < 10; i++) {
+    for (let i = 1; i < 12; i++) {
       if (!seats[i]) {
         mySeat = i;
         break;
@@ -229,10 +229,26 @@ async function syncRoom() {
 
     });
 
+        // Provera koliko igrača sedi za stolom (za automatsko vrtenje sa 2+)
+    const activePlayers = Object.values(seats).filter(Boolean);
+    if (activePlayers.length < 2) {
+      document.getElementById("tableStatusText").textContent = "Čekaju se igrači (2+)...";
+    } else if (!room.bottle || Date.now() - (room.bottle.ts || 0) > 9000) {
+      if (currentUser && !window.autoSpinLock) {
+        window.autoSpinLock = true;
+        spinBottleAction("Automatski");
+        setTimeout(() => { window.autoSpinLock = false; }, 8500);
+      }
+    }
+
     if (room.bottle) {
       document.getElementById("bottleSpinner").style.transform = `rotate(${room.bottle.deg}deg)`;
       document.getElementById("tableStatusText").textContent = `${room.bottle.spinner} je zavrteo/la flašu!`;
     }
+
+      
+      
+    
 
     if (room.giftEvent && room.giftEvent.ts > lastGiftTs && Date.now() - room.giftEvent.ts < 5000) {
       lastGiftTs = room.giftEvent.ts;
@@ -263,20 +279,26 @@ async function syncRoom() {
 
 setInterval(syncRoom, 2000);
 
-// === OKRETANJE FLAŠE ===
-document.getElementById("btnSpin").addEventListener("click", async () => {
+// === OKRETANJE FLAŠE (RUČNO + AUTOMATSKI SA 2+ IGRAČA) ===
+async function spinBottleAction(spinnerName) {
   if (!currentUser) return;
-  currentBottleDeg += 720 + Math.floor(Math.random() * 360);
+  currentBottleDeg += 1080 + Math.floor(Math.random() * 360);
   await fetch(`${DB_URL}/room1/bottle.json`, {
     method: "PUT",
     body: JSON.stringify({
       deg: currentBottleDeg,
-      spinner: currentUser.name,
+      spinner: spinnerName || currentUser.name,
       ts: Date.now()
     })
   });
   syncRoom();
+}
+
+document.getElementById("btnSpin").addEventListener("click", () => {
+  spinBottleAction(currentUser ? currentUser.name : "Igrač");
 });
+
+  
 
 // === SLANJE POKLONA ===
 function triggerGiftAnimation(emoji) {
