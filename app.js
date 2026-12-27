@@ -150,9 +150,26 @@ document.getElementById("btnLogout").addEventListener("click", () => {
   showScreen("screenLogin");
 });
 
+// Pomoćna funkcija koja briše trenutnog igrača sa svih stolica u sobi
+async function removeUserFromSeats(uid) {
+  if (!uid) return;
+  try {
+    const res = await fetch(DB_URL + "/room1/seats.json");
+    const seats = (await res.json()) || {};
+    for (const idx of Object.keys(seats)) {
+      if (seats[idx] && seats[idx].uid === uid) {
+        await fetch(DB_URL + "/room1/seats/" + idx + ".json", { method: "DELETE" });
+      }
+    }
+  } catch (e) {}
+}
+
 // === 4. ULAZAK U SOBU I SINHRONIZACIJA STOLA ===
 document.getElementById("btnEnterRoom").addEventListener("click", async () => {
   if (!currentUser) return;
+
+  // Prvo očisti ako je ovaj korisnik već ostao negde na stolici
+  await removeUserFromSeats(currentUser.uid);
 
   document.getElementById("hudCoins").textContent = formatStat(currentUser.coins, currentUser.isBoss);
   document.getElementById("hudHearts").textContent = formatStat(currentUser.hearts, currentUser.isBoss);
@@ -160,6 +177,15 @@ document.getElementById("btnEnterRoom").addEventListener("click", async () => {
 
   const res = await fetch(`${DB_URL}/room1/seats.json`);
   const seats = (await res.json()) || {};
+
+  // Očisti sve stare neaktivne igrače (starije od 12s) pre zauzimanja stolice
+  for (const idx of Object.keys(seats)) {
+    if (seats[idx] && (!seats[idx].lastSeen || Date.now() - Number(seats[idx].lastSeen) > 12000)) {
+      delete seats[idx];
+      await fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "DELETE" });
+    }
+  }
+
   let mySeat = currentUser.isBoss ? 0 : -1;
 
   if (mySeat === -1) {
@@ -172,6 +198,7 @@ document.getElementById("btnEnterRoom").addEventListener("click", async () => {
   }
 
   if (mySeat !== -1) {
+    window.mySeatIndex = mySeat;
     await fetch(`${DB_URL}/room1/seats/${mySeat}.json`, {
       method: "PUT",
       body: JSON.stringify({
@@ -179,7 +206,8 @@ document.getElementById("btnEnterRoom").addEventListener("click", async () => {
         name: currentUser.name,
         photo: currentUser.photo,
         isBoss: !!currentUser.isBoss,
-        hearts: currentUser.isBoss ? "∞" : (currentUser.hearts || 0)
+        hearts: currentUser.isBoss ? "∞" : (currentUser.hearts || 0),
+        lastSeen: Date.now()
       })
     });
   }
@@ -190,14 +218,9 @@ document.getElementById("btnEnterRoom").addEventListener("click", async () => {
 
 document.getElementById("btnExitRoom").addEventListener("click", async () => {
   if (currentUser) {
-    const res = await fetch(`${DB_URL}/room1/seats.json`);
-    const seats = (await res.json()) || {};
-    for (const idx of Object.keys(seats)) {
-      if (seats[idx] && seats[idx].uid === currentUser.uid) {
-        await fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "DELETE" });
-      }
-    }
+    await removeUserFromSeats(currentUser.uid);
   }
+  window.mySeatIndex = undefined;
   showScreen("screenLobby");
 });
 
@@ -206,10 +229,28 @@ async function syncRoom() {
   if (!document.getElementById("screenRoom").classList.contains("active")) return;
 
   try {
+    // 1. Pošalji puls da si aktivan na svojoj stolici
+    if (currentUser && window.mySeatIndex !== undefined) {
+      fetch(`${DB_URL}/room1/seats/${window.mySeatIndex}/lastSeen.json`, {
+        method: "PUT",
+        body: JSON.stringify(Date.now())
+      });
+    }
+
     const res = await fetch(`${DB_URL}/room1.json`);
     const room = (await res.json()) || {};
 
     const seats = room.seats || {};
+
+    // 2. Automatski ukloni igrače koji su izašli/zatvorili aplikaciju pre više od 12 sekundi
+    for (const idx of Object.keys(seats)) {
+      const p = seats[idx];
+      if (p && (!p.lastSeen || Date.now() - Number(p.lastSeen) > 12000)) {
+        delete seats[idx];
+        fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "DELETE" });
+      }
+    }
+
     document.querySelectorAll(".seat").forEach(el => {
       const idx = el.getAttribute("data-seat");
       const p = seats[idx];
@@ -218,16 +259,17 @@ async function syncRoom() {
         el.innerHTML = "";
         return;
       }
-          el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
-    const ramSlika = p.isBoss ? "ram-boss.jpg" : (p.frame || "");
-    el.innerHTML = `
-      ${ramSlika ? `<img class="vip-frame-img" src="${ramSlika}" alt="" />` : ''}
-      <img class="player-pic" src="${p.photo}" alt="${p.name}" />
-      <span class="seat-label">${p.name}</span>
-      <span class="seat-hearts-badge">💋 ${p.hearts}</span>
-    `;
-
+      el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
+      const ramSlika = p.isBoss ? "ram-boss.jpg" : (p.frame || "");
+      el.innerHTML = `
+        ${ramSlika ? `<img class="vip-frame-img" src="${ramSlika}" alt="" />` : ''}
+        <img class="player-pic" src="${p.photo}" alt="${p.name}" />
+        <span class="seat-label">${p.name}</span>
+        <span class="seat-hearts-badge">💋 ${p.hearts}</span>
+      `;
     });
+
+    
 
                     // Automatsko vrtenje čim su za stolom 2+ igrača (svakih 7 sekundi, bez sudaranja uređaja)
     const activePlayers = Object.values(seats).filter(function(p) { return p && p.name; });
