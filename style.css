@@ -600,7 +600,7 @@ button:active { transform: scale(0.96); }
   font-weight: bold !important;
   z-index: 6 !important;
 }
-/* TAČNA PROPORCIJA STOLA + ČET SA 2 PORUKE I UNUTRAŠNJIM SKROLOVANJEM */
+/* VEĆI RAZMAK IZMEĐU KOCKI ZA RAMOVE + GORNJA TRAKA UVEK NA VRHU */
 #screenRoom.room-screen.active {
   display: flex !important;
   flex-direction: column !important;
@@ -624,14 +624,14 @@ button:active { transform: scale(0.96); }
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
-  column-gap: 7px !important;
-  row-gap: 7px !important;
+  column-gap: 13px !important;
+  row-gap: 13px !important;
   width: 100% !important;
-  max-width: min(540px, calc((100dvh - 295px) * 0.92)) !important;
+  max-width: min(540px, calc((100dvh - 315px) * 0.92)) !important;
   aspect-ratio: 1 / 1.08 !important;
   height: auto !important;
-  padding: 6px 0 !important;
-  margin: auto !important;
+  padding: 6px 2px !important;
+  margin: 4px auto auto auto !important;
   box-sizing: border-box !important;
 }
 
@@ -643,6 +643,7 @@ button:active { transform: scale(0.96); }
   border-radius: 14px !important;
   box-sizing: border-box !important;
 }
+
 
 
 
