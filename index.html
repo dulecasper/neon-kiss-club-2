@@ -633,6 +633,44 @@ badge: BOSS_BADGE,
      window.openRouletteModal();
    }
      };
+    // === 👥 LISTA ČLANOVA KLUBA ===
+    const RANK_NAMES = {
+      1: "Novajlija", 2: "Napredni", 3: "Zvezda kluba", 4: "Osvajač",
+      5: "VIP 1", 6: "VIP 2", 7: "VIP 3", 8: "VIP 4", 9: "VIP 5",
+      10: "VIP 6", 11: "VIP 7", 12: "VIP 8", 13: "VIP 9", 14: "VIP 10",
+      15: "MODERATOR", 16: "Legendary", 17: "Mistik", 99: "👑 BOSS"
+    };
+
+    document.getElementById("btnMenuMembers").onclick = async function() {
+      document.getElementById("modalMenu").classList.add("hidden");
+      document.getElementById("modalMembers").classList.remove("hidden");
+      const box = document.getElementById("membersListContainer");
+      box.innerHTML = "<p style='text-align:center;color:#94a3b8;'>Učitavanje članova...</p>";
+
+      const res = await fetch(DB_URL + "/players.json");
+      const data = (await res.json()) || {};
+      const list = Object.values(data).filter(p => p && p.name);
+      list.sort((a, b) => (b.rankId || 1) - (a.rankId || 1));
+
+      document.getElementById("membersCount").textContent = list.length;
+      box.innerHTML = "";
+
+      list.forEach(p => {
+        const rId = p.rankId || (p.isBoss ? 99 : 1);
+        const rName = RANK_NAMES[rId] || ("Rang " + rId);
+        const canSeeCoins = currentUser && (currentUser.isBoss || currentUser.uid === p.uid);
+        const coinsHtml = canSeeCoins
+          ? '<div class="member-coins">🪙 ' + (rId === 99 ? "∞" : Number(p.coins || 0).toLocaleString("sr-RS")) + '</div>'
+          : '';
+        const card = document.createElement("div");
+        card.className = "member-card" + (rId === 99 ? " boss-member" : "");
+        card.innerHTML =
+          '<img class="member-ava" src="' + (p.photo || "ai-icon.png") + '">' +
+          '<div class="member-info"><div class="member-name">' + p.name + '</div><div class="member-rank">' + rName + ' • Nivo ' + (p.level || 1) + '</div></div>' +
+          coinsHtml;
+        box.appendChild(card);
+      });
+    };
 
 
 
