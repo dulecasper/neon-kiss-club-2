@@ -281,6 +281,15 @@
         </div>
       </div>
     </div>
+        <!-- FULL-SCREEN LISTA ČLANOVA -->
+    <div id="modalMembers" class="full-modal hidden">
+      <div class="modal-header">
+        <h2>👥 ČLANOVI KLUBA (<span id="membersCount">0</span>)</h2>
+        <button type="button" class="btn-close-modal" onclick="document.getElementById('modalMembers').classList.add('hidden')">✖ Zatvori</button>
+      </div>
+      <div id="membersListContainer" class="members-list"></div>
+    </div>
+
     <!-- FULL-SCREEN MINI-IGRA VOĆKICE -->
     <div id="modalSlots" class="full-modal hidden">
       <div class="modal-header">
