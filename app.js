@@ -229,33 +229,39 @@ async function syncRoom() {
 
     });
 
-        // Provera koliko igrača sedi za stolom (za automatsko vrtenje sa 2+)
-    const activePlayers = Object.values(seats).filter(Boolean);
+            // Automatsko vrtenje čim su za stolom 2+ igrača (svakih 7 sekundi)
+    const activePlayers = Object.values(seats).filter(p => p && p.name);
     if (activePlayers.length < 2) {
       document.getElementById("tableStatusText").textContent = "Čekaju se igrači (2+)...";
-    } else if (!room.bottle || Date.now() - (room.bottle.ts || 0) > 9000) {
-      if (currentUser && !window.autoSpinLock) {
+    } else {
+      const lastTs = (room.bottle && room.bottle.ts) ? Number(room.bottle.ts) : 0;
+      if (Date.now() - lastTs > 7000 && currentUser && !window.autoSpinLock) {
         window.autoSpinLock = true;
-        spinBottleAction("Automatski");
-        setTimeout(() => { window.autoSpinLock = false; }, 8500);
+        spinBottleAction(currentUser.name).finally(() => {
+          setTimeout(() => { window.autoSpinLock = false; }, 6500);
+        });
       }
     }
 
-        if (room.bottle) {
-      document.getElementById("bottleSpinner").style.transform = `rotate(${room.bottle.deg}deg)`;
+    // Pokreni animaciju flaše SAMO kada stigne novi spin iz baze (novi ts)
+    if (room.bottle && room.bottle.ts !== window.lastProcessedSpinTs) {
+      window.lastProcessedSpinTs = room.bottle.ts;
+      currentBottleDeg = room.bottle.deg || 0;
+
+      const bottleEl = document.getElementById("bottleSpinner");
+      bottleEl.style.transform = `rotate(${currentBottleDeg}deg)`;
       document.getElementById("tableStatusText").textContent = `${room.bottle.spinner} vrti flašu...`;
-      
-      // Kada se flaša zaustavi (posle 3.2s), označi igrača na kog snop pokazuje
-      clearTimeout(window.bottleStopTimer);
-      window.bottleStopTimer = setTimeout(() => {
-        document.querySelectorAll("#screenRoom .seat").forEach(s => s.classList.remove("bottle-target"));
+
+      document.querySelectorAll("#screenRoom .seat").forEach(s => s.classList.remove("bottle-target"));
+      setTimeout(() => {
         if (room.bottle.targetSeat !== undefined) {
           const targetEl = document.querySelector(`#screenRoom .seat[data-seat="${room.bottle.targetSeat}"]`);
           if (targetEl) targetEl.classList.add("bottle-target");
           document.getElementById("tableStatusText").textContent = `Snop pokazuje na: ${room.bottle.targetName} 💋`;
         }
-      }, 3200);
+      }, 2400);
     }
+
 
 
       
