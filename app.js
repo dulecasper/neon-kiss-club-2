@@ -20,7 +20,7 @@ async function checkIpBan() {
     // Rezervni API izvor ako prvi nije dostupan
     if (!ip) {
       try {
-        const r2 = await fetch("https://" + "https://db-ip.com");
+        const r2 = await fetch("https://" + "db-ip.com");
         const d2 = await r2.json();
         ip = d2 && d2.ipAddress;
       } catch (e) {}
