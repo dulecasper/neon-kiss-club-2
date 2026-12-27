@@ -289,6 +289,16 @@
       </div>
       <div id="membersListContainer" class="members-list"></div>
     </div>
+ <!-- PROZOR ZA DODELU OPOMENE (KLIK NA SLIKU ČLANA) -->
+ <div id="warnActionModal" class="warn-popup-overlay hidden">
+   <div class="warn-popup-card">
+     <h3 id="warnTargetName" style="color:#fbbf24;margin-bottom:6px;">Član</h3>
+     <p id="warnTargetStatus" style="font-size:0.88rem;color:#fca5a5;margin-bottom:14px;">Opomene: 0 / 3</p>
+     <button type="button" id="btnConfirmAddWarn" class="btn-red" style="width:100%;margin-bottom:8px;">⚠️ Dodeli tačku opomene</button>
+     <button type="button" id="btnConfirmRemoveWarn" class="btn-green hidden" style="width:100%;margin-bottom:8px;">✖ Skini tačku (BOSS)</button>
+     <button type="button" class="btn-small" style="width:100%;padding:10px;" onclick="document.getElementById('warnActionModal').classList.add('hidden')">Zatvori</button>
+   </div>
+ </div>
 
     <!-- FULL-SCREEN MINI-IGRA VOĆKICE -->
     <div id="modalSlots" class="full-modal hidden">
