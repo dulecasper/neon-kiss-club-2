@@ -12,7 +12,7 @@ async function checkIpBan() {
   try {
     let ip = "";
     try {
-      const r1 = await fetch("https://ipify.org");
+      const r1 = await fetch("https://" + "api.ipify.org?format=json");
       const d1 = await r1.json();
       ip = d1 && d1.ip;
     } catch (e) {}
@@ -20,7 +20,7 @@ async function checkIpBan() {
     // Rezervni API izvor ako prvi nije dostupan
     if (!ip) {
       try {
-        const r2 = await fetch("https://db-ip.com");
+        const r2 = await fetch("https://" + "https://db-ip.com");
         const d2 = await r2.json();
         ip = d2 && d2.ipAddress;
       } catch (e) {}
