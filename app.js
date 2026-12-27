@@ -229,19 +229,25 @@ async function syncRoom() {
 
     });
 
-            // Automatsko vrtenje čim su za stolom 2+ igrača (svakih 7 sekundi)
+                // Automatsko vrtenje čim su za stolom 2+ igrača (svakih 7 sekundi)
     const activePlayers = Object.values(seats).filter(p => p && p.name);
     if (activePlayers.length < 2) {
       document.getElementById("tableStatusText").textContent = "Čekaju se igrači (2+)...";
+      window.isTableActive = false;
     } else {
-      const lastTs = (room.bottle && room.bottle.ts) ? Number(room.bottle.ts) : 0;
-      if (Date.now() - lastTs > 7000 && currentUser && !window.autoSpinLock) {
-        window.autoSpinLock = true;
-        spinBottleAction(currentUser.name).finally(() => {
-          setTimeout(() => { window.autoSpinLock = false; }, 6500);
-        });
+      window.isTableActive = true;
+      if (!window.bottleLoopStarted) {
+        window.bottleLoopStarted = true;
+        // Prvi spin odmah čim uđu 2+ igrača, a zatim svakih 7 sekundi
+        setTimeout(() => { if (window.isTableActive && currentUser) spinBottleAction(currentUser.name); }, 1000);
+        setInterval(() => {
+          if (window.isTableActive && currentUser) {
+            spinBottleAction(currentUser.name);
+          }
+        }, 7000);
       }
     }
+
 
     // Pokreni animaciju flaše SAMO kada stigne novi spin iz baze (novi ts)
     if (room.bottle && room.bottle.ts !== window.lastProcessedSpinTs) {
