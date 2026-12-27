@@ -91,9 +91,10 @@ button:active { transform: scale(0.96); }
   grid-template-rows: repeat(4, 1fr) !important;
   gap: clamp(6px, 1.8vw, 10px) !important;
   padding: 6px !important;
-  width: min(94vw, 430px) !important;   /* Na telefonu 94% širine, na PC max 430px */
+  width: min(96vw, calc(100dvh - 280px), 560px) !important;
   aspect-ratio: 1 / 1 !important;       /* Savršen kvadrat kao na referentnoj slici */
-  margin: 4px auto !important;
+  margin: auto !important;
+
   box-sizing: border-box !important;
 }
 
