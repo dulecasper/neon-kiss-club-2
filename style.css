@@ -376,3 +376,60 @@ button:active { transform: scale(0.96); }
   font-weight: 800;
   font-size: 0.95rem;
 }
+/* FULL-SCREEN LISTA ČLANOVA KLUBA */
+.members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.member-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.member-card.boss-member {
+  border-color: #ffd700;
+  background: linear-gradient(90deg, rgba(120, 53, 15, 0.45), rgba(15, 23, 42, 0.95));
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+}
+
+.member-ava {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1.5px solid #a855f7;
+  flex-shrink: 0;
+}
+
+.member-info {
+  flex: 1;
+}
+
+.member-name {
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: #f8fafc;
+}
+
+.member-rank {
+  font-size: 0.8rem;
+  color: #fbbf24;
+  margin-top: 2px;
+}
+
+.member-coins {
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: #fde047;
+  text-align: right;
+}
