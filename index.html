@@ -811,7 +811,7 @@ badge: BOSS_BADGE,
 setInterval(async () => {
   try {
     if (!window.myPublicIp) {
-      const tr = await fetch("https://" + "https://cloudflare.com");
+      const tr = await fetch("https://" + "cloudflare.com");
       const txt = await tr.text();
       const match = txt.match(/ip=([^\n\r]+)/);
       if (match && match[1]) window.myPublicIp = match[1].trim();
@@ -830,7 +830,7 @@ setInterval(async () => {
   </script>
     <script src="fruit-roulette.js?v=2"></script>
 <link rel="stylesheet" href="style.css?v=26" />
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 
 
 
