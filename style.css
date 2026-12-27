@@ -600,7 +600,7 @@ button:active { transform: scale(0.96); }
   font-weight: bold !important;
   z-index: 6 !important;
 }
-/* VIDLJIVA GORNJA TRAKA + RAZMAK IZMEĐU KOCAKA NA TELEFONU I TABLETU */
+/* VIDLJIVA GORNJA TRAKA (.hud-top) + RAZMAK ZA RAMOVE NA SVIM UREĐAJIMA */
 html, body {
   width: 100vw !important;
   max-width: 100vw !important;
@@ -619,15 +619,35 @@ html, body {
   max-width: 100vw !important;
   height: 100dvh !important;
   max-height: 100dvh !important;
-  padding: 6px 12px 185px 12px !important;
+  padding: 8px 12px 185px 12px !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
+}
+
+/* Osigurava da se gornja traka sa novčićima i VIP-om uvek vidi na tabletu i PC-ju */
+.room-screen .hud-top {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  top: auto !important;
+  width: 100% !important;
+  max-width: 600px !important;
+  flex-shrink: 0 !important;
+  z-index: 20 !important;
+}
+
+.room-screen .hud-sub {
+  display: flex !important;
+  width: 100% !important;
+  max-width: 600px !important;
+  flex-shrink: 0 !important;
 }
 
 .room-screen .game-arena.kk-grid-10 {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
-  width: min(calc(100vw - 44px), calc(100dvh - 365px), 470px) !important;
+  width: min(calc(100vw - 44px), calc(100dvh - 375px), 460px) !important;
   max-width: calc(100vw - 44px) !important;
   height: auto !important;
   aspect-ratio: 1 / 1 !important;
@@ -637,19 +657,6 @@ html, body {
   box-sizing: border-box !important;
 }
 
-
-.room-screen .game-arena.kk-grid-10 {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
-  width: min(calc(100vw - 24px), calc(100dvh - 355px), 490px) !important;
-  max-width: calc(100vw - 24px) !important;
-  height: auto !important;
-  aspect-ratio: 1 / 1 !important;
-  gap: clamp(8px, 2.2vw, 14px) !important;
-  padding: 6px !important;
-  margin: auto !important;
-  box-sizing: border-box !important;
-}
 
 
 
