@@ -531,7 +531,8 @@ playFrSound("chip");
   } else {
     initFruitRoulette();
     }
-  
+  window.openRouletteModal = openRouletteModal;
+
 })();
 
 
