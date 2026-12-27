@@ -241,10 +241,22 @@ async function syncRoom() {
       }
     }
 
-    if (room.bottle) {
+        if (room.bottle) {
       document.getElementById("bottleSpinner").style.transform = `rotate(${room.bottle.deg}deg)`;
-      document.getElementById("tableStatusText").textContent = `${room.bottle.spinner} je zavrteo/la flašu!`;
+      document.getElementById("tableStatusText").textContent = `${room.bottle.spinner} vrti flašu...`;
+      
+      // Kada se flaša zaustavi (posle 3.2s), označi igrača na kog snop pokazuje
+      clearTimeout(window.bottleStopTimer);
+      window.bottleStopTimer = setTimeout(() => {
+        document.querySelectorAll("#screenRoom .seat").forEach(s => s.classList.remove("bottle-target"));
+        if (room.bottle.targetSeat !== undefined) {
+          const targetEl = document.querySelector(`#screenRoom .seat[data-seat="${room.bottle.targetSeat}"]`);
+          if (targetEl) targetEl.classList.add("bottle-target");
+          document.getElementById("tableStatusText").textContent = `Snop pokazuje na: ${room.bottle.targetName} 💋`;
+        }
+      }, 3200);
     }
+
 
       
       
