@@ -289,6 +289,8 @@
               <option value="permanent">Trajni ban (∞)</option>
             </select>
             <button type="button" id="btnBanIp" class="btn-red">Banuj IP adresu</button>
+                      <button type="button" id="btnUnbanIp" style="background:#16a34a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:6px;">✅ Skini ban sa IP adrese</button>
+
             <p id="bossBanMsg" class="err-msg" style="color:#f87171;"></p>
           </div>
         </div>
@@ -664,6 +666,25 @@ badge: BOSS_BADGE,
       });
       msg.textContent = "🚫 IP adresa " + ip + " je banovana (" + (days === "permanent" ? "TRAJNO" : days + " dana") + ")!";
     };
+            // Skidanje IP bana
+    document.getElementById("btnUnbanIp").onclick = async function() {
+      const ip = document.getElementById("bossManualIp").value.trim() || document.getElementById("bossBanPlayer").value;
+      const msg = document.getElementById("bossBanMsg");
+      if (!ip) {
+        msg.style.color = "#f87171";
+        msg.textContent = "Izaberi igrača sa IP adresom ili je upiši!";
+        return;
+      }
+
+      const safeIp = ip.replace(/\./g, "_");
+      await fetch(DB_URL + "/bannedIps/" + safeIp + ".json", {
+        method: "PUT",
+        body: "null"
+      });
+      msg.style.color = "#4ade80";
+      msg.textContent = "✅ Ban je uspešno skinut za IP: " + ip;
+    };
+
      document.getElementById("btnMenuSlots").onclick = function() {
    document.getElementById("modalMenu").classList.add("hidden");
    if (typeof window.openRouletteModal === "function") {
