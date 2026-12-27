@@ -643,6 +643,13 @@ button:active { transform: scale(0.96); }
   border-radius: 14px !important;
   box-sizing: border-box !important;
 }
+/* VEĆI RAZMAK IZMEĐU KOCKI SAMO ZA TABLET I KOMPJUTER (TELEFON OSTAJE IDENTIČAN) */
+@media (min-width: 580px) {
+  #screenRoom .game-arena.kk-grid-10 {
+    column-gap: 22px !important;
+    row-gap: 22px !important;
+  }
+}
 
 
 
