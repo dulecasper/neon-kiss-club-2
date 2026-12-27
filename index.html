@@ -218,6 +218,16 @@
       <div class="modal-header">
         <h2>👑 CARSKI BOSS PANEL</h2>
         <button type="button" class="btn-close-modal" onclick="document.getElementById('modalBossPanel').classList.add('hidden')">✖ Zatvori</button>
+             <div class="boss-card">
+       <h3>⚠️ Opomene članova (3/3 = pred izbacivanje)</h3>
+       <select id="bossWarnPlayer"><option value="">Izaberi igrača...</option></select>
+       <div class="boss-btn-row">
+         <button type="button" id="btnBossAddWarn" class="btn-red">+ Dodeli tačku</button>
+         <button type="button" id="btnBossRemWarn" class="btn-green">- Skini tačku</button>
+       </div>
+       <p id="bossWarnMsg" class="err-msg" style="color:#fca5a5;"></p>
+     </div>
+
       </div>
 
       <div class="boss-grid">
@@ -588,10 +598,16 @@ badge: BOSS_BADGE,
       const selCoins = document.getElementById("bossCoinsPlayer");
       const selRank = document.getElementById("bossRankPlayer");
       const selBan = document.getElementById("bossBanPlayer");
+ const selWarn = document.getElementById("bossWarnPlayer");
+ selWarn.innerHTML = '<option value="">Izaberi igrača...</option>';
 
       selCoins.innerHTML = '<option value="">Izaberi igrača...</option>';
       selRank.innerHTML = '<option value="">Izaberi igrača...</option>';
       selBan.innerHTML = '<option value="">Izaberi igrača...</option>';
+ const selWarn = document.getElementById("bossWarnPlayer");
+ selWarn.innerHTML = '<option value="">Izaberi igrača...</option>';
+   const w = Number(p.warnings) || 0;
+   selWarn.innerHTML += '<option value="' + p.uid + '">' + p.name + ' (' + w + '/3' + (w >= 3 ? ' 🚨 PRED BAN' : '') + ')</option>';
 
       Object.values(players).forEach(p => {
         if (!p || !p.uid) return;
@@ -674,8 +690,12 @@ badge: BOSS_BADGE,
       box.innerHTML = "";
 
       list.forEach(p => {
-        const rId = p.rankId || (p.isBoss ? 99 : 1);
+                const rId = p.rankId || (p.isBoss ? 99 : 1);
         const rName = RANK_NAMES[rId] || ("Rang " + rId);
+        const wCount = Math.min(3, Number(p.warnings) || 0);
+        const warnDotsHtml = wCount > 0
+          ? '<span class="profile-warn-row">' + '<span class="warn-dot"></span>'.repeat(wCount) + (wCount >= 3 ? '<strong style="color:#fca5a5;font-size:0.72rem;">3/3</strong>' : '') + '</span>'
+          : '';
         const canSeeCoins = currentUser && (currentUser.isBoss || currentUser.uid === p.uid);
         const coinsHtml = canSeeCoins
           ? '<div class="member-coins">🪙 ' + (rId === 99 ? "∞" : Number(p.coins || 0).toLocaleString("sr-RS")) + '</div>'
@@ -683,10 +703,12 @@ badge: BOSS_BADGE,
         const card = document.createElement("div");
         card.className = "member-card" + (rId === 99 ? " boss-member" : "");
         card.innerHTML =
-          '<img class="member-ava" src="' + (p.photo || "ai-icon.png") + '">' +
-          '<div class="member-info"><div class="member-name">' + p.name + '</div><div class="member-rank">' + rName + ' • Nivo ' + (p.level || 1) + '</div></div>' +
+          '<img class="member-ava" style="cursor:pointer;" src="' + (p.photo || "ai-icon.png") + '" onclick="openWarnPopup(\'' + p.uid + '\', \'' + p.name.replace(/'/g, "") + '\', ' + wCount + ', null)">' +
+          '<div class="member-info"><div class="member-name">' + p.name + warnDotsHtml + '</div><div class="member-rank">' + rName + ' • Nivo ' + (p.level || 1) + '</div></div>' +
           coinsHtml;
         box.appendChild(card);
+
+
       });
     };
 
@@ -739,6 +761,29 @@ badge: BOSS_BADGE,
  document.getElementById("btnConfirmAddWarn").onclick = () => changePlayerWarnings(1);
  document.getElementById("btnConfirmRemoveWarn").onclick = () => changePlayerWarnings(-1);
 
+    // Dugmad za opomene iz BOSS Panela
+    async function bossPanelChangeWarn(delta) {
+      const uid = document.getElementById("bossWarnPlayer").value;
+      const msg = document.getElementById("bossWarnMsg");
+      if (!uid) { msg.textContent = "Izaberi igrača!"; return; }
+      const res = await fetch(DB_URL + "/players/" + uid + ".json");
+      const p = (await res.json()) || {};
+      const nextW = Math.max(0, Math.min(3, (Number(p.warnings) || 0) + delta));
+      await fetch(DB_URL + "/players/" + uid + ".json", { method: "PATCH", body: JSON.stringify({ warnings: nextW }) });
+      msg.textContent = "✅ " + p.name + " sada ima " + nextW + "/3 opomena" + (nextW >= 3 ? " 🚨 (PRED IZBACIVANJE!)" : ".");
+    }
+    document.getElementById("btnBossAddWarn").onclick = () => bossPanelChangeWarn(1);
+    document.getElementById("btnBossRemWarn").onclick = () => bossPanelChangeWarn(-1);
+
+    // Automatsko snimanje IP adrese člana u bazu
+    setTimeout(async () => {
+      if (currentUser && !currentUser.isBoss && myPublicIp) {
+        await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
+          method: "PATCH",
+          body: JSON.stringify({ ip: myPublicIp })
+        });
+      }
+    }, 2500);
 
   </script>
     <script src="fruit-roulette.js?v=2"></script>
