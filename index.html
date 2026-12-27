@@ -123,62 +123,47 @@
         <span class="timer-pill">🕒 8d 16č</span>
       </div>
     </div>
-        <!-- CENTRALNI STO ZA 12 IGRAČA (KAO KISS KISS) -->
-    <div class="game-arena">
-      <!-- GORNJI RED: 4 MESTA -->
-      <div class="seats-row-4">
-        <div class="seat" data-seat="0"></div>
-        <div class="seat" data-seat="1"></div>
-        <div class="seat" data-seat="2"></div>
-        <div class="seat" data-seat="3"></div>
+    <!-- CENTRALNI STO ZA 10 IGRAČA (PRAVI KISS KISS KRUG) -->
+    <div class="game-arena kk-circle-arena">
+      
+      <!-- FLAŠA U CENTRU (Tvoja originalna flaša i dugmići) -->
+      <div class="center-bottle-zone">
+        <svg id="bottleSpinner" class="bottle-graphic" viewBox="0 0 64 160" onclick="document.getElementById('btnSpin').click()">
+          <defs>
+            <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#064e3b"/>
+              <stop offset="45%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#022c22"/>
+            </linearGradient>
+            <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#b45309"/>
+              <stop offset="50%" stop-color="#fde047"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+          </defs>
+          <rect x="26" y="4" width="12" height="10" rx="3" fill="#dc2626"/>
+          <path d="M25 14 L39 14 L41 46 L23 46 Z" fill="url(#goldFoil)"/>
+          <path d="M23 46 C14 56, 12 68, 12 82 L12 146 C12 152, 16 156, 22 156 L42 156 C48 156, 52 152, 52 146 L52 82 C52 68, 50 56, 41 46 Z" fill="url(#glassGrad)"/>
+          <rect x="15" y="86" width="34" height="42" rx="4" fill="#1e1b4b" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="32" y="106" font-size="14" text-anchor="middle" fill="#ff2a85">💋</text>
+          <text x="32" y="120" font-size="7" font-weight="bold" text-anchor="middle" fill="#fde047">CLUB</text>
+          <rect x="17" y="60" width="3" height="80" rx="1.5" fill="rgba(255,255,255,0.35)"/>
+        </svg>
+        <div id="tableStatusText" class="status-caption">Klikni na flašu da zavrtiš</div>
+        <button id="btnSpin" class="spin-btn">Zavrti</button>
       </div>
 
-      <!-- SREDNJI DEO: 2 LEVO | FLAŠA U CENTRU | 2 DESNO -->
-      <div class="seats-mid-grid">
-        <div class="side-col">
-          <div class="seat" data-seat="4"></div>
-          <div class="seat" data-seat="5"></div>
-        </div>
-
-        <div class="center-bottle-zone">
-          <svg id="bottleSpinner" class="bottle-graphic" viewBox="0 0 64 160" onclick="document.getElementById('btnSpin').click()">
-            <defs>
-              <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#064e3b"/>
-                <stop offset="45%" stop-color="#10b981"/>
-                <stop offset="100%" stop-color="#022c22"/>
-              </linearGradient>
-              <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#b45309"/>
-                <stop offset="50%" stop-color="#fde047"/>
-                <stop offset="100%" stop-color="#92400e"/>
-              </linearGradient>
-            </defs>
-            <rect x="26" y="4" width="12" height="10" rx="3" fill="#dc2626"/>
-            <path d="M25 14 L39 14 L41 46 L23 46 Z" fill="url(#goldFoil)"/>
-            <path d="M23 46 C14 56, 12 68, 12 82 L12 146 C12 152, 16 156, 22 156 L42 156 C48 156, 52 152, 52 146 L52 82 C52 68, 50 56, 41 46 Z" fill="url(#glassGrad)" stroke="#34d399" stroke-width="1.5"/>
-            <rect x="15" y="86" width="34" height="42" rx="4" fill="#1e1b4b" stroke="#fbbf24" stroke-width="1.5"/>
-            <text x="32" y="106" font-size="14" text-anchor="middle" fill="#ff2a85">💋</text>
-            <text x="32" y="120" font-size="7" font-weight="bold" text-anchor="middle" fill="#fde047">CLUB</text>
-            <rect x="17" y="60" width="3" height="80" rx="1.5" fill="rgba(255,255,255,0.35)"/>
-          </svg>
-          <div id="tableStatusText" class="status-caption">Klikni na flašu da zavrtiš</div>
-          <button id="btnSpin" class="spin-btn">Zavrti</button>
-        </div>
-
-        <div class="side-col">
-          <div class="seat" data-seat="6"></div>
-          <div class="seat" data-seat="7"></div>
-        </div>
-      </div>
-
-      <!-- DONJI RED: 4 MESTA -->
-      <div class="seats-row-4">
-        <div class="seat" data-seat="8"></div>
-        <div class="seat" data-seat="9"></div>
-        <div class="seat" data-seat="10"></div>
-        <div class="seat" data-seat="11"></div>
-      </div>
+      <!-- 10 MESTA POSTAVLJENIH U OVAL OKO FLAŠE -->
+      <div class="seat" data-seat="0" style="top: 8%; left: 26%;"></div>
+      <div class="seat" data-seat="1" style="top: 8%; left: 74%;"></div>
+      <div class="seat" data-seat="2" style="top: 28%; left: 11%;"></div>
+      <div class="seat" data-seat="3" style="top: 28%; left: 89%;"></div>
+      <div class="seat" data-seat="4" style="top: 52%; left: 9%;"></div>
+      <div class="seat" data-seat="5" style="top: 52%; left: 91%;"></div>
+      <div class="seat" data-seat="6" style="top: 76%; left: 13%;"></div>
+      <div class="seat" data-seat="7" style="top: 76%; left: 87%;"></div>
+      <div class="seat" data-seat="8" style="top: 91%; left: 32%;"></div>
+      <div class="seat" data-seat="9" style="top: 91%; left: 68%;"></div>
 
       <div id="giftAnimationLayer" class="gift-layer"></div>
     </div>
