@@ -239,14 +239,15 @@ async function syncRoom() {
       const lastTs = (room.bottle && room.bottle.ts) ? Number(room.bottle.ts) : 0;
       const elapsed = Date.now() - lastTs;
 
-      // Samo prvi igrač sa liste pokreće sledeći krug posle 7 sekundi da se telefon i tablet ne bi sudarali
-      const leaderUid = activePlayers[0].uid;
-      if (elapsed >= 7000 && currentUser && currentUser.uid === leaderUid && !window.isSpinningNow) {
+            if (elapsed >= 7000 && currentUser && !window.isSpinningNow) {
         window.isSpinningNow = true;
-        spinBottleAction(currentUser.name).finally(function() {
-          window.isSpinningNow = false;
-        });
+        setTimeout(function() {
+          spinBottleAction(currentUser.name).finally(function() {
+            setTimeout(function() { window.isSpinningNow = false; }, 3000);
+          });
+        }, Math.floor(Math.random() * 500));
       }
+
     }
 
     // Pokreni animaciju flaše kada stigne novi spin iz baze
