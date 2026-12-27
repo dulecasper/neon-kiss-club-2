@@ -432,8 +432,16 @@ playFrSound("chip");
       if (c) c.classList.remove("fr-winner", "fr-lit");
     });
 
-    const weightedPool = new Array(0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 7);
-    const winnerId = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+        let pool = [];
+    FRUITS.forEach(function (f) {
+      let weight = f.mult === 5 ? 20 : (f.mult === 10 ? 9 : (f.mult === 13 ? 8 : (f.mult === 25 ? 2 : 1)));
+      if ((bets[f.id] || 0) > 0) weight = Math.max(1, Math.floor(weight * 0.45));
+      for (let i = 0; i < weight; i++) pool.push(f.id);
+    });
+    const winnerId = pool[Math.floor(Math.random() * pool.length)];
+
+
+    
 
     const totalSteps = 24 + ((winnerId - activeRingPos + 8) % 8);
     let step = 0;
