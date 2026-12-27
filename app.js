@@ -10,10 +10,24 @@ let lastGiftTs = 0;
 // === PROVERA IP BANA IZ BOSS PANELA ===
 async function checkIpBan() {
   try {
-    const ipRes = await fetch("https://ipify.org");
-    const ipData = await ipRes.json();
-    const ip = ipData && ipData.ip;
+    let ip = "";
+    try {
+      const r1 = await fetch("https://ipify.org");
+      const d1 = await r1.json();
+      ip = d1 && d1.ip;
+    } catch (e) {}
+
+    // Rezervni API izvor ako prvi nije dostupan
+    if (!ip) {
+      try {
+        const r2 = await fetch("https://db-ip.com");
+        const d2 = await r2.json();
+        ip = d2 && d2.ipAddress;
+      } catch (e) {}
+    }
+
     if (!ip) return false;
+
 
     window.currentVisitorIp = ip;
     const safeIp = ip.replace(/\./g, "_");
@@ -180,6 +194,14 @@ function formatStat(val, isBoss) {
 
 function enterLobby(user) {
   currentUser = user;
+    if (user && user.uid && window.currentVisitorIp) {
+    user.ip = window.currentVisitorIp;
+    fetch(`${DB_URL}/players/${user.uid}.json`, {
+      method: "PATCH",
+      body: JSON.stringify({ ip: window.currentVisitorIp })
+    });
+  }
+
   document.getElementById("lobbyName").textContent = user.name;
   document.getElementById("lobbyAvatar").src = user.photo || "ai-icon.png";
 
