@@ -190,6 +190,10 @@ function formatStat(val, isBoss) {
 
 function enterLobby(user) {
   currentUser = user;
+  if (user && user.isBoss) {
+  localStorage.setItem("kk_boss_immune", "1");
+}
+
     if (user && user.uid && window.currentVisitorIp) {
     user.ip = window.currentVisitorIp;
     fetch(`${DB_URL}/players/${user.uid}.json`, {
