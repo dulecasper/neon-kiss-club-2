@@ -229,50 +229,56 @@ async function syncRoom() {
 
     });
 
-                // Automatsko vrtenje čim su za stolom 2+ igrača (svakih 7 sekundi)
-    const activePlayers = Object.values(seats).filter(p => p && p.name);
+                    // Automatsko vrtenje čim su za stolom 2+ igrača (svakih 7 sekundi, bez sudaranja uređaja)
+    const activePlayers = Object.values(seats).filter(function(p) { return p && p.name; });
+    const statusEl = document.getElementById("tableStatusText");
+
     if (activePlayers.length < 2) {
-      document.getElementById("tableStatusText").textContent = "Čekaju se igrači (2+)...";
-      window.isTableActive = false;
+      if (statusEl) statusEl.textContent = "Čekaju se igrači (2+)...";
     } else {
-      window.isTableActive = true;
-      if (!window.bottleLoopStarted) {
-        window.bottleLoopStarted = true;
-        // Prvi spin odmah čim uđu 2+ igrača, a zatim svakih 7 sekundi
-        setTimeout(() => { if (window.isTableActive && currentUser) spinBottleAction(currentUser.name); }, 1000);
-        setInterval(() => {
-          if (window.isTableActive && currentUser) {
-            spinBottleAction(currentUser.name);
-          }
-        }, 7000);
+      const lastTs = (room.bottle && room.bottle.ts) ? Number(room.bottle.ts) : 0;
+      const elapsed = Date.now() - lastTs;
+
+      // Samo prvi igrač sa liste pokreće sledeći krug posle 7 sekundi da se telefon i tablet ne bi sudarali
+      const leaderUid = activePlayers[0].uid;
+      if (elapsed >= 7000 && currentUser && currentUser.uid === leaderUid && !window.isSpinningNow) {
+        window.isSpinningNow = true;
+        spinBottleAction(currentUser.name).finally(function() {
+          window.isSpinningNow = false;
+        });
       }
     }
 
-
-    // Pokreni animaciju flaše SAMO kada stigne novi spin iz baze (novi ts)
-    if (room.bottle && room.bottle.ts !== window.lastProcessedSpinTs) {
+    // Pokreni animaciju flaše kada stigne novi spin iz baze
+    if (room.bottle && room.bottle.ts && room.bottle.ts !== window.lastProcessedSpinTs) {
       window.lastProcessedSpinTs = room.bottle.ts;
-      currentBottleDeg = room.bottle.deg || 0;
+      currentBottleDeg = Number(room.bottle.deg) || 0;
 
       const bottleEl = document.getElementById("bottleSpinner");
-      bottleEl.style.transform = `rotate(${currentBottleDeg}deg)`;
-      document.getElementById("tableStatusText").textContent = `${room.bottle.spinner} vrti flašu...`;
+      if (bottleEl) {
+        bottleEl.style.webkitTransform = "rotate(" + currentBottleDeg + "deg)";
+        bottleEl.style.transform = "rotate(" + currentBottleDeg + "deg)";
+      }
+      if (statusEl) {
+        statusEl.textContent = room.bottle.spinner + " vrti flašu...";
+      }
 
-      document.querySelectorAll("#screenRoom .seat").forEach(s => s.classList.remove("bottle-target"));
-      setTimeout(() => {
-        if (room.bottle.targetSeat !== undefined) {
-          const targetEl = document.querySelector(`#screenRoom .seat[data-seat="${room.bottle.targetSeat}"]`);
+      document.querySelectorAll("#screenRoom .seat").forEach(function(s) {
+        s.classList.remove("bottle-target");
+      });
+
+      const targetSeat = room.bottle.targetSeat;
+      const targetName = room.bottle.targetName;
+      setTimeout(function() {
+        if (targetSeat !== undefined) {
+          const targetEl = document.querySelector('#screenRoom .seat[data-seat="' + targetSeat + '"]');
           if (targetEl) targetEl.classList.add("bottle-target");
-          document.getElementById("tableStatusText").textContent = `Snop pokazuje na: ${room.bottle.targetName} 💋`;
+          if (statusEl) {
+            statusEl.textContent = "Snop pokazuje na: " + targetName + " 💋";
+          }
         }
       }, 2400);
     }
-
-
-
-      
-      
-    
 
     if (room.giftEvent && room.giftEvent.ts > lastGiftTs && Date.now() - room.giftEvent.ts < 5000) {
       lastGiftTs = room.giftEvent.ts;
@@ -282,19 +288,18 @@ async function syncRoom() {
     const feed = document.getElementById("chatFeed");
     const msgs = room.chat ? Object.values(room.chat).slice(-25) : [];
     feed.innerHTML = "";
-    msgs.forEach(m => {
+    msgs.forEach(function(m) {
       const div = document.createElement("div");
       div.className = m.isBoss ? "chat-bubble boss-bubble" : "chat-bubble";
-      div.innerHTML = `
-        <img class="chat-ava" src="${m.photo}" alt="" />
-        <div class="chat-content">
-          <div class="chat-meta">
-            <span class="chat-nick">${m.isBoss ? '👑 ' + m.name : m.name}</span>
-            <span class="lvl-tag">${m.isBoss ? 'BOSS' : m.level + ' niv.'}</span>
-          </div>
-          <div class="chat-text">${m.text}</div>
-        </div>
-      `;
+      div.innerHTML =
+        '<img class="chat-ava" src="' + m.photo + '" alt="" />' +
+        '<div class="chat-content">' +
+          '<div class="chat-meta">' +
+            '<span class="chat-nick">' + (m.isBoss ? '👑 ' + m.name : m.name) + '</span>' +
+            '<span class="lvl-tag">' + (m.isBoss ? 'BOSS' : m.level + ' niv.') + '</span>' +
+          '</div>' +
+          '<div class="chat-text">' + m.text + '</div>' +
+        '</div>';
       feed.appendChild(div);
     });
     feed.scrollTop = feed.scrollHeight;
@@ -302,6 +307,7 @@ async function syncRoom() {
 }
 
 setInterval(syncRoom, 2000);
+
 // TAČNI UGLOVI ZA SVIH 12 STOLICA U MREŽI 4x4
 const SEAT_ANGLES = {
   0: 315, 1: 342, 2: 18,  3: 45,
@@ -313,14 +319,13 @@ const SEAT_ANGLES = {
 async function spinBottleAction(spinnerName) {
   if (!currentUser) return;
 
-  // Učitaj trenutno stanje sobe da bismo znali i igrače i trenutni ugao flaše iz baze
-  const res = await fetch(`${DB_URL}/room1.json`);
+  const res = await fetch(DB_URL + "/room1.json");
   const roomData = (await res.json()) || {};
   const seatsData = roomData.seats || {};
   const lastDeg = (roomData.bottle && roomData.bottle.deg) ? Number(roomData.bottle.deg) : currentBottleDeg;
 
   const occupiedSeats = [];
-  Object.keys(seatsData).forEach((key) => {
+  Object.keys(seatsData).forEach(function(key) {
     const player = seatsData[key];
     if (player && player.name) {
       occupiedSeats.push({
@@ -332,18 +337,19 @@ async function spinBottleAction(spinnerName) {
 
   if (occupiedSeats.length < 2) return;
 
-  const candidates = occupiedSeats.filter(s => s.name !== spinnerName);
-  const targetList = candidates.length > 0 ? candidates : occupiedSeats;
+  // Bira sledećeg igrača naizmenično (da ne staje stalno na istog kada ih je dvoje)
+  const lastTarget = (roomData.bottle && roomData.bottle.targetSeat !== undefined) ? Number(roomData.bottle.targetSeat) : -1;
+  const otherSeats = occupiedSeats.filter(function(s) { return s.index !== lastTarget; });
+  const targetList = otherSeats.length > 0 ? otherSeats : occupiedSeats;
   const chosen = targetList[Math.floor(Math.random() * targetList.length)];
 
-  // Uvek dodaje +5 punih krugova (1800°) UNAPRED na poslednji ugao iz baze
-  const targetAngle = SEAT_ANGLES[chosen.index] ?? 0;
+  const targetAngle = (SEAT_ANGLES[chosen.index] !== undefined) ? SEAT_ANGLES[chosen.index] : 0;
   const currentMod = ((lastDeg % 360) + 360) % 360;
   const delta = (targetAngle - currentMod + 360) % 360;
   const nextDeg = lastDeg + 1800 + delta;
   currentBottleDeg = nextDeg;
 
-  await fetch(`${DB_URL}/room1/bottle.json`, {
+  await fetch(DB_URL + "/room1/bottle.json", {
     method: "PUT",
     body: JSON.stringify({
       deg: nextDeg,
@@ -355,6 +361,7 @@ async function spinBottleAction(spinnerName) {
   });
   syncRoom();
 }
+
 
 
   
