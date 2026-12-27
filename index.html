@@ -770,6 +770,14 @@ badge: BOSS_BADGE,
       const p = (await res.json()) || {};
       const nextW = Math.max(0, Math.min(3, (Number(p.warnings) || 0) + delta));
       await fetch(DB_URL + "/players/" + uid + ".json", { method: "PATCH", body: JSON.stringify({ warnings: nextW }) });
+            const seatsRes = await fetch(DB_URL + "/room1/seats.json");
+      const seats = (await seatsRes.json()) || [];
+      seats.forEach((s, idx) => {
+        if (s && s.uid === uid) {
+          fetch(DB_URL + "/room1/seats/" + idx + ".json", { method: "PATCH", body: JSON.stringify({ warnings: nextW }) });
+        }
+      });
+
       msg.textContent = "✅ " + p.name + " sada ima " + nextW + "/3 opomena" + (nextW >= 3 ? " 🚨 (PRED IZBACIVANJE!)" : ".");
     }
     document.getElementById("btnBossAddWarn").onclick = () => bossPanelChangeWarn(1);
