@@ -151,7 +151,8 @@ document.getElementById("btnLogout").addEventListener("click", () => {
 });
 
 // Pomoćna funkcija koja briše trenutnog igrača sa svih stolica u sobi
-async function removeUserFromSeats(uid) {
+fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "PUT", body: "null" });
+
   if (!uid) return;
   try {
     const res = await fetch(DB_URL + "/room1/seats.json");
@@ -169,7 +170,8 @@ document.getElementById("btnEnterRoom").addEventListener("click", async () => {
   if (!currentUser) return;
 
   // Prvo očisti ako je ovaj korisnik već ostao negde na stolici
-  await removeUserFromSeats(currentUser.uid);
+  fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "PUT", body: "null" });
+
 
   document.getElementById("hudCoins").textContent = formatStat(currentUser.coins, currentUser.isBoss);
   document.getElementById("hudHearts").textContent = formatStat(currentUser.hearts, currentUser.isBoss);
@@ -218,7 +220,8 @@ document.getElementById("btnEnterRoom").addEventListener("click", async () => {
 
 document.getElementById("btnExitRoom").addEventListener("click", async () => {
   if (currentUser) {
-    await removeUserFromSeats(currentUser.uid);
+    fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "PUT", body: "null" });
+
   }
   window.mySeatIndex = undefined;
   showScreen("screenLobby");
