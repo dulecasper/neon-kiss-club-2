@@ -290,7 +290,6 @@ async function syncRoom() {
 }
 
 setInterval(syncRoom, 2000);
-
 // TAČNI UGLOVI ZA SVIH 12 STOLICA U MREŽI 4x4
 const SEAT_ANGLES = {
   0: 315, 1: 342, 2: 18,  3: 45,
@@ -302,31 +301,33 @@ const SEAT_ANGLES = {
 async function spinBottleAction(spinnerName) {
   if (!currentUser) return;
 
-  // Pronađi sve zauzete stolice na ekranu
+  // Uzmi sve zauzete stolice direktno iz baze (room1/seats)
+  const res = await fetch(`${DB_URL}/room1/seats.json`);
+  const seatsData = (await res.json()) || {};
+
   const occupiedSeats = [];
-  document.querySelectorAll("#screenRoom .seat").forEach((el) => {
-    const seatIdx = Number(el.dataset.seat);
-    // Provera da li na stolici sedi igrač (ima sliku/ime, nije prazno "+")
-    if (el.querySelector(".avatar-img, .seat-name") && !el.classList.contains("empty")) {
+  Object.keys(seatsData).forEach((key) => {
+    const player = seatsData[key];
+    if (player && player.name) {
       occupiedSeats.push({
-        index: seatIdx,
-        name: el.querySelector(".seat-name")?.textContent?.trim() || "Igrač"
+        index: Number(key),
+        name: player.name
       });
     }
   });
 
   if (occupiedSeats.length < 2) return;
 
-  // Izaberi nasumično jednog igrača (izbegava da pokaže na onog ko vrti, ako ih ima 2+)
+  // Izaberi nasumično jednog aktivnog igrača (izbegava onog ko vrti, ako ih ima 2+)
   const candidates = occupiedSeats.filter(s => s.name !== spinnerName);
   const targetList = candidates.length > 0 ? candidates : occupiedSeats;
   const chosen = targetList[Math.floor(Math.random() * targetList.length)];
 
-  // Izračunaj tačan ugao da snop flaše pogodi centar te stolice
+  // Izračunaj tačan ugao da zlatni snop pogodi centar te stolice
   const targetAngle = SEAT_ANGLES[chosen.index] ?? 0;
   const currentMod = ((currentBottleDeg % 360) + 360) % 360;
   const delta = (targetAngle - currentMod + 360) % 360;
-  currentBottleDeg += 1080 + delta; // 3 puna kruga + tačan ugao do igrača
+  currentBottleDeg += 1080 + delta;
 
   await fetch(`${DB_URL}/room1/bottle.json`, {
     method: "PUT",
@@ -340,6 +341,10 @@ async function spinBottleAction(spinnerName) {
   });
   syncRoom();
 }
+
+
+      
+
 
 
 document.getElementById("btnSpin").addEventListener("click", () => {
