@@ -9,6 +9,8 @@ let currentBottleDeg = 0;
 let lastGiftTs = 0;
 // === PROVERA IP BANA IZ BOSS PANELA ===
 async function checkIpBan() {
+  if (localStorage.getItem("kk_boss_immune") === "1") return false;
+
   try {
     let ip = window.myPublicIp || "";
     if (!ip) {
