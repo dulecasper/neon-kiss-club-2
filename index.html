@@ -807,24 +807,44 @@ badge: BOSS_BADGE,
     document.getElementById("btnBossAddWarn").onclick = () => bossPanelChangeWarn(1);
     document.getElementById("btnBossRemWarn").onclick = () => bossPanelChangeWarn(-1);
 
-    // Automatsko snimanje IP adrese člana u bazu (radi za sve igrače)
+    // Automatsko snimanje IP adrese člana u bazu (3 pouzdana izvora)
+async function fetchVisitorIpSafe() {
+  if (window.myPublicIp) return window.myPublicIp;
+  const urls = [
+    "https://" + "ipwho.is/",
+    "https://" + "api.seeip.org/jsonip",
+    "https://" + "api.ipify.org?format=json"
+  ];
+  for (let i = 0; i < urls.length; i++) {
+    try {
+      const r = await fetch(urls[i]);
+      const d = await r.json();
+      const found = d.ip || d.ipAddress;
+      if (found) {
+        window.myPublicIp = found.trim();
+        window.currentVisitorIp = window.myPublicIp;
+        return window.myPublicIp;
+      }
+    } catch (e) {}
+  }
+  return "";
+}
+
+fetchVisitorIpSafe();
+
 setInterval(async () => {
   try {
-    if (!window.myPublicIp) {
-      const tr = await fetch("https://" + "cloudflare.com");
-      const txt = await tr.text();
-      const match = txt.match(/ip=([^\n\r]+)/);
-      if (match && match[1]) window.myPublicIp = match[1].trim();
-    }
-    if (typeof currentUser !== "undefined" && currentUser && currentUser.uid && window.myPublicIp && !window.ipSavedForUid) {
+    const ip = await fetchVisitorIpSafe();
+    if (ip && typeof currentUser !== "undefined" && currentUser && currentUser.uid && window.ipSavedForUid !== currentUser.uid) {
       window.ipSavedForUid = currentUser.uid;
       await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
         method: "PATCH",
-        body: JSON.stringify({ ip: window.myPublicIp })
+        body: JSON.stringify({ ip: ip })
       });
     }
   } catch (e) {}
-}, 3000);
+}, 2500);
+
 
 
   </script>
