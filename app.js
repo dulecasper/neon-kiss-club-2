@@ -301,9 +301,11 @@ const SEAT_ANGLES = {
 async function spinBottleAction(spinnerName) {
   if (!currentUser) return;
 
-  // Uzmi sve zauzete stolice direktno iz baze (room1/seats)
-  const res = await fetch(`${DB_URL}/room1/seats.json`);
-  const seatsData = (await res.json()) || {};
+  // Učitaj trenutno stanje sobe da bismo znali i igrače i trenutni ugao flaše iz baze
+  const res = await fetch(`${DB_URL}/room1.json`);
+  const roomData = (await res.json()) || {};
+  const seatsData = roomData.seats || {};
+  const lastDeg = (roomData.bottle && roomData.bottle.deg) ? Number(roomData.bottle.deg) : currentBottleDeg;
 
   const occupiedSeats = [];
   Object.keys(seatsData).forEach((key) => {
@@ -318,21 +320,21 @@ async function spinBottleAction(spinnerName) {
 
   if (occupiedSeats.length < 2) return;
 
-  // Izaberi nasumično jednog aktivnog igrača (izbegava onog ko vrti, ako ih ima 2+)
   const candidates = occupiedSeats.filter(s => s.name !== spinnerName);
   const targetList = candidates.length > 0 ? candidates : occupiedSeats;
   const chosen = targetList[Math.floor(Math.random() * targetList.length)];
 
-  // Izračunaj tačan ugao da zlatni snop pogodi centar te stolice
+  // Uvek dodaje +5 punih krugova (1800°) UNAPRED na poslednji ugao iz baze
   const targetAngle = SEAT_ANGLES[chosen.index] ?? 0;
-  const currentMod = ((currentBottleDeg % 360) + 360) % 360;
+  const currentMod = ((lastDeg % 360) + 360) % 360;
   const delta = (targetAngle - currentMod + 360) % 360;
-  currentBottleDeg += 1080 + delta;
+  const nextDeg = lastDeg + 1800 + delta;
+  currentBottleDeg = nextDeg;
 
   await fetch(`${DB_URL}/room1/bottle.json`, {
     method: "PUT",
     body: JSON.stringify({
-      deg: currentBottleDeg,
+      deg: nextDeg,
       spinner: spinnerName || currentUser.name,
       targetSeat: chosen.index,
       targetName: chosen.name,
@@ -342,14 +344,6 @@ async function spinBottleAction(spinnerName) {
   syncRoom();
 }
 
-
-      
-
-
-
-document.getElementById("btnSpin").addEventListener("click", () => {
-  spinBottleAction(currentUser ? currentUser.name : "Igrač");
-});
 
   
 
