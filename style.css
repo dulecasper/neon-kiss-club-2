@@ -600,7 +600,7 @@ button:active { transform: scale(0.96); }
   font-weight: bold !important;
   z-index: 6 !important;
 }
-/* IDENTIČAN RASPORED KAO NA REFERENTNOJ SLICI (PUNA ŠIRINA + PUNA VISINA DO ČETA) */
+/* TAČNA PROPORCIJA STOLA + ČET SA 2 PORUKE I UNUTRAŠNJIM SKROLOVANJEM */
 #screenRoom.room-screen.active {
   display: flex !important;
   flex-direction: column !important;
@@ -608,7 +608,7 @@ button:active { transform: scale(0.96); }
   align-items: center !important;
   height: 100dvh !important;
   max-height: 100dvh !important;
-  padding: 6px 8px 172px 8px !important;
+  padding: 6px 8px 195px 8px !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
 }
@@ -616,7 +616,7 @@ button:active { transform: scale(0.96); }
 #screenRoom header.hud-top,
 #screenRoom .hud-sub {
   width: 100% !important;
-  max-width: 560px !important;
+  max-width: 540px !important;
   flex-shrink: 0 !important;
 }
 
@@ -627,12 +627,11 @@ button:active { transform: scale(0.96); }
   column-gap: 7px !important;
   row-gap: 7px !important;
   width: 100% !important;
-  max-width: 560px !important;
-  flex: 1 1 auto !important;
+  max-width: min(540px, calc((100dvh - 295px) * 0.92)) !important;
+  aspect-ratio: 1 / 1.08 !important;
   height: auto !important;
-  aspect-ratio: auto !important;
   padding: 6px 0 !important;
-  margin: 0 auto !important;
+  margin: auto !important;
   box-sizing: border-box !important;
 }
 
@@ -641,7 +640,6 @@ button:active { transform: scale(0.96); }
   height: 100% !important;
   min-height: 0 !important;
   max-height: none !important;
-  aspect-ratio: auto !important;
   border-radius: 14px !important;
   box-sizing: border-box !important;
 }
