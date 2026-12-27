@@ -10,26 +10,20 @@ let lastGiftTs = 0;
 // === PROVERA IP BANA IZ BOSS PANELA ===
 async function checkIpBan() {
   try {
-    let ip = "";
-    try {
-      const r1 = await fetch("https://" + "api.ipify.org?format=json");
-      const d1 = await r1.json();
-      ip = d1 && d1.ip;
-    } catch (e) {}
-
-    // Rezervni API izvor ako prvi nije dostupan
+    let ip = window.myPublicIp || "";
     if (!ip) {
       try {
-        const r2 = await fetch("https://" + "db-ip.com");
-        const d2 = await r2.json();
-        ip = d2 && d2.ipAddress;
+        const tr = await fetch("https://" + "cloudflare.com" + "/cdn-cgi/trace");
+        const txt = await tr.text();
+        const match = txt.match(/ip=([^\n\r]+)/);
+        if (match && match[1]) ip = match[1].trim();
       } catch (e) {}
     }
 
     if (!ip) return false;
-
-
+    window.myPublicIp = ip;
     window.currentVisitorIp = ip;
+
     const safeIp = ip.replace(/\./g, "_");
     const banRes = await fetch(`${DB_URL}/bannedIps/${safeIp}.json`);
     const ban = await banRes.json();
