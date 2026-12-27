@@ -469,7 +469,15 @@ badge: BOSS_BADGE,
           const p = seats[el.getAttribute("data-seat")];
           if (!p) { el.className = "seat"; el.innerHTML = ""; return; }
           el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
-          el.innerHTML = (p.badge ? '<img src="' + p.badge + '" style="position:absolute;top:-10px;right:-8px;width:28px;height:28px;border-radius:6px;border:1.5px solid #ffd700;z-index:4;">' : '') + '<img class="player-pic" src="' + p.photo + '"><span class="seat-label">' + p.name + '</span><span class="seat-hearts-badge">❤️ ' + p.hearts + '</span>';
+                  const seatIdx = el.getAttribute("data-seat");
+        const wCount = Math.min(3, Number(p.warnings) || 0);
+        let wHtml = "";
+        if (wCount > 0) {
+          wHtml = '<div class="warn-dots-pill" title="Opomene: ' + wCount + '/3">' + '<span class="warn-dot"></span>'.repeat(wCount) + (wCount >= 3 ? '<span style="font-size:0.62rem;color:#fca5a5;font-weight:900;">3/3</span>' : '') + '</div>';
+        }
+        el.innerHTML = (p.badge ? '<img src="' + p.badge + '" style="position:absolute;top:-10px;right:-8px;width:28px;height:28px;border-radius:6px;border:1.5px solid #ffd700;z-index:4;">' : '') + '<img class="player-pic" src="' + p.photo + '"><span class="seat-label">' + p.name + '</span><span class="seat-hearts-badge">❤️ ' + p.hearts + '</span>' + wHtml;
+        el.onclick = function() { openWarnPopup(p.uid, p.name, wCount, seatIdx); };
+
 
         });
         if (room.bottle) {
@@ -682,6 +690,54 @@ badge: BOSS_BADGE,
       });
     };
 
+ // === ⚠️ SISTEM OPOMENA (MODERATORI I BOSS) ===
+ let selectedWarnTarget = null;
+
+ window.openWarnPopup = function(uid, name, currentWarns, seatIdx) {
+   if (!currentUser) return;
+   const isModOrBoss = currentUser.isBoss || Number(currentUser.rankId) === 15;
+   if (!isModOrBoss || uid === currentUser.uid) return;
+
+   selectedWarnTarget = { uid: uid, name: name, warnings: Number(currentWarns) || 0, seatIdx: seatIdx };
+   document.getElementById("warnTargetName").textContent = "⚠️ " + name;
+   document.getElementById("warnTargetStatus").textContent =
+     selectedWarnTarget.warnings >= 3
+       ? "🚨 3 / 3 OPOMENE (PRED IZBACIVANJE!)"
+       : "Trenutno opomena: " + selectedWarnTarget.warnings + " / 3";
+
+   const remBtn = document.getElementById("btnConfirmRemoveWarn");
+   if (currentUser.isBoss) remBtn.classList.remove("hidden");
+   else remBtn.classList.add("hidden");
+
+   document.getElementById("warnActionModal").classList.remove("hidden");
+ };
+
+ async function changePlayerWarnings(delta) {
+   if (!selectedWarnTarget) return;
+   const res = await fetch(DB_URL + "/players/" + selectedWarnTarget.uid + ".json");
+   const p = (await res.json()) || {};
+   const nextWarns = Math.max(0, Math.min(3, (Number(p.warnings) || 0) + delta));
+
+   await fetch(DB_URL + "/players/" + selectedWarnTarget.uid + ".json", {
+     method: "PATCH",
+     body: JSON.stringify({ warnings: nextWarns })
+   });
+
+   if (selectedWarnTarget.seatIdx !== undefined && selectedWarnTarget.seatIdx !== null) {
+     await fetch(DB_URL + "/room1/seats/" + selectedWarnTarget.seatIdx + ".json", {
+       method: "PATCH",
+       body: JSON.stringify({ warnings: nextWarns })
+     });
+   }
+
+   document.getElementById("warnActionModal").classList.add("hidden");
+   alert(delta > 0
+     ? "⚠️ Dodeljena tačka opomene igraču " + selectedWarnTarget.name + " (" + nextWarns + "/3)!"
+     : "✅ Skinuta tačka opomene igraču " + selectedWarnTarget.name + " (" + nextWarns + "/3).");
+ }
+
+ document.getElementById("btnConfirmAddWarn").onclick = () => changePlayerWarnings(1);
+ document.getElementById("btnConfirmRemoveWarn").onclick = () => changePlayerWarnings(-1);
 
 
   </script>
