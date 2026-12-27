@@ -604,10 +604,7 @@ badge: BOSS_BADGE,
       selCoins.innerHTML = '<option value="">Izaberi igrača...</option>';
       selRank.innerHTML = '<option value="">Izaberi igrača...</option>';
       selBan.innerHTML = '<option value="">Izaberi igrača...</option>';
- const selWarn = document.getElementById("bossWarnPlayer");
- selWarn.innerHTML = '<option value="">Izaberi igrača...</option>';
-   const w = Number(p.warnings) || 0;
-   selWarn.innerHTML += '<option value="' + p.uid + '">' + p.name + ' (' + w + '/3' + (w >= 3 ? ' 🚨 PRED BAN' : '') + ')</option>';
+ 
 
       Object.values(players).forEach(p => {
         if (!p || !p.uid) return;
@@ -615,6 +612,9 @@ badge: BOSS_BADGE,
         selCoins.innerHTML += '<option value="' + p.uid + '">' + label + '</option>';
         selRank.innerHTML += '<option value="' + p.uid + '">' + p.name + ' (trenutno rang ' + (p.rankId || 1) + ')</option>';
         selBan.innerHTML += '<option value="' + (p.ip || "") + '">' + p.name + (p.ip ? ' [' + p.ip + ']' : ' [nema IP]') + '</option>';
+             const w = Number(p.warnings) || 0;
+     selWarn.innerHTML += '<option value="' + p.uid + '">' + p.name + ' (' + w + '/3' + (w >= 3 ? ' 🚨 PRED BAN' : '') + ')</option>';
+
       });
     };
 
