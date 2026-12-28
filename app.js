@@ -241,17 +241,15 @@ document.getElementById("btnLogout").addEventListener("click", () => {
   document.getElementById("bossPassInput").value = "";
   showScreen("screenLogin");
 });
-
 // Pomoćna funkcija koja briše trenutnog igrača sa svih stolica u sobi
-fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "PUT", body: "null" });
-
+async function removeUserFromSeats(uid) {
   if (!uid) return;
   try {
-    const res = await fetch(DB_URL + "/room1/seats.json");
+    const res = await fetch(`${DB_URL}/room1/seats.json`);
     const seats = (await res.json()) || {};
     for (const idx of Object.keys(seats)) {
       if (seats[idx] && seats[idx].uid === uid) {
-        await fetch(DB_URL + "/room1/seats/" + idx + ".json", { method: "DELETE" });
+        await fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "DELETE" });
       }
     }
   } catch (e) {}
@@ -261,9 +259,7 @@ fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "PUT", body: "null" });
 document.getElementById("btnEnterRoom").addEventListener("click", async () => {
   if (!currentUser) return;
 
-  // Prvo očisti ako je ovaj korisnik već ostao negde na stolici
-  fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "PUT", body: "null" });
-
+  await removeUserFromSeats(currentUser.uid);
 
   document.getElementById("hudCoins").textContent = formatStat(currentUser.coins, currentUser.isBoss);
   document.getElementById("hudHearts").textContent = formatStat(currentUser.hearts, currentUser.isBoss);
@@ -272,7 +268,6 @@ document.getElementById("btnEnterRoom").addEventListener("click", async () => {
   const res = await fetch(`${DB_URL}/room1/seats.json`);
   const seats = (await res.json()) || {};
 
-  // Očisti sve stare neaktivne igrače (starije od 12s) pre zauzimanja stolice
   for (const idx of Object.keys(seats)) {
     if (seats[idx] && (!seats[idx].lastSeen || Date.now() - Number(seats[idx].lastSeen) > 12000)) {
       delete seats[idx];
@@ -312,8 +307,7 @@ document.getElementById("btnEnterRoom").addEventListener("click", async () => {
 
 document.getElementById("btnExitRoom").addEventListener("click", async () => {
   if (currentUser) {
-    fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "PUT", body: "null" });
-
+    await removeUserFromSeats(currentUser.uid);
   }
   window.mySeatIndex = undefined;
   showScreen("screenLobby");
