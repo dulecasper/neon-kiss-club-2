@@ -1081,18 +1081,21 @@ window.changeProfileImage = function(input, type) {
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       const compressed = canvas.toDataURL("image/jpeg", 0.75);
 
-      const field = type === "cover" ? "coverPhoto" : "photo";
+            const field = type === "cover" ? "coverPhoto" : "photo";
       currentUser[field] = compressed;
-      localStorage.setItem("nkc_saved_user", JSON.stringify(currentUser));
-      try {
-        if (type === "cover") localStorage.setItem("nkc_cover_" + currentUser.uid, compressed);
-        if (type === "avatar") localStorage.setItem("nkc_avatar_" + currentUser.uid, compressed);
-      } catch (err) {}
 
       await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
         method: "PATCH",
         body: JSON.stringify({ [field]: compressed })
       });
+
+      try {
+        if (type === "cover") localStorage.setItem("nkc_cover_" + currentUser.uid, compressed);
+        if (type === "avatar") localStorage.setItem("nkc_avatar_" + currentUser.uid, compressed);
+        const slimUser = Object.assign({}, currentUser, { coverPhoto: "", gallery: {} });
+        localStorage.setItem("nkc_saved_user", JSON.stringify(slimUser));
+      } catch (err) {}
+
 
       input.value = "";
       renderProfileView(currentUser);
