@@ -24,28 +24,51 @@
     </div>
   </section>
 
-  <!-- 2. EKRAN: PRIJAVA (SAMO GOOGLE + TAJNI 5x KLIK ZA BOSS) -->
-  <section id="screenLogin" class="screen">
-    <div class="auth-card login-box">
-      <h1 id="secretBossLogo" class="neon-title">💋 NEON KISS CLUB</h1>
-      <p class="auth-sub">Prijavi se putem Google naloga da uđeš u klub</p>
+  <!-- 2. EKRAN: FACEBOOK-STIL PRIJAVA I REGISTRACIJA -->
+<section id="screenLogin" class="screen" style="background:#0d0618;">
+  <div class="auth-card login-box" style="max-width:400px;width:92%;background:rgba(24,12,44,0.95);border:1px solid rgba(255,46,116,0.35);border-radius:20px;padding:22px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.65);">
+    <h1 id="secretBossLogo" class="neon-title" style="margin:0 0 4px 0;font-size:26px;">💋 NEON KISS CLUB</h1>
+    <p class="auth-sub" style="color:#ffd1e1;font-size:13px;margin-bottom:16px;">Upoznaj, zavrti flašu i osvoji poljupce</p>
 
-      <div id="g_id_onload"
-           data-client_id="361603772648-nse5in2e7086ek0diahk1evh751kcs7c.apps.googleusercontent.com"
-           data-callback="handleGoogleLogin"
-           data-auto_prompt="false">
-      </div>
-      <div class="g_id_signin"
-           data-type="standard"
-           data-size="large"
-           data-theme="filled_black"
-           data-text="signin_with"
-           data-shape="pill"
-           data-width="280"
-           style="display:flex;justify-content:center;margin-bottom:14px;">
+    <!-- FORMA ZA PRIJAVU (LOGIN) -->
+    <div id="loginFormBox">
+      <input type="text" id="loginUserInput" placeholder="E-mail ili korisničko ime" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
+      <input type="password" id="loginPassInput" placeholder="Šifra (ili BOSS šifra)" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
+      <button type="button" onclick="handleCustomLogin()" class="btn-pink" style="width:100%;padding:13px;font-size:15px;font-weight:800;border-radius:12px;cursor:pointer;">Prijavi se</button>
+      <p id="loginError" class="err-msg" style="color:#ff5252;font-size:12px;margin:8px 0 0 0;min-height:16px;"></p>
+
+      <div style="height:1px;background:rgba(255,255,255,0.12);margin:16px 0;"></div>
+
+      <button type="button" onclick="toggleAuthMode('register')" style="width:100%;padding:12px;font-size:14px;font-weight:800;border-radius:12px;border:1px solid #00e676;background:rgba(0,230,118,0.14);color:#00e676;cursor:pointer;">
+        + Napravi novi nalog
+      </button>
+    </div>
+
+    <!-- FORMA ZA REGISTRACIJU NOVOG ČLANA -->
+    <div id="registerFormBox" style="display:none;">
+      <input type="text" id="regNameInput" placeholder="Tvoje ime / nadimak u igri" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:9px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
+      <input type="text" id="regUserInput" placeholder="E-mail ili korisničko ime" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:9px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
+      <input type="text" id="regPassInput" placeholder="Izaberi šifru" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
+
+      <!-- Izbor pola pri registraciji -->
+      <div style="text-align:left;font-size:12px;color:#ffd1e1;margin-bottom:6px;font-weight:bold;">Izaberi pol:</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <button type="button" id="regGenderM" onclick="selectRegGender('M')" style="padding:10px;border-radius:12px;border:2px solid #3b6cff;background:#2b5cff;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;">👨 Muško</button>
+        <button type="button" id="regGenderZ" onclick="selectRegGender('Z')" style="padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#fff;font-weight:bold;font-size:13px;cursor:pointer;">👩 Žensko</button>
       </div>
 
-      <a href="neon-kiss-club.apk" class="apk-link" download>⬇ Preuzmi Android Aplikaciju (.apk)</a>
+      <button type="button" onclick="handleCustomRegister()" class="btn-pink" style="width:100%;padding:13px;font-size:15px;font-weight:800;border-radius:12px;cursor:pointer;">Registruj se i uđi 💋</button>
+      <p id="regError" class="err-msg" style="color:#ff5252;font-size:12px;margin:8px 0 0 0;min-height:16px;"></p>
+
+      <button type="button" onclick="toggleAuthMode('login')" style="width:100%;margin-top:8px;padding:9px;font-size:13px;border:none;background:none;color:#ffd1e1;text-decoration:underline;cursor:pointer;">
+        Već imaš nalog? Prijavi se
+      </button>
+    </div>
+
+    <a href="neon-kiss-club.apk" class="apk-link" download style="display:block;margin-top:14px;font-size:12px;color:#b8a2d8;">⬇ Preuzmi Android Aplikaciju (.apk)</a>
+  </div>
+</section>
+
 
  <!-- 3. EKRAN: FACEBOOK-STIL LOBI / PROFIL -->
 <section id="screenLobby" class="screen" style="background:#0d0618;padding:0;overflow-y:auto;">
