@@ -193,6 +193,15 @@ function enterLobby(user) {
   if (user && user.isBoss) {
   localStorage.setItem("kk_boss_immune", "1");
 }
+  if (user && user.uid && !user.isBoss) {
+    fetch(`${DB_URL}/bannedUsers/${user.uid}.json`).then(r => r.json()).then(async (uBan) => {
+      if (uBan && (uBan.until === "permanent" || Number(uBan.until) > Date.now())) {
+        await removeUserFromSeats(user.uid);
+        const untilTxt = uBan.until === "permanent" ? "TRAJNO" : new Date(Number(uBan.until)).toLocaleString("sr-RS");
+        document.body.innerHTML = `<div style="position:fixed;inset:0;background:#0d0618;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:sans-serif;z-index:999999;"><div style="font-size:56px;margin-bottom:12px;">🚫</div><h2 style="color:#ff3b7f;margin:0 0 10px 0;">NALOG JE BANOVAN</h2><p style="color:#d8c8f0;max-width:340px;">Vaš nalog (<b>${user.name}</b>) ima zabranu pristupa klubu.</p><div style="background:rgba(255,59,127,0.15);border:1px solid #ff3b7f;padding:10px 18px;border-radius:10px;color:#ffd1e1;margin-top:12px;">Trajanje zabrane: <b>${untilTxt}</b></div></div>`;
+      }
+    });
+  }
 
     if (user && user.uid && window.currentVisitorIp) {
     user.ip = window.currentVisitorIp;
