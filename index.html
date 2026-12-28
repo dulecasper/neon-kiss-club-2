@@ -70,103 +70,98 @@
 </section>
 
 
- <!-- 3. EKRAN: FACEBOOK-STIL LOBI / PROFIL -->
-<section id="screenLobby" class="screen" style="background:#0d0618;padding:0;overflow-y:auto;">
-  <!-- Gornja traka -->
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(20,10,38,0.95);border-bottom:1px solid rgba(255,59,127,0.3);position:sticky;top:0;z-index:100;">
-    <span style="font-weight:900;font-size:15px;letter-spacing:0.5px;color:#fff;">💋 NEON KISS CLUB</span>
+ <!-- 3. EKRAN: FACEBOOK-STIL LOBI / PROFIL PREKO CELE STRANE -->
+<section id="screenLobby" class="screen" style="display:none;position:fixed;inset:0;width:100vw;height:100vh;background:#0d0618;padding:0;margin:0;overflow-y:auto;z-index:20;">
+  <!-- Gornja traka preko cele širine ekrana -->
+  <div style="width:100%;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#160a2a;border-bottom:1px solid rgba(255,46,116,0.35);position:sticky;top:0;z-index:100;">
+    <span id="lobbyTopTitle" style="font-weight:900;font-size:17px;color:#fff;display:flex;align-items:center;gap:6px;">💋 Moj profil</span>
     <div style="display:flex;gap:8px;align-items:center;">
-      <button id="btnBackToMyProfile" type="button" onclick="returnToMyProfile()" style="display:none;background:#2b5cff;color:#fff;border:none;border-radius:16px;padding:6px 12px;font-size:12px;font-weight:bold;cursor:pointer;">← Moj profil</button>
-      <button id="btnLogout" class="btn-small" style="background:rgba(255,255,255,0.1);color:#ffd1e1;border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:6px 12px;font-size:12px;cursor:pointer;">Odjavi se</button>
+      <button id="btnBackToMyProfile" type="button" onclick="returnToMyProfile()" style="display:none;background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:bold;cursor:pointer;">← Nazad na moj profil</button>
+      <button id="btnLogout" class="btn-small" style="background:rgba(255,46,116,0.18);color:#ff85b3;border:1px solid rgba(255,46,116,0.4);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:bold;cursor:pointer;">Odjavi se</button>
     </div>
   </div>
 
-  <!-- Cover baner (Facebook stil) -->
-  <div style="height:125px;background:linear-gradient(135deg,#ff2e74 0%,#7b2cbf 55%,#1b1035 100%);position:relative;"></div>
+  <!-- Veliki Cover baner preko cele širine (kao na slici) -->
+  <div style="width:100%;height:175px;background:linear-gradient(135deg,#4a1578 0%,#a81c68 55%,#e91e63 100%);position:relative;"></div>
 
-  <!-- Profilna kartica -->
-  <div style="max-width:480px;margin:0 auto;padding:0 16px 28px 16px;position:relative;">
-    <!-- Profilna slika + Zelena/Crvena status lampica -->
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-52px;margin-bottom:10px;">
+  <!-- Sadržaj profila preko cele širine -->
+  <div style="width:100%;max-width:680px;margin:0 auto;padding:0 18px 40px 18px;box-sizing:border-box;position:relative;">
+    <!-- Profilna slika na ivici banera + Zelena/Crvena lampica + Izbor pola -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-62px;margin-bottom:12px;">
       <div style="position:relative;display:inline-block;">
-        <div id="lobbyFrame" class="avatar-ring" style="width:104px;height:104px;border-radius:50%;border:4px solid #0d0618;overflow:hidden;background:#1a1030;box-shadow:0 4px 20px rgba(0,0,0,0.6);">
+        <div id="lobbyFrame" class="avatar-ring" style="width:120px;height:120px;border-radius:50%;border:5px solid #0d0618;overflow:hidden;background:#1d1136;box-shadow:0 6px 24px rgba(0,0,0,0.7);">
           <img id="lobbyAvatar" src="badges/boss(Tvoj carski BOSS grb).jpg" alt="Avatar" style="width:100%;height:100%;object-fit:cover;" />
         </div>
-        <!-- Status lampica (zeleno = online, crveno = offline) -->
-        <span id="profileOnlineDot" title="Online status" style="position:absolute;bottom:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#00e676;border:3px solid #0d0618;box-shadow:0 0 10px #00e676;"></span>
+        <!-- Zelena / Crvena status lampica -->
+        <span id="profileOnlineDot" style="position:absolute;bottom:8px;right:8px;width:22px;height:22px;border-radius:50%;background:#00e676;border:3px solid #0d0618;box-shadow:0 0 12px #00e676;"></span>
       </div>
 
-      <!-- Izbor pola (samo na sopstvenom profilu) -->
-      <div id="genderSelectBox" style="display:flex;gap:6px;margin-bottom:6px;">
-        <button type="button" id="btnGenderM" onclick="setPlayerGender('M')" style="padding:7px 12px;border-radius:16px;border:1px solid #3b6cff;background:#1a2244;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;">👨 Muško</button>
-        <button type="button" id="btnGenderZ" onclick="setPlayerGender('Z')" style="padding:7px 12px;border-radius:16px;border:1px solid #ff3b7f;background:#3a162b;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;">👩 Žensko</button>
+      <!-- Dugmići za izbor pola -->
+      <div id="genderSelectBox" style="display:flex;gap:8px;margin-bottom:8px;">
+        <button type="button" id="btnGenderM" onclick="setPlayerGender('M')" style="padding:8px 14px;border-radius:14px;border:1px solid #3b6cff;background:#1a2244;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;">👨 Muško</button>
+        <button type="button" id="btnGenderZ" onclick="setPlayerGender('Z')" style="padding:8px 14px;border-radius:14px;border:1px solid #ff3b7f;background:#3a162b;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;">👩 Žensko</button>
       </div>
     </div>
 
-    <!-- Ime, status tekst i rang -->
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <h2 id="lobbyName" style="margin:0;font-size:22px;font-weight:800;color:#fff;">Igrač</h2>
-      <span id="profileStatusLabel" style="font-size:12px;font-weight:bold;color:#00e676;">● Online</span>
+    <!-- Ime igrača, Online status i Rang -->
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <h2 id="lobbyName" style="margin:0;font-size:26px;font-weight:900;color:#fff;">BOSS</h2>
+      <span id="profileStatusLabel" style="font-size:13px;font-weight:bold;color:#00e676;">● Online</span>
     </div>
-    <div id="lobbyRank" class="rank-badge" style="display:inline-block;margin-top:4px;font-size:12px;color:#ffd1e1;">Početnik</div>
+    <div id="lobbyRank" class="rank-badge" style="display:inline-block;margin-top:6px;font-size:12px;color:#ffd1e1;">Početnik</div>
 
-    <!-- Kratka statistika (Poljupci • Dijamanti • Prijatelji) -->
-    <div style="display:flex;gap:14px;margin:12px 0;font-size:13px;color:#d8c8f0;flex-wrap:wrap;">
+    <!-- Statistika (Poljupci • Dijamanti • Prijatelji) -->
+    <div style="display:flex;gap:16px;margin:12px 0;font-size:14px;color:#d8c8f0;flex-wrap:wrap;">
       <span>💋 <strong id="lobbyHearts" style="color:#fff;">0</strong> poljubaca</span>
       <span>💎 <strong id="lobbyDiamonds" style="color:#fff;">0</strong> dijamanata</span>
       <span>👥 <strong id="lobbyFriendsCount" style="color:#fff;">0</strong> prijatelja</span>
     </div>
 
-    <!-- GLAVNO DUGME ZA ULAZAK U SOBU (ili Privatna poruka ako gledaš tuđi profil) -->
+    <!-- Glavno dugme za ulazak u sobu (ili Privatna poruka na tuđem profilu) -->
     <div id="myProfileMainActions" style="margin:14px 0;">
-      <button id="btnEnterRoom" class="btn-pink" style="width:100%;padding:14px;font-size:16px;font-weight:900;border-radius:14px;box-shadow:0 4px 20px rgba(255,46,116,0.45);">🍾 Uđi u sobu sa flašom</button>
+      <button id="btnEnterRoom" class="btn-pink" style="width:100%;padding:15px;font-size:17px;font-weight:900;border-radius:14px;box-shadow:0 4px 22px rgba(255,46,116,0.5);">🍾 Uđi u sobu sa flašom</button>
     </div>
     <div id="otherProfileMainActions" style="display:none;margin:14px 0;">
-      <button type="button" onclick="openPrivateChatWithViewed()" style="width:100%;padding:13px;font-size:15px;font-weight:800;border-radius:14px;border:none;background:linear-gradient(90deg,#ff2e74,#8a2be2);color:#fff;cursor:pointer;">💬 Pošalji privatnu poruku</button>
+      <button type="button" onclick="openPrivateChatWithViewed()" style="width:100%;padding:14px;font-size:16px;font-weight:800;border-radius:14px;border:none;background:linear-gradient(90deg,#7b2cbf,#ff2e74);color:#fff;cursor:pointer;">💬 Pošalji privatnu poruku</button>
     </div>
 
-    <!-- KRUPNA NAVIGACIONA TRAKA SA 5 IKONA I VIDLJIVIM NATPISIMA ISPOD -->
-    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:10px 6px;">
-      <!-- 1. Novčići (vidljivo samo vlasniku i BOSS-u) -->
-      <div id="navCoinsBox" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.35);border-radius:12px;padding:8px 2px;text-align:center;">
-        <span style="font-size:22px;line-height:1.1;">💰</span>
+    <!-- TVOJA NOVA NAVIGACIONA TRAKA SA 5 IKONA I VIDLJIVIM NATPISIMA ISPOD -->
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:10px 8px;">
+      <div id="navCoinsBox" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,215,0,0.14);border:1px solid rgba(255,215,0,0.4);border-radius:12px;padding:9px 2px;text-align:center;">
+        <span style="font-size:24px;line-height:1.1;">💰</span>
         <strong id="lobbyCoins" style="font-size:13px;font-weight:900;color:#ffd700;margin-top:3px;">100</strong>
-        <span style="font-size:10px;font-weight:700;color:#fff;margin-top:1px;">Novčići</span>
+        <span style="font-size:11px;font-weight:800;color:#fff;margin-top:1px;">Novčići</span>
       </div>
 
-      <!-- 2. Lista prijatelja -->
-      <button type="button" onclick="openLobbyTab('friends')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:8px 2px;color:#fff;cursor:pointer;">
-        <span style="font-size:22px;line-height:1.1;">👥</span>
+      <button type="button" onclick="openLobbyTab('friends')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:9px 2px;color:#fff;cursor:pointer;">
+        <span style="font-size:24px;line-height:1.1;">👥</span>
         <span style="font-size:11px;font-weight:800;color:#fff;margin-top:4px;line-height:1.1;">Prijatelji</span>
       </button>
 
-      <!-- 3. Kupi pakete (Prodavnica) -->
-      <button type="button" onclick="openLobbyTab('shop')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:8px 2px;color:#fff;cursor:pointer;">
-        <span style="font-size:22px;line-height:1.1;">🛍️</span>
+      <button type="button" onclick="openLobbyTab('shop')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:9px 2px;color:#fff;cursor:pointer;">
+        <span style="font-size:24px;line-height:1.1;">🛍️</span>
         <span style="font-size:11px;font-weight:800;color:#fff;margin-top:4px;line-height:1.1;">Kupi pakete</span>
       </button>
 
-      <!-- 4. Liga (Pehar) -->
-      <button type="button" onclick="openLobbyTab('league')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:8px 2px;color:#fff;cursor:pointer;">
-        <span style="font-size:22px;line-height:1.1;">🏆</span>
+      <button type="button" onclick="openLobbyTab('league')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:9px 2px;color:#fff;cursor:pointer;">
+        <span style="font-size:24px;line-height:1.1;">🏆</span>
         <span style="font-size:11px;font-weight:800;color:#fff;margin-top:4px;line-height:1.1;">Liga</span>
       </button>
 
-      <!-- 5. Klub (Štit) -->
-      <button type="button" onclick="openLobbyTab('club')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:8px 2px;color:#fff;cursor:pointer;">
-        <span style="font-size:22px;line-height:1.1;">🛡️</span>
+      <button type="button" onclick="openLobbyTab('club')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:9px 2px;color:#fff;cursor:pointer;">
+        <span style="font-size:24px;line-height:1.1;">🛡️</span>
         <span style="font-size:11px;font-weight:800;color:#fff;margin-top:4px;line-height:1.1;">Klub</span>
       </button>
     </div>
 
-    <!-- DINAMIČKI PROZOR ZA PRIJATELJE / PRODAVNICU / LIGU / KLUB -->
-    <div id="lobbyDynamicPanel" style="display:none;background:rgba(255,255,255,0.06);border:1px solid rgba(255,59,127,0.3);border-radius:16px;padding:14px;margin-bottom:14px;"></div>
+    <!-- Dinamički panel za Prijatelje / Prodavnicu / Ligu / Klub -->
+    <div id="lobbyDynamicPanel" style="display:none;background:rgba(255,255,255,0.06);border:1px solid rgba(255,59,127,0.35);border-radius:16px;padding:14px;margin-bottom:16px;"></div>
 
-    <!-- GALERIJA SLIKA NA PROFILU -->
-    <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:14px;">
+    <!-- Galerija slika -->
+    <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="font-size:15px;color:#fff;">📸 Galerija slika</strong>
-        <label id="btnAddPhotoLabel" style="background:#ff2e74;color:#fff;padding:6px 12px;border-radius:14px;font-size:12px;font-weight:bold;cursor:pointer;">
+        <strong style="font-size:16px;color:#fff;">📸 Galerija slika</strong>
+        <label id="btnAddPhotoLabel" style="background:#ff2e74;color:#fff;padding:7px 14px;border-radius:14px;font-size:13px;font-weight:bold;cursor:pointer;">
           + Dodaj sliku
           <input type="file" id="galleryFileInput" accept="image/*" style="display:none;" onchange="uploadGalleryPhoto(this)" />
         </label>
@@ -175,6 +170,7 @@
     </div>
   </div>
 </section>
+
      
 
   <!-- 4. EKRAN: SOBA ZA IGRU -->
