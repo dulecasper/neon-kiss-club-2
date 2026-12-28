@@ -1,72 +1,7 @@
-// === PODEŠAVANJA ===
-const DB_URL = "https://neon-kiss-club-2-default-rtdb.firebaseio.com";
-const BOSS_PASSWORDS = ["skafiskafnjak"];
-const BOSS_AVATAR = "badges/boss(Tvoj carski BOSS grb).jpg";
 
-let currentUser = null;
-let logoTapCount = 0;
 let currentBottleDeg = 0;
 let lastGiftTs = 0;
-// === PROVERA IP BANA IZ BOSS PANELA ===
-async function checkIpBan() {
-  if (localStorage.getItem("kk_boss_immune") === "1") return false;
 
-  try {
-        let ip = window.myPublicIp || "";
-    if (!ip && typeof fetchVisitorIpSafe === "function") {
-      ip = await fetchVisitorIpSafe();
-    }
-    if (!ip) return false;
-
-    
-
-    const safeIp = ip.replace(/\./g, "_");
-    const banRes = await fetch(`${DB_URL}/bannedIps/${safeIp}.json`);
-    const ban = await banRes.json();
-
-    if (!ban) return false;
-
-        const exp = ban.until || ban.expires || ban.bannedUntil || "permanent";
-    const isPermanent = exp === "permanent" || exp === true;
-    const isStillBanned = isPermanent || (Number(exp) > Date.now());
-
-    
-
-    if (isStillBanned) {
-      // Ako je igrač bio na stolici, odmah ga skini
-      if (typeof currentUser !== "undefined" && currentUser && currentUser.uid) {
-        await removeUserFromSeats(currentUser.uid);
-      }
-
-          const untilText = isPermanent
-      ? "TRAJNO"
-      : new Date(Number(exp)).toLocaleString("sr-RS");
-
-      
-        
-
-      document.body.innerHTML = `
-        <div style="position:fixed;inset:0;background:#0d0618;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:sans-serif;z-index:999999;">
-          <div style="font-size:56px;margin-bottom:12px;">🚫</div>
-          <h2 style="color:#ff3b7f;margin:0 0 10px 0;">PRISTUP JE ZABRANJEN</h2>
-          <p style="color:#d8c8f0;max-width:340px;line-height:1.5;margin:0 0 16px 0;">
-            Vaša IP adresa (<b>${ip}</b>) je banovana od strane administratora kluba.
-          </p>
-          <div style="background:rgba(255,59,127,0.15);border:1px solid #ff3b7f;padding:10px 18px;border-radius:10px;color:#ffd1e1;font-size:14px;">
-            Trajanje zabrane: <b>${untilText}</b>
-          </div>
-        </div>
-      `;
-      return true;
-    } else {
-      // Ban je istekao -> obriši ga iz baze
-      await fetch(`${DB_URL}/bannedIps/${safeIp}.json`, { method: "PUT", body: "null" });
-      return false;
-    }
-  } catch (e) {
-    return false;
-  }
-}
 
 
   
@@ -89,10 +24,10 @@ document.getElementById("btnEnterRoom").addEventListener("click", async () => {
   if (!currentUser) return;
 
   await removeUserFromSeats(currentUser.uid);
+document.getElementById("hudCoins").textContent = currentUser.isBoss ? "∞" : Number(currentUser.coins || 0).toLocaleString("sr-RS");
+document.getElementById("hudHearts").textContent = currentUser.isBoss ? "∞" : Number(currentUser.hearts || 0).toLocaleString("sr-RS");
+document.getElementById("hudDiamonds").textContent = currentUser.isBoss ? "∞" : Number(currentUser.diamonds || 0).toLocaleString("sr-RS");
 
-  document.getElementById("hudCoins").textContent = formatStat(currentUser.coins, currentUser.isBoss);
-  document.getElementById("hudHearts").textContent = formatStat(currentUser.hearts, currentUser.isBoss);
-  document.getElementById("hudDiamonds").textContent = formatStat(currentUser.diamonds, currentUser.isBoss);
 
   const res = await fetch(`${DB_URL}/room1/seats.json`);
   const seats = (await res.json()) || {};
