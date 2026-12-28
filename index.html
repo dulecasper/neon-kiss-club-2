@@ -196,27 +196,7 @@
     <!-- Dinamička kartica za Prijatelje / Kupi pakete / Ligu / Klub -->
     <div id="lobbyDynamicPanel" style="display:none;background:#ffffff;border:1px solid #dddfe2;border-radius:12px;padding:14px;margin-bottom:12px;color:#1c1e21;box-shadow:0 1px 3px rgba(0,0,0,0.06);"></div>
 
-        <!-- Dugme za ponovno otvaranje galerije (prikazuje se kad se galerija zatvori na X) -->
-    <div id="reopenGalleryBar" style="display:none;margin-bottom:12px;">
-      <button type="button" onclick="document.getElementById('profileGalleryCard').style.display='block';document.getElementById('reopenGalleryBar').style.display='none';" style="width:100%;padding:12px;background:#ffffff;border:1px solid #dddfe2;border-radius:12px;color:#1c1e21;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-        📸 Otvori galeriju slika
-      </button>
-    </div>
-
-    <!-- Bela kartica za Galeriju slika sa dugmetom X za zatvaranje -->
-    <div id="profileGalleryCard" style="background:#ffffff;border:1px solid #dddfe2;border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
-        <strong style="font-size:16px;color:#050505;">📸 Galerija slika</strong>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <label id="btnAddPhotoLabel" style="background:#e91e63;color:#fff;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">
-            + Dodaj sliku
-            <input type="file" id="galleryFileInput" accept="image/*" style="display:none;" onchange="uploadGalleryPhoto(this)" />
-          </label>
-          <button type="button" title="Zatvori galeriju" onclick="document.getElementById('profileGalleryCard').style.display='none';document.getElementById('reopenGalleryBar').style.display='block';" style="background:#e4e6eb;color:#1c1e21;border:none;border-radius:8px;width:32px;height:32px;font-size:16px;font-weight:900;cursor:pointer;">✕</button>
-        </div>
-      </div>
-      <div id="profileGalleryGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"></div>
-    </div>
+        
 
   </div>
 </section>
@@ -1208,11 +1188,11 @@ window.renderProfileView = async function(targetUser) {
   document.getElementById("myProfileMainActions").style.display = isOwn ? "block" : "none";
   document.getElementById("otherProfileMainActions").style.display = isOwn ? "none" : "block";
   document.getElementById("btnBackToMyProfile").style.display = isOwn ? "none" : "inline-block";
-  document.getElementById("btnAddPhotoLabel").style.display = isOwn ? "inline-block" : "none";
+  
   document.getElementById("lobbyDynamicPanel").style.display = "none";
 
   if (isOwn) updateGenderButtonsUI();
-  renderProfileGallery(targetUser.gallery || {}, isOwn);
+  
 };
 
 window.returnToMyProfile = function() {
@@ -1240,7 +1220,7 @@ function renderProfileGallery(galleryObj, isOwn) {
   });
 }
 
-window.openFullPhoto = function(url) {
+
   const modal = document.createElement("div");
   modal.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;";
   modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
@@ -1251,7 +1231,7 @@ window.openFullPhoto = function(url) {
 };
 
 
-window.uploadGalleryPhoto = function(input) {
+
   if (!input.files || !input.files[0] || !currentUser || !currentUser.uid) return;
   const file = input.files[0];
   const reader = new FileReader();
@@ -1286,7 +1266,7 @@ window.uploadGalleryPhoto = function(input) {
 };
 
 
-window.deleteGalleryPhoto = async function(photoKey) {
+
   if (!currentUser || !currentUser.uid) return;
   await fetch(DB_URL + "/players/" + currentUser.uid + "/gallery/" + photoKey + ".json", { method: "DELETE" });
   renderProfileView(currentUser);
