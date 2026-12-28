@@ -96,3 +96,41 @@ if (coverBoxEl) {
 if (coverImgEl) {
   coverImgEl.style.objectFit = "fill";
 }
+// Automatsko osvežavanje novčića, ranga, poljubaca i dijamanata iz baze u realnom vremenu
+setInterval(async function() {
+  if (!currentUser || !currentUser.uid || currentUser.isBoss) return;
+  try {
+    const res = await fetch(DB_URL + "/players/" + currentUser.uid + ".json");
+    const fresh = await res.json();
+    if (!fresh) return;
+
+    currentUser.coins = Number(fresh.coins) || 0;
+    currentUser.hearts = Number(fresh.hearts) || 0;
+    currentUser.diamonds = Number(fresh.diamonds) || 0;
+    if (fresh.rankId) currentUser.rankId = fresh.rankId;
+    if (fresh.rankName) currentUser.rankName = fresh.rankName;
+
+    // Ažuriraj prikaz na profilu (u lobiju)
+    const lCoins = document.getElementById("lobbyCoins");
+    const lHearts = document.getElementById("lobbyHearts");
+    const lDiamonds = document.getElementById("lobbyDiamonds");
+    const lRank = document.getElementById("lobbyRank");
+    if (lCoins) lCoins.textContent = currentUser.coins;
+    if (lHearts) lHearts.textContent = currentUser.hearts;
+    if (lDiamonds) lDiamonds.textContent = currentUser.diamonds;
+    if (lRank && typeof getRankInfo === "function") {
+      const rInfo = getRankInfo(currentUser);
+      if (rInfo && rInfo.name) lRank.textContent = rInfo.name;
+    } else if (lRank && currentUser.rankName) {
+      lRank.textContent = currentUser.rankName;
+    }
+
+    // Ažuriraj prikaz novčića i u sobi za stolom (ako je igrač u sobi)
+    const rCoins = document.getElementById("roomMyCoins");
+    if (rCoins) rCoins.textContent = currentUser.coins;
+
+    // Sačuvaj osveženo stanje u uređaju
+    const slimUser = Object.assign({}, currentUser, { coverPhoto: "", gallery: {} });
+    localStorage.setItem("nkc_saved_user", JSON.stringify(slimUser));
+  } catch (err) {}
+}, 3000);
