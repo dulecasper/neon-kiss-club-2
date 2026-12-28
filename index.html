@@ -1082,6 +1082,10 @@ window.changeProfileImage = function(input, type) {
       const field = type === "cover" ? "coverPhoto" : "photo";
       currentUser[field] = compressed;
       localStorage.setItem("nkc_saved_user", JSON.stringify(currentUser));
+      try {
+        if (type === "cover") localStorage.setItem("nkc_cover_" + currentUser.uid, compressed);
+        if (type === "avatar") localStorage.setItem("nkc_avatar_" + currentUser.uid, compressed);
+      } catch (err) {}
 
       await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
         method: "PATCH",
