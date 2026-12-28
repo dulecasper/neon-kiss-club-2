@@ -1106,6 +1106,18 @@ window.renderProfileView = async function(targetUser) {
   viewedProfileUser = targetUser;
   const isOwn = currentUser && targetUser.uid === currentUser.uid;
   const canSeeCoins = isOwn || (currentUser && currentUser.isBoss);
+  const cachedCover = localStorage.getItem("nkc_cover_" + targetUser.uid);
+  const cachedAvatar = localStorage.getItem("nkc_avatar_" + targetUser.uid);
+  const initialCover = targetUser.coverPhoto || cachedCover || "";
+  const initialAvatar = targetUser.photo || cachedAvatar || "ai-icon.png";
+
+  document.getElementById("lobbyAvatar").src = initialAvatar;
+  const initCoverBox = document.getElementById("profileCoverBox");
+  if (initCoverBox) {
+    initCoverBox.style.backgroundImage = initialCover
+      ? 'url("' + initialCover + '")'
+      : "linear-gradient(135deg,#3b1d8f 0%,#9c1c6b 55%,#e91e63 100%)";
+  }
 
   // Povuci najsvežije podatke iz baze
   try {
