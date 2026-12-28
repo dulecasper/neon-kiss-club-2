@@ -87,3 +87,12 @@ setInterval(async function() {
     aImg.src = savedAvatar;
   }
 }, 800);
+// Povećaj visinu cover banera da se cela kruna i slova BOSS lepo vide
+const coverBoxEl = document.getElementById("profileCoverBox");
+const coverImgEl = document.getElementById("profileCoverImg");
+if (coverBoxEl) {
+  coverBoxEl.style.height = window.innerWidth > 600 ? "270px" : "180px";
+}
+if (coverImgEl) {
+  coverImgEl.style.objectFit = "fill";
+}
