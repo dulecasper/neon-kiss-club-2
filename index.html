@@ -47,47 +47,112 @@
 
       <a href="neon-kiss-club.apk" class="apk-link" download>⬇ Preuzmi Android Aplikaciju (.apk)</a>
 
-      <div id="secretBossBox" class="boss-secret" style="display: none;">
-        <input type="password" id="bossPassInput" placeholder="Unesi tajnu BOSS šifru..." />
-        <button id="btnBossLogin" class="btn-gold">👑 UĐI KAO BOSS (∞)</button>
+ <!-- 3. EKRAN: FACEBOOK-STIL LOBI / PROFIL -->
+<section id="screenLobby" class="screen" style="background:#0d0618;padding:0;overflow-y:auto;">
+  <!-- Gornja traka -->
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(20,10,38,0.95);border-bottom:1px solid rgba(255,59,127,0.3);position:sticky;top:0;z-index:100;">
+    <span style="font-weight:900;font-size:15px;letter-spacing:0.5px;color:#fff;">💋 NEON KISS CLUB</span>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button id="btnBackToMyProfile" type="button" onclick="returnToMyProfile()" style="display:none;background:#2b5cff;color:#fff;border:none;border-radius:16px;padding:6px 12px;font-size:12px;font-weight:bold;cursor:pointer;">← Moj profil</button>
+      <button id="btnLogout" class="btn-small" style="background:rgba(255,255,255,0.1);color:#ffd1e1;border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:6px 12px;font-size:12px;cursor:pointer;">Odjavi se</button>
+    </div>
+  </div>
+
+  <!-- Cover baner (Facebook stil) -->
+  <div style="height:125px;background:linear-gradient(135deg,#ff2e74 0%,#7b2cbf 55%,#1b1035 100%);position:relative;"></div>
+
+  <!-- Profilna kartica -->
+  <div style="max-width:480px;margin:0 auto;padding:0 16px 28px 16px;position:relative;">
+    <!-- Profilna slika + Zelena/Crvena status lampica -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-52px;margin-bottom:10px;">
+      <div style="position:relative;display:inline-block;">
+        <div id="lobbyFrame" class="avatar-ring" style="width:104px;height:104px;border-radius:50%;border:4px solid #0d0618;overflow:hidden;background:#1a1030;box-shadow:0 4px 20px rgba(0,0,0,0.6);">
+          <img id="lobbyAvatar" src="badges/boss(Tvoj carski BOSS grb).jpg" alt="Avatar" style="width:100%;height:100%;object-fit:cover;" />
+        </div>
+        <!-- Status lampica (zeleno = online, crveno = offline) -->
+        <span id="profileOnlineDot" title="Online status" style="position:absolute;bottom:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#00e676;border:3px solid #0d0618;box-shadow:0 0 10px #00e676;"></span>
       </div>
 
-      <p id="loginError" class="err-msg"></p>
-    </div>
-  </section>
-
-  <!-- 3. EKRAN: LOBI / PROFIL -->
-  <section id="screenLobby" class="screen">
-    <div class="lobby-top">
-      <span class="brand-txt">💋 NEON KISS CLUB</span>
-      <button id="btnLogout" class="btn-small">Odjavi se</button>
-    </div>
-
-    <div class="auth-card lobby-card">
-      <div id="lobbyFrame" class="avatar-ring">
-        <img id="lobbyAvatar" src="badges/boss(Tvoj carski BOSS grb).jpg" alt="Avatar" />
+      <!-- Izbor pola (samo na sopstvenom profilu) -->
+      <div id="genderSelectBox" style="display:flex;gap:6px;margin-bottom:6px;">
+        <button type="button" id="btnGenderM" onclick="setPlayerGender('M')" style="padding:7px 12px;border-radius:16px;border:1px solid #3b6cff;background:#1a2244;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;">👨 Muško</button>
+        <button type="button" id="btnGenderZ" onclick="setPlayerGender('Z')" style="padding:7px 12px;border-radius:16px;border:1px solid #ff3b7f;background:#3a162b;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;">👩 Žensko</button>
       </div>
-      <h2 id="lobbyName">Igrač</h2>
-      <div id="lobbyRank" class="rank-badge">Početnik</div>
+    </div>
 
-      <div class="lobby-stats">
-        <div>
-          <small>Novčići</small>
-          <strong id="lobbyCoins">0</strong>
-        </div>
-        <div>
-          <small>Srca / Poeni</small>
-          <strong id="lobbyHearts">0</strong>
-        </div>
-        <div>
-          <small>Dijamanti</small>
-          <strong id="lobbyDiamonds">0</strong>
-        </div>
+    <!-- Ime, status tekst i rang -->
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <h2 id="lobbyName" style="margin:0;font-size:22px;font-weight:800;color:#fff;">Igrač</h2>
+      <span id="profileStatusLabel" style="font-size:12px;font-weight:bold;color:#00e676;">● Online</span>
+    </div>
+    <div id="lobbyRank" class="rank-badge" style="display:inline-block;margin-top:4px;font-size:12px;color:#ffd1e1;">Početnik</div>
+
+    <!-- Kratka statistika (Poljupci • Dijamanti • Prijatelji) -->
+    <div style="display:flex;gap:14px;margin:12px 0;font-size:13px;color:#d8c8f0;flex-wrap:wrap;">
+      <span>💋 <strong id="lobbyHearts" style="color:#fff;">0</strong> poljubaca</span>
+      <span>💎 <strong id="lobbyDiamonds" style="color:#fff;">0</strong> dijamanata</span>
+      <span>👥 <strong id="lobbyFriendsCount" style="color:#fff;">0</strong> prijatelja</span>
+    </div>
+
+    <!-- GLAVNO DUGME ZA ULAZAK U SOBU (ili Privatna poruka ako gledaš tuđi profil) -->
+    <div id="myProfileMainActions" style="margin:14px 0;">
+      <button id="btnEnterRoom" class="btn-pink" style="width:100%;padding:14px;font-size:16px;font-weight:900;border-radius:14px;box-shadow:0 4px 20px rgba(255,46,116,0.45);">🍾 Uđi u sobu sa flašom</button>
+    </div>
+    <div id="otherProfileMainActions" style="display:none;margin:14px 0;">
+      <button type="button" onclick="openPrivateChatWithViewed()" style="width:100%;padding:13px;font-size:15px;font-weight:800;border-radius:14px;border:none;background:linear-gradient(90deg,#ff2e74,#8a2be2);color:#fff;cursor:pointer;">💬 Pošalji privatnu poruku</button>
+    </div>
+
+    <!-- KRUPNA NAVIGACIONA TRAKA SA 5 IKONA I VIDLJIVIM NATPISIMA ISPOD -->
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:10px 6px;">
+      <!-- 1. Novčići (vidljivo samo vlasniku i BOSS-u) -->
+      <div id="navCoinsBox" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.35);border-radius:12px;padding:8px 2px;text-align:center;">
+        <span style="font-size:22px;line-height:1.1;">💰</span>
+        <strong id="lobbyCoins" style="font-size:13px;font-weight:900;color:#ffd700;margin-top:3px;">100</strong>
+        <span style="font-size:10px;font-weight:700;color:#fff;margin-top:1px;">Novčići</span>
       </div>
 
-      <button id="btnEnterRoom" class="btn-pink">🍾 Uđi u sobu sa flašom</button>
+      <!-- 2. Lista prijatelja -->
+      <button type="button" onclick="openLobbyTab('friends')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:8px 2px;color:#fff;cursor:pointer;">
+        <span style="font-size:22px;line-height:1.1;">👥</span>
+        <span style="font-size:11px;font-weight:800;color:#fff;margin-top:4px;line-height:1.1;">Prijatelji</span>
+      </button>
+
+      <!-- 3. Kupi pakete (Prodavnica) -->
+      <button type="button" onclick="openLobbyTab('shop')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:8px 2px;color:#fff;cursor:pointer;">
+        <span style="font-size:22px;line-height:1.1;">🛍️</span>
+        <span style="font-size:11px;font-weight:800;color:#fff;margin-top:4px;line-height:1.1;">Kupi pakete</span>
+      </button>
+
+      <!-- 4. Liga (Pehar) -->
+      <button type="button" onclick="openLobbyTab('league')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:8px 2px;color:#fff;cursor:pointer;">
+        <span style="font-size:22px;line-height:1.1;">🏆</span>
+        <span style="font-size:11px;font-weight:800;color:#fff;margin-top:4px;line-height:1.1;">Liga</span>
+      </button>
+
+      <!-- 5. Klub (Štit) -->
+      <button type="button" onclick="openLobbyTab('club')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:8px 2px;color:#fff;cursor:pointer;">
+        <span style="font-size:22px;line-height:1.1;">🛡️</span>
+        <span style="font-size:11px;font-weight:800;color:#fff;margin-top:4px;line-height:1.1;">Klub</span>
+      </button>
     </div>
-  </section>
+
+    <!-- DINAMIČKI PROZOR ZA PRIJATELJE / PRODAVNICU / LIGU / KLUB -->
+    <div id="lobbyDynamicPanel" style="display:none;background:rgba(255,255,255,0.06);border:1px solid rgba(255,59,127,0.3);border-radius:16px;padding:14px;margin-bottom:14px;"></div>
+
+    <!-- GALERIJA SLIKA NA PROFILU -->
+    <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:15px;color:#fff;">📸 Galerija slika</strong>
+        <label id="btnAddPhotoLabel" style="background:#ff2e74;color:#fff;padding:6px 12px;border-radius:14px;font-size:12px;font-weight:bold;cursor:pointer;">
+          + Dodaj sliku
+          <input type="file" id="galleryFileInput" accept="image/*" style="display:none;" onchange="uploadGalleryPhoto(this)" />
+        </label>
+      </div>
+      <div id="profileGalleryGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"></div>
+    </div>
+  </div>
+</section>
+     
 
   <!-- 4. EKRAN: SOBA ZA IGRU -->
   <section id="screenRoom" class="screen room-screen">
@@ -809,6 +874,291 @@ setInterval(async () => {
     }
   } catch (e) {}
 }, 2500);
+        
+// === FACEBOOK-STIL LOBI, ONLINE STATUS (ZELENO/CRVENO), POL I GALERIJA ===
+let viewedProfileUser = null;
+
+// Šalji puls da si online svake 8 sekunde dok si u igri
+setInterval(function() {
+  if (currentUser && currentUser.uid) {
+    fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
+      method: "PATCH",
+      body: JSON.stringify({ lastOnline: Date.now() })
+    });
+  }
+}, 8000);
+
+function isPlayerOnline(p) {
+  if (!p) return false;
+  if (currentUser && p.uid === currentUser.uid) return true;
+  return p.lastOnline && (Date.now() - Number(p.lastOnline) < 20000);
+}
+
+function updateGenderButtonsUI() {
+  if (!currentUser) return;
+  const g = String(currentUser.gender || "M").toUpperCase();
+  const isF = (g === "Z" || g === "Ž" || g === "F");
+  const btnM = document.getElementById("btnGenderM");
+  const btnZ = document.getElementById("btnGenderZ");
+  if (btnM) {
+    btnM.style.background = !isF ? "#2b5cff" : "rgba(255,255,255,0.08)";
+    btnM.style.boxShadow = !isF ? "0 0 12px #2b5cff" : "none";
+  }
+  if (btnZ) {
+    btnZ.style.background = isF ? "#ff2e74" : "rgba(255,255,255,0.08)";
+    btnZ.style.boxShadow = isF ? "0 0 12px #ff2e74" : "none";
+  }
+}
+
+window.setPlayerGender = async function(g) {
+  if (!currentUser) return;
+  currentUser.gender = g;
+  updateGenderButtonsUI();
+  if (currentUser.uid) {
+    await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
+      method: "PATCH",
+      body: JSON.stringify({ gender: g })
+    });
+  }
+};
+
+// Prikaz sopstvenog ili tuđeg profila (sa skrivanjem parica za druge igrače)
+window.renderProfileView = async function(targetUser) {
+  if (!targetUser) return;
+  viewedProfileUser = targetUser;
+  const isOwn = currentUser && targetUser.uid === currentUser.uid;
+  const canSeeCoins = isOwn || (currentUser && currentUser.isBoss);
+
+  // Povuci najsvežije podatke iz baze
+  try {
+    const res = await fetch(DB_URL + "/players/" + targetUser.uid + ".json");
+    const fresh = await res.json();
+    if (fresh) {
+      targetUser = Object.assign({}, targetUser, fresh);
+      viewedProfileUser = targetUser;
+      if (isOwn) currentUser = targetUser;
+    }
+  } catch (e) {}
+
+  document.getElementById("lobbyName").textContent = targetUser.name || "Član";
+  document.getElementById("lobbyAvatar").src = targetUser.photo || "ai-icon.png";
+
+  const ring = document.getElementById("lobbyFrame");
+  const badge = document.getElementById("lobbyRank");
+  if (targetUser.isBoss) {
+    if (ring) ring.classList.add("boss-ring");
+    if (badge) { badge.classList.add("boss-badge"); badge.textContent = "👑 CARSKI BOSS (Nivo 99)"; }
+  } else {
+    if (ring) ring.classList.remove("boss-ring");
+    if (badge) { badge.classList.remove("boss-badge"); badge.textContent = "Član • Nivo " + (targetUser.level || 1); }
+  }
+
+  // Zelena / Crvena status lampica
+  const online = isPlayerOnline(targetUser);
+  const dot = document.getElementById("profileOnlineDot");
+  const statusLbl = document.getElementById("profileStatusLabel");
+  if (dot) {
+    dot.style.background = online ? "#00e676" : "#ff1744";
+    dot.style.boxShadow = online ? "0 0 10px #00e676" : "0 0 10px #ff1744";
+  }
+  if (statusLbl) {
+    statusLbl.textContent = online ? "● Online u igri" : "● Offline";
+    statusLbl.style.color = online ? "#00e676" : "#ff5252";
+  }
+
+  // Privatnost novčića: vidi samo vlasnik i BOSS
+  const coinsBox = document.getElementById("navCoinsBox");
+  if (coinsBox) {
+    coinsBox.style.display = canSeeCoins ? "flex" : "none";
+    document.getElementById("lobbyCoins").textContent = targetUser.isBoss ? "∞" : Number(targetUser.coins || 0).toLocaleString("sr-RS");
+  }
+
+  document.getElementById("lobbyHearts").textContent = targetUser.isBoss ? "∞" : Number(targetUser.hearts || 0).toLocaleString("sr-RS");
+  document.getElementById("lobbyDiamonds").textContent = targetUser.isBoss ? "∞" : Number(targetUser.diamonds || 0).toLocaleString("sr-RS");
+
+  const friendsObj = targetUser.friends || {};
+  document.getElementById("lobbyFriendsCount").textContent = Object.keys(friendsObj).length;
+
+  // Kontrole samo za vlasnika vs posetioca
+  document.getElementById("genderSelectBox").style.display = isOwn ? "flex" : "none";
+  document.getElementById("myProfileMainActions").style.display = isOwn ? "block" : "none";
+  document.getElementById("otherProfileMainActions").style.display = isOwn ? "none" : "block";
+  document.getElementById("btnBackToMyProfile").style.display = isOwn ? "none" : "inline-block";
+  document.getElementById("btnAddPhotoLabel").style.display = isOwn ? "inline-block" : "none";
+  document.getElementById("lobbyDynamicPanel").style.display = "none";
+
+  if (isOwn) updateGenderButtonsUI();
+  renderProfileGallery(targetUser.gallery || {}, isOwn);
+};
+
+window.returnToMyProfile = function() {
+  if (currentUser) renderProfileView(currentUser);
+};
+// === DEO 2B-1: GALERIJA SLIKA I PRIJATELJI ===
+function renderProfileGallery(galleryObj, isOwn) {
+  const grid = document.getElementById("profileGalleryGrid");
+  if (!grid) return;
+  const keys = Object.keys(galleryObj || {});
+  if (keys.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#9988bb;font-size:12px;padding:16px 0;">Još uvek nema slika u galeriji.</div>';
+    return;
+  }
+  grid.innerHTML = "";
+  keys.reverse().forEach(function(k) {
+    const item = galleryObj[k];
+    if (!item || !item.url) return;
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.15);background:#160b28;";
+    wrap.innerHTML =
+      '<img src="' + item.url + '" onclick="openFullPhoto(\'' + item.url + '\')" style="width:100%;height:100%;object-fit:cover;cursor:pointer;" />' +
+      (isOwn ? '<button type="button" onclick="deleteGalleryPhoto(\'' + k + '\')" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.7);color:#ff5252;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;">✕</button>' : '');
+    grid.appendChild(wrap);
+  });
+}
+
+window.openFullPhoto = function(url) {
+  const modal = document.createElement("div");
+  modal.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;padding:16px;";
+  modal.onclick = function() { modal.remove(); };
+  modal.innerHTML = '<img src="' + url + '" style="max-width:100%;max-height:90vh;border-radius:12px;box-shadow:0 0 30px rgba(255,46,116,0.5);" />';
+  document.body.appendChild(modal);
+};
+
+window.uploadGalleryPhoto = function(input) {
+  if (!input.files || !input.files[0] || !currentUser || !currentUser.uid) return;
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = async function() {
+      const canvas = document.createElement("canvas");
+      const maxW = 480;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressed = canvas.toDataURL("image/jpeg", 0.72);
+
+      await fetch(DB_URL + "/players/" + currentUser.uid + "/gallery.json", {
+        method: "POST",
+        body: JSON.stringify({ url: compressed, ts: Date.now() })
+      });
+      input.value = "";
+      renderProfileView(currentUser);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+window.deleteGalleryPhoto = async function(photoKey) {
+  if (!currentUser || !currentUser.uid) return;
+  await fetch(DB_URL + "/players/" + currentUser.uid + "/gallery/" + photoKey + ".json", { method: "DELETE" });
+  renderProfileView(currentUser);
+};
+
+window.addFriendPlayer = async function(targetUid, targetName) {
+  if (!currentUser || !currentUser.uid || targetUid === currentUser.uid) return;
+  await fetch(DB_URL + "/players/" + currentUser.uid + "/friends/" + targetUid + ".json", {
+    method: "PUT",
+    body: JSON.stringify({ name: targetName, ts: Date.now() })
+  });
+  openLobbyTab("friends");
+};
+// === DEO 2B-2: TABOVI (PRIJATELJI, KUPI PAKETE, LIGA, KLUB) I PRIVATNE PORUKE ===
+window.openLobbyTab = async function(tab) {
+  const panel = document.getElementById("lobbyDynamicPanel");
+  if (!panel) return;
+  panel.style.display = "block";
+  panel.innerHTML = '<div style="text-align:center;color:#ffd1e1;font-size:13px;">Učitavanje...</div>';
+
+  if (tab === "friends") {
+    const res = await fetch(DB_URL + "/players.json");
+    const allPlayers = (await res.json()) || {};
+    const myFriends = (currentUser && currentUser.friends) ? currentUser.friends : {};
+    const list = Object.values(allPlayers).filter(function(p) { return p && p.uid && p.uid !== (currentUser ? currentUser.uid : ""); });
+
+    let html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong style="color:#fff;">👥 Članovi i prijatelji (' + list.length + ')</strong><button type="button" onclick="document.getElementById(\'lobbyDynamicPanel\').style.display=\'none\'" style="background:none;border:none;color:#aaa;font-size:16px;cursor:pointer;">✕</button></div>';
+    if (list.length === 0) {
+      html += '<div style="color:#aaa;font-size:12px;">Trenutno nema drugih registrovanih članova.</div>';
+    } else {
+      list.forEach(function(p) {
+        const online = isPlayerOnline(p);
+        const dotColor = online ? "#00e676" : "#ff1744";
+        const isFriend = !!myFriends[p.uid];
+        html +=
+          '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:rgba(0,0,0,0.25);border-radius:12px;margin-bottom:6px;">' +
+            '<div onclick=\'renderProfileView(' + JSON.stringify({ uid: p.uid, name: p.name, photo: p.photo }) + ')\' style="display:flex;align-items:center;gap:10px;cursor:pointer;">' +
+              '<div style="position:relative;">' +
+                '<img src="' + (p.photo || "ai-icon.png") + '" style="width:42px;height:42px;border-radius:50%;object-fit:cover;" />' +
+                '<span style="position:absolute;bottom:0;right:0;width:12px;height:12px;border-radius:50%;background:' + dotColor + ';border:2px solid #0d0618;"></span>' +
+              '</div>' +
+              '<div>' +
+                '<div style="font-weight:bold;font-size:13px;color:#fff;">' + (p.isBoss ? "👑 " + p.name : p.name) + '</div>' +
+                '<div style="font-size:11px;color:' + dotColor + ';">' + (online ? "Online" : "Offline") + ' • 💋 ' + (p.isBoss ? "∞" : (p.hearts || 0)) + '</div>' +
+              '</div>' +
+            '</div>' +
+            (!isFriend ? '<button type="button" onclick="addFriendPlayer(\'' + p.uid + '\',\'' + (p.name || "Član").replace(/'/g, "") + '\')" style="background:#ff2e74;color:#fff;border:none;border-radius:12px;padding:5px 10px;font-size:11px;font-weight:bold;cursor:pointer;">+ Prijatelj</button>' : '<span style="font-size:11px;color:#00e676;">✓ Prijatelj</span>') +
+          '</div>';
+      });
+    }
+    panel.innerHTML = html;
+  }
+
+  if (tab === "shop") {
+    panel.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong style="color:#fff;">🛍️ Prodavnica paketa</strong><button type="button" onclick="document.getElementById(\'lobbyDynamicPanel\').style.display=\'none\'" style="background:none;border:none;color:#aaa;font-size:16px;cursor:pointer;">✕</button></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+        '<div style="background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.3);border-radius:12px;padding:10px;text-align:center;">' +
+          '<div style="font-size:24px;">💰</div>' +
+          '<div style="font-weight:bold;font-size:13px;color:#ffd700;">Start Paket</div>' +
+          '<div style="font-size:11px;color:#ddd;margin:4px 0;">500 Novčića</div>' +
+          '<button type="button" onclick="alert(\'Kontaktirajte BOSS-a za aktivaciju paketa!\')" style="background:#ffd700;color:#000;border:none;border-radius:10px;padding:5px 10px;font-size:11px;font-weight:bold;cursor:pointer;">Kupi</button>' +
+        '</div>' +
+        '<div style="background:rgba(255,46,116,0.12);border:1px solid rgba(255,46,116,0.4);border-radius:12px;padding:10px;text-align:center;">' +
+          '<div style="font-size:24px;">👑</div>' +
+          '<div style="font-weight:bold;font-size:13px;color:#ff7eb3;">VIP Paket</div>' +
+          '<div style="font-size:11px;color:#ddd;margin:4px 0;">2.500 💰 + VIP Ram</div>' +
+          '<button type="button" onclick="alert(\'Kontaktirajte BOSS-a za aktivaciju paketa!\')" style="background:#ff2e74;color:#fff;border:none;border-radius:10px;padding:5px 10px;font-size:11px;font-weight:bold;cursor:pointer;">Kupi</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  if (tab === "league") {
+    const res = await fetch(DB_URL + "/players.json");
+    const allPlayers = (await res.json()) || {};
+    const sorted = Object.values(allPlayers).filter(function(p) { return p && p.name && !p.isBoss; }).sort(function(a, b) { return Number(b.hearts || 0) - Number(a.hearts || 0); }).slice(0, 10);
+    let html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong style="color:#fff;">🏆 Top 10 Liga Poljubaca</strong><button type="button" onclick="document.getElementById(\'lobbyDynamicPanel\').style.display=\'none\'" style="background:none;border:none;color:#aaa;font-size:16px;cursor:pointer;">✕</button></div>';
+    sorted.forEach(function(p, i) {
+      html += '<div style="display:flex;justify-content:space-between;padding:6px 8px;background:rgba(0,0,0,0.2);border-radius:8px;margin-bottom:4px;font-size:13px;"><span><b>#' + (i + 1) + '</b> ' + p.name + '</span><span style="color:#ff7eb3;font-weight:bold;">💋 ' + (p.hearts || 0) + '</span></div>';
+    });
+    panel.innerHTML = html;
+  }
+
+  if (tab === "club") {
+    panel.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="color:#fff;">🛡️ Klubovi</strong><button type="button" onclick="document.getElementById(\'lobbyDynamicPanel\').style.display=\'none\'" style="background:none;border:none;color:#aaa;font-size:16px;cursor:pointer;">✕</button></div>' +
+      '<div style="font-size:12px;color:#d8c8f0;text-align:center;padding:10px 0;">Sistem klubova i timskih takmičenja je spreman za otvaranje!</div>';
+  }
+};
+
+window.openPrivateChatWithViewed = function() {
+  if (!viewedProfileUser) return;
+  const msg = prompt("Pošalji privatnu poruku članu " + viewedProfileUser.name + ":");
+  if (!msg || !msg.trim() || !currentUser) return;
+  fetch(DB_URL + "/privateMessages/" + viewedProfileUser.uid + ".json", {
+    method: "POST",
+    body: JSON.stringify({ fromUid: currentUser.uid, fromName: currentUser.name, text: msg.trim(), ts: Date.now() })
+  });
+  alert("Poruka je poslata!");
+};
+
+const _origEnterLobby = typeof enterLobby === "function" ? enterLobby : null;
+enterLobby = function(user) {
+  if (_origEnterLobby) _origEnterLobby(user);
+  renderProfileView(user);
+};
 
 // === DEO 1: ZVUK, ANIMACIJA POLJUPCA I ULAZAK U SOBU ===
 let currentBottleDeg = 0;
