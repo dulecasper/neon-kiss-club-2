@@ -1199,78 +1199,7 @@ window.returnToMyProfile = function() {
   if (currentUser) renderProfileView(currentUser);
 };
 // === DEO 2B-1: GALERIJA SLIKA I PRIJATELJI ===
-function renderProfileGallery(galleryObj, isOwn) {
-  const grid = document.getElementById("profileGalleryGrid");
-  if (!grid) return;
-  const keys = Object.keys(galleryObj || {});
-  if (keys.length === 0) {
-    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#9988bb;font-size:12px;padding:16px 0;">Još uvek nema slika u galeriji.</div>';
-    return;
-  }
-  grid.innerHTML = "";
-  keys.reverse().forEach(function(k) {
-    const item = galleryObj[k];
-    if (!item || !item.url) return;
-    const wrap = document.createElement("div");
-    wrap.style.cssText = "position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.15);background:#160b28;";
-    wrap.innerHTML =
-      '<img src="' + item.url + '" onclick="openFullPhoto(\'' + item.url + '\')" style="width:100%;height:100%;object-fit:cover;cursor:pointer;" />' +
-      (isOwn ? '<button type="button" onclick="deleteGalleryPhoto(\'' + k + '\')" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.7);color:#ff5252;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;">✕</button>' : '');
-    grid.appendChild(wrap);
-  });
-}
 
-
-  const modal = document.createElement("div");
-  modal.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;";
-  modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
-  modal.innerHTML =
-    '<button type="button" onclick="this.parentElement.remove()" style="position:fixed;top:16px;right:16px;background:#e91e63;color:#fff;border:none;border-radius:50%;width:42px;height:42px;font-size:20px;font-weight:bold;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,0.6);z-index:100000;">✕</button>' +
-    '<img src="' + url + '" style="max-width:96%;max-height:85vh;border-radius:12px;box-shadow:0 0 30px rgba(233,30,99,0.5);" />';
-  document.body.appendChild(modal);
-};
-
-
-
-  if (!input.files || !input.files[0] || !currentUser || !currentUser.uid) return;
-  const file = input.files[0];
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = async function() {
-      const canvas = document.createElement("canvas");
-      const maxW = 480;
-      const scale = Math.min(1, maxW / img.width);
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const compressed = canvas.toDataURL("image/jpeg", 0.72);
-
-      const photoKey = "img_" + Date.now();
-      if (!currentUser.gallery) currentUser.gallery = {};
-      currentUser.gallery[photoKey] = { url: compressed, ts: Date.now() };
-      localStorage.setItem("nkc_saved_user", JSON.stringify(currentUser));
-
-      await fetch(DB_URL + "/players/" + currentUser.uid + "/gallery/" + photoKey + ".json", {
-        method: "PUT",
-        body: JSON.stringify({ url: compressed, ts: Date.now() })
-      });
-
-      input.value = "";
-      renderProfileView(currentUser);
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-};
-
-
-
-  if (!currentUser || !currentUser.uid) return;
-  await fetch(DB_URL + "/players/" + currentUser.uid + "/gallery/" + photoKey + ".json", { method: "DELETE" });
-  renderProfileView(currentUser);
-};
 
 window.addFriendPlayer = async function(targetUid, targetName) {
   if (!currentUser || !currentUser.uid || targetUid === currentUser.uid) return;
