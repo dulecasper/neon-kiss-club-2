@@ -1,10 +1,6 @@
-
 let currentBottleDeg = 0;
 let lastGiftTs = 0;
 
-
-
-  
 // Pomoćna funkcija koja briše trenutnog igrača sa svih stolica u sobi
 async function removeUserFromSeats(uid) {
   if (!uid) return;
@@ -20,14 +16,17 @@ async function removeUserFromSeats(uid) {
 }
 
 // === 4. ULAZAK U SOBU I SINHRONIZACIJA STOLA ===
-document.getElementById("btnEnterRoom").addEventListener("click", async () => {
+async function enterRoomHandler() {
   if (!currentUser) return;
 
   await removeUserFromSeats(currentUser.uid);
-document.getElementById("hudCoins").textContent = currentUser.isBoss ? "∞" : Number(currentUser.coins || 0).toLocaleString("sr-RS");
-document.getElementById("hudHearts").textContent = currentUser.isBoss ? "∞" : Number(currentUser.hearts || 0).toLocaleString("sr-RS");
-document.getElementById("hudDiamonds").textContent = currentUser.isBoss ? "∞" : Number(currentUser.diamonds || 0).toLocaleString("sr-RS");
 
+  const hc = document.getElementById("hudCoins");
+  const hh = document.getElementById("hudHearts");
+  const hd = document.getElementById("hudDiamonds");
+  if (hc) hc.textContent = currentUser.isBoss ? "∞" : Number(currentUser.coins || 0).toLocaleString("sr-RS");
+  if (hh) hh.textContent = currentUser.isBoss ? "∞" : Number(currentUser.hearts || 0).toLocaleString("sr-RS");
+  if (hd) hd.textContent = currentUser.isBoss ? "∞" : Number(currentUser.diamonds || 0).toLocaleString("sr-RS");
 
   const res = await fetch(`${DB_URL}/room1/seats.json`);
   const seats = (await res.json()) || {};
@@ -67,22 +66,32 @@ document.getElementById("hudDiamonds").textContent = currentUser.isBoss ? "∞" 
 
   showScreen("screenRoom");
   syncRoom();
+}
+
+// Poveži dugme za ulazak u sobu bez obzira koji mu je ID u HTML-u
+document.querySelectorAll("button").forEach(btn => {
+  if (btn.id === "btnEnterRoom" || btn.textContent.includes("Uđi u sobu")) {
+    btn.onclick = enterRoomHandler;
+  }
 });
 
-document.getElementById("btnExitRoom").addEventListener("click", async () => {
-  if (currentUser) {
-    await removeUserFromSeats(currentUser.uid);
-  }
-  window.mySeatIndex = undefined;
-  showScreen("screenLobby");
-});
+const exitBtn = document.getElementById("btnExitRoom");
+if (exitBtn) {
+  exitBtn.onclick = async () => {
+    if (currentUser) {
+      await removeUserFromSeats(currentUser.uid);
+    }
+    window.mySeatIndex = undefined;
+    showScreen("screenLobby");
+  };
+}
 
 // === SINHRONIZACIJA STOLA, FLAŠE, POKLONA I ČATA ===
 async function syncRoom() {
-  if (!document.getElementById("screenRoom").classList.contains("active")) return;
+  const roomScreen = document.getElementById("screenRoom");
+  if (!roomScreen || !roomScreen.classList.contains("active")) return;
 
   try {
-    // 1. Pošalji puls da si aktivan na svojoj stolici
     if (currentUser && window.mySeatIndex !== undefined) {
       fetch(`${DB_URL}/room1/seats/${window.mySeatIndex}/lastSeen.json`, {
         method: "PUT",
@@ -92,10 +101,8 @@ async function syncRoom() {
 
     const res = await fetch(`${DB_URL}/room1.json`);
     const room = (await res.json()) || {};
-
     const seats = room.seats || {};
 
-    // 2. Automatski ukloni igrače koji su izašli/zatvorili aplikaciju pre više od 12 sekundi
     for (const idx of Object.keys(seats)) {
       const p = seats[idx];
       if (p && (!p.lastSeen || Date.now() - Number(p.lastSeen) > 12000)) {
@@ -122,10 +129,8 @@ async function syncRoom() {
       `;
     });
 
-    
-
-                    // Automatsko vrtenje čim su za stolom 2+ igrača (svakih 7 sekundi, bez sudaranja uređaja)
-    const activePlayers = Object.values(seats).filter(function(p) { return p && p.name; });
+    // Automatsko vrtenje čim su za stolom 2+ igrača
+    const activePlayers = Object.values(seats).filter(p => p && p.name);
     const statusEl = document.getElementById("tableStatusText");
 
     if (activePlayers.length < 2) {
@@ -134,15 +139,14 @@ async function syncRoom() {
       const lastTs = (room.bottle && room.bottle.ts) ? Number(room.bottle.ts) : 0;
       const elapsed = Date.now() - lastTs;
 
-            if (elapsed >= 7000 && currentUser && !window.isSpinningNow) {
+      if ((elapsed < 0 || elapsed >= 7000) && currentUser && !window.isSpinningNow) {
         window.isSpinningNow = true;
-        setTimeout(function() {
-          spinBottleAction(currentUser.name).finally(function() {
-            setTimeout(function() { window.isSpinningNow = false; }, 3000);
+        setTimeout(() => {
+          spinBottleAction(currentUser.name).finally(() => {
+            setTimeout(() => { window.isSpinningNow = false; }, 3000);
           });
         }, Math.floor(Math.random() * 500));
       }
-
     }
 
     // Pokreni animaciju flaše kada stigne novi spin iz baze
@@ -159,13 +163,11 @@ async function syncRoom() {
         statusEl.textContent = room.bottle.spinner + " vrti flašu...";
       }
 
-      document.querySelectorAll("#screenRoom .seat").forEach(function(s) {
-        s.classList.remove("bottle-target");
-      });
+      document.querySelectorAll("#screenRoom .seat").forEach(s => s.classList.remove("bottle-target"));
 
       const targetSeat = room.bottle.targetSeat;
       const targetName = room.bottle.targetName;
-      setTimeout(function() {
+      setTimeout(() => {
         if (targetSeat !== undefined) {
           const targetEl = document.querySelector('#screenRoom .seat[data-seat="' + targetSeat + '"]');
           if (targetEl) targetEl.classList.add("bottle-target");
@@ -182,23 +184,25 @@ async function syncRoom() {
     }
 
     const feed = document.getElementById("chatFeed");
-    const msgs = room.chat ? Object.values(room.chat).slice(-25) : [];
-    feed.innerHTML = "";
-    msgs.forEach(function(m) {
-      const div = document.createElement("div");
-      div.className = m.isBoss ? "chat-bubble boss-bubble" : "chat-bubble";
-      div.innerHTML =
-        '<img class="chat-ava" src="' + m.photo + '" alt="" />' +
-        '<div class="chat-content">' +
-          '<div class="chat-meta">' +
-            '<span class="chat-nick">' + (m.isBoss ? '👑 ' + m.name : m.name) + '</span>' +
-            '<span class="lvl-tag">' + (m.isBoss ? 'BOSS' : m.level + ' niv.') + '</span>' +
-          '</div>' +
-          '<div class="chat-text">' + m.text + '</div>' +
-        '</div>';
-      feed.appendChild(div);
-    });
-    feed.scrollTop = feed.scrollHeight;
+    if (feed) {
+      const msgs = room.chat ? Object.values(room.chat).slice(-25) : [];
+      feed.innerHTML = "";
+      msgs.forEach(m => {
+        const div = document.createElement("div");
+        div.className = m.isBoss ? "chat-bubble boss-bubble" : "chat-bubble";
+        div.innerHTML =
+          '<img class="chat-ava" src="' + m.photo + '" alt="" />' +
+          '<div class="chat-content">' +
+            '<div class="chat-meta">' +
+              '<span class="chat-nick">' + (m.isBoss ? '👑 ' + m.name : m.name) + '</span>' +
+              '<span class="lvl-tag">' + (m.isBoss ? 'BOSS' : m.level + ' niv.') + '</span>' +
+            '</div>' +
+            '<div class="chat-text">' + m.text + '</div>' +
+          '</div>';
+        feed.appendChild(div);
+      });
+      feed.scrollTop = feed.scrollHeight;
+    }
   } catch (e) {}
 }
 
@@ -221,21 +225,17 @@ async function spinBottleAction(spinnerName) {
   const lastDeg = (roomData.bottle && roomData.bottle.deg) ? Number(roomData.bottle.deg) : currentBottleDeg;
 
   const occupiedSeats = [];
-  Object.keys(seatsData).forEach(function(key) {
+  Object.keys(seatsData).forEach(key => {
     const player = seatsData[key];
     if (player && player.name) {
-      occupiedSeats.push({
-        index: Number(key),
-        name: player.name
-      });
+      occupiedSeats.push({ index: Number(key), name: player.name });
     }
   });
 
   if (occupiedSeats.length < 2) return;
 
-  // Bira sledećeg igrača naizmenično (da ne staje stalno na istog kada ih je dvoje)
   const lastTarget = (roomData.bottle && roomData.bottle.targetSeat !== undefined) ? Number(roomData.bottle.targetSeat) : -1;
-  const otherSeats = occupiedSeats.filter(function(s) { return s.index !== lastTarget; });
+  const otherSeats = occupiedSeats.filter(s => s.index !== lastTarget);
   const targetList = otherSeats.length > 0 ? otherSeats : occupiedSeats;
   const chosen = targetList[Math.floor(Math.random() * targetList.length)];
 
@@ -258,13 +258,10 @@ async function spinBottleAction(spinnerName) {
   syncRoom();
 }
 
-
-
-  
-
 // === SLANJE POKLONA ===
 function triggerGiftAnimation(emoji) {
   const layer = document.getElementById("giftAnimationLayer");
+  if (!layer) return;
   for (let i = 0; i < 6; i++) {
     const cup = document.createElement("div");
     cup.className = "flying-cupcake";
@@ -277,40 +274,43 @@ function triggerGiftAnimation(emoji) {
   }
 }
 
-document.getElementById("btnQuickGift").addEventListener("click", async () => {
-  if (!currentUser) return;
-  await fetch(`${DB_URL}/room1/giftEvent.json`, {
-    method: "PUT",
-    body: JSON.stringify({
-      sender: currentUser.name,
-      emoji: "🧁",
-      ts: Date.now()
-    })
-  });
-  syncRoom();
-});
+const giftBtn = document.getElementById("btnQuickGift");
+if (giftBtn) {
+  giftBtn.onclick = async () => {
+    if (!currentUser) return;
+    await fetch(`${DB_URL}/room1/giftEvent.json`, {
+      method: "PUT",
+      body: JSON.stringify({
+        sender: currentUser.name,
+        emoji: "🧁",
+        ts: Date.now()
+      })
+    });
+    syncRoom();
+  };
+}
 
 // === SLANJE PORUKE U ČAT ===
-document.getElementById("chatForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const input = document.getElementById("chatInput");
-  const text = input.value.trim();
-  if (!text || !currentUser) return;
+const chatForm = document.getElementById("chatForm");
+if (chatForm) {
+  chatForm.onsubmit = async e => {
+    e.preventDefault();
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+    if (!text || !currentUser) return;
 
-  input.value = "";
-  await fetch(`${DB_URL}/room1/chat.json`, {
-    method: "POST",
-    body: JSON.stringify({
-      name: currentUser.name,
-      photo: currentUser.photo,
-      level: currentUser.level || 1,
-      isBoss: !!currentUser.isBoss,
-      text: text,
-      ts: Date.now()
-    })
-  });
-  syncRoom();
-});
-window.onerror = function(msg, url, line) {
-  alert("Greška u redu " + line + ": " + msg);
-};
+    input.value = "";
+    await fetch(`${DB_URL}/room1/chat.json`, {
+      method: "POST",
+      body: JSON.stringify({
+        name: currentUser.name,
+        photo: currentUser.photo,
+        level: currentUser.level || 1,
+        isBoss: !!currentUser.isBoss,
+        text: text,
+        ts: Date.now()
+      })
+    });
+    syncRoom();
+  };
+}
