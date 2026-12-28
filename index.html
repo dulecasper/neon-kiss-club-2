@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
+  <script>
+  (function() {
+    const CURRENT_VER = "2026-12-28-v1";
+    const savedVer = localStorage.getItem("nkc_app_ver");
+    if (savedVer && savedVer !== CURRENT_VER) {
+      localStorage.setItem("nkc_app_ver", CURRENT_VER);
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", Date.now());
+      window.location.replace(url.toString());
+    } else {
+      localStorage.setItem("nkc_app_ver", CURRENT_VER);
+    }
+  })();
+</script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Neon Kiss Club</title>
