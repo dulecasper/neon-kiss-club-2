@@ -38,9 +38,12 @@ async function checkIpBan() {
         await removeUserFromSeats(currentUser.uid);
       }
 
-      const untilText = isPermanent
-        ? "TRAJNO"
-        : new Date(Number(ban.until)).toLocaleString("sr-RS");
+          const untilText = isPermanent
+      ? "TRAJNO"
+      : new Date(Number(exp)).toLocaleString("sr-RS");
+
+      
+        
 
       document.body.innerHTML = `
         <div style="position:fixed;inset:0;background:#0d0618;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:sans-serif;z-index:999999;">
