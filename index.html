@@ -810,11 +810,42 @@ setInterval(async () => {
   } catch (e) {}
 }, 2500);
 
-
-
-// === SOBA I AUTOMATSKO OKRETANJE FLAŠE ===
+// === DEO 1: ZVUK, ANIMACIJA POLJUPCA I ULAZAK U SOBU ===
 let currentBottleDeg = 0;
 let lastGiftTs = 0;
+let lastKissAnimTs = 0;
+
+function playKissSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(600, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1400, ctx.currentTime + 0.08);
+    osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.22);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.25);
+  } catch (e) {}
+}
+
+function triggerKissMeetAnimation(p1, p2) {
+  playKissSound();
+  const overlay = document.createElement("div");
+  overlay.style.cssText = "position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(13,6,24,0.65);";
+  overlay.innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:center;position:relative;">' +
+      '<img src="' + p1.photo + '" style="width:92px;height:92px;border-radius:50%;border:3px solid #ff3b7f;object-fit:cover;transform:translateX(12px);box-shadow:0 0 25px #ff3b7f;" />' +
+      '<div style="font-size:64px;z-index:2;filter:drop-shadow(0 0 15px #ff0055);">💋</div>' +
+      '<img src="' + p2.photo + '" style="width:92px;height:92px;border-radius:50%;border:3px solid #ff3b7f;object-fit:cover;transform:translateX(-12px);box-shadow:0 0 25px #ff3b7f;" />' +
+    '</div>';
+  document.body.appendChild(overlay);
+  setTimeout(function() { overlay.remove(); }, 2800);
+}
 
 async function removeUserFromSeats(uid) {
   if (!uid) return;
@@ -830,11 +861,7 @@ async function removeUserFromSeats(uid) {
 }
 
 document.getElementById("btnEnterRoom").onclick = async function() {
-  if (!currentUser) {
-    alert("Niste prijavljeni!");
-    return;
-  }
-
+  if (!currentUser) { alert("Niste prijavljeni!"); return; }
   await removeUserFromSeats(currentUser.uid);
 
   const hc = document.getElementById("hudCoins");
@@ -888,7 +915,7 @@ if (exitRoomBtn) {
     showScreen("screenLobby");
   };
 }
-
+// === DEO 2: POVEĆANJE ŠANSE (20, 40, 60...) I ODLUKA ===
 const SEAT_ANGLES = {
   0: 315, 1: 342, 2: 18,  3: 45,
   4: 288,                 5: 72,
@@ -896,45 +923,57 @@ const SEAT_ANGLES = {
   8: 225, 9: 198, 10: 162, 11: 135
 };
 
-async function spinBottleAction(spinnerName) {
-  if (!currentUser) return;
-  const res = await fetch(DB_URL + "/room1.json");
-  const roomData = (await res.json()) || {};
-  const seatsData = roomData.seats || {};
-  const lastDeg = (roomData.bottle && roomData.bottle.deg) ? Number(roomData.bottle.deg) : currentBottleDeg;
-
-  const occupiedSeats = [];
-  Object.keys(seatsData).forEach(function(key) {
-    const player = seatsData[key];
-    if (player && player.name) occupiedSeats.push({ index: Number(key), name: player.name });
-  });
-
-  if (occupiedSeats.length < 2) return;
-
-  const lastTarget = (roomData.bottle && roomData.bottle.targetSeat !== undefined) ? Number(roomData.bottle.targetSeat) : -1;
-  const otherSeats = occupiedSeats.filter(function(s) { return s.index !== lastTarget; });
-  const targetList = otherSeats.length > 0 ? otherSeats : occupiedSeats;
-  const chosen = targetList[Math.floor(Math.random() * targetList.length)];
-
-  const targetAngle = (SEAT_ANGLES[chosen.index] !== undefined) ? SEAT_ANGLES[chosen.index] : 0;
-  const currentMod = ((lastDeg % 360) + 360) % 360;
-  const delta = (targetAngle - currentMod + 360) % 360;
-  const nextDeg = lastDeg + 1800 + delta;
-  currentBottleDeg = nextDeg;
-
-  await fetch(DB_URL + "/room1/bottle.json", {
-    method: "PUT",
-    body: JSON.stringify({
-      deg: nextDeg,
-      spinner: spinnerName || currentUser.name,
-      targetSeat: chosen.index,
-      targetName: chosen.name,
-      ts: Date.now()
-    })
-  });
-  syncRoom();
+function getOrCreateActionBox() {
+  let box = document.getElementById("kissActionBox");
+  if (!box) {
+    const statusEl = document.getElementById("tableStatusText");
+    box = document.createElement("div");
+    box.id = "kissActionBox";
+    box.style.cssText = "margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:50;";
+    if (statusEl && statusEl.parentNode) {
+      statusEl.parentNode.appendChild(box);
+    }
+  }
+  return box;
 }
 
+window.boostMyChance = async function() {
+  if (!currentUser || window.mySeatIndex === undefined) return;
+
+  const res = await fetch(DB_URL + "/room1/game/boosts/" + window.mySeatIndex + ".json");
+  const cur = Number((await res.json()) || 0);
+  const cost = (cur + 1) * 20;
+
+  if (!currentUser.isBoss) {
+    if ((currentUser.coins || 0) < cost) {
+      alert("Nemate dovoljno novčića (potrebno " + cost + " 💰)!");
+      return;
+    }
+    currentUser.coins -= cost;
+    const hc = document.getElementById("hudCoins");
+    if (hc) hc.textContent = Number(currentUser.coins).toLocaleString("sr-RS");
+    await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
+      method: "PATCH",
+      body: JSON.stringify({ coins: currentUser.coins })
+    });
+  }
+
+  await fetch(DB_URL + "/room1/game/boosts/" + window.mySeatIndex + ".json", {
+    method: "PUT",
+    body: JSON.stringify(cur + 1)
+  });
+  syncRoom();
+};
+
+window.sendKissDecision = async function(choice) {
+  if (!currentUser || window.mySeatIndex === undefined) return;
+  await fetch(DB_URL + "/room1/game/decisions/" + window.mySeatIndex + ".json", {
+    method: "PUT",
+    body: JSON.stringify(choice)
+  });
+  syncRoom();
+};
+// === DEO 3A: SINHRONIZACIJA RUNDE, PRIPREMA 5s I FLAŠA ===
 async function syncRoom() {
   const roomScreen = document.getElementById("screenRoom");
   if (!roomScreen || !roomScreen.classList.contains("active")) return;
@@ -959,6 +998,8 @@ async function syncRoom() {
       }
     }
 
+    const sortedSeatKeys = Object.keys(seats).filter(function(k) { return seats[k] && seats[k].name; }).sort(function(a, b) { return Number(a) - Number(b); });
+
     document.querySelectorAll(".seat").forEach(function(el) {
       const idx = el.getAttribute("data-seat");
       const p = seats[idx];
@@ -976,28 +1017,101 @@ async function syncRoom() {
         '<span class="seat-hearts-badge">💋 ' + p.hearts + '</span>';
     });
 
-    const activePlayers = Object.values(seats).filter(function(p) { return p && p.name; });
     const statusEl = document.getElementById("tableStatusText");
+    const actionBox = getOrCreateActionBox();
 
-    if (activePlayers.length < 2) {
+    if (sortedSeatKeys.length < 2) {
       if (statusEl) statusEl.textContent = "Čekaju se igrači (2+)...";
-    } else {
-      const lastTs = (room.bottle && room.bottle.ts) ? Number(room.bottle.ts) : 0;
-      const elapsed = Date.now() - lastTs;
-      if ((elapsed < 0 || elapsed >= 7000) && currentUser && !window.isSpinningNow) {
+      if (actionBox) actionBox.innerHTML = "";
+      return;
+    }
+
+    let game = room.game || {};
+    const now = Date.now();
+
+    if (!game.phase || (game.phase === "result" && now - Number(game.phaseTs || 0) > 5500)) {
+      if (currentUser && !window.isStartingRound) {
+        window.isStartingRound = true;
+        const prevTurn = game.turnSeat !== undefined ? Number(game.turnSeat) : -1;
+        let nextTurn = sortedSeatKeys.find(function(k) { return Number(k) > prevTurn; });
+        if (nextTurn === undefined) nextTurn = sortedSeatKeys[0];
+
+        await fetch(DB_URL + "/room1/game.json", {
+          method: "PUT",
+          body: JSON.stringify({
+            phase: "prep",
+            phaseTs: Date.now(),
+            turnSeat: Number(nextTurn),
+            turnName: seats[nextTurn].name,
+            boosts: {},
+            decisions: {}
+          })
+        });
+        setTimeout(function() { window.isStartingRound = false; }, 1500);
+      }
+      return;
+    }
+
+    if (game.phase === "prep") {
+      const elapsed = now - Number(game.phaseTs || now);
+      const leftSec = Math.max(0, Math.ceil((5000 - elapsed) / 1000));
+      const boosts = game.boosts || {};
+      const myBoostCount = (window.mySeatIndex !== undefined && boosts[window.mySeatIndex]) ? Number(boosts[window.mySeatIndex]) : 0;
+
+      const otherSeats = sortedSeatKeys.filter(function(k) { return Number(k) !== Number(game.turnSeat); });
+      let totalWeight = 0;
+      otherSeats.forEach(function(k) { totalWeight += 1 + (Number(boosts[k] || 0) * 3); });
+      const myWeight = 1 + (myBoostCount * 3);
+      const myPercent = totalWeight > 0 ? Math.min(99, Math.round((myWeight / totalWeight) * 100)) : 50;
+
+      if (statusEl) {
+        statusEl.textContent = game.turnName + " se ljubi sledeći! 💋 (" + leftSec + "s)";
+      }
+
+      const nextCost = (myBoostCount + 1) * 20;
+
+      if (window.mySeatIndex !== undefined && Number(window.mySeatIndex) !== Number(game.turnSeat)) {
+        actionBox.innerHTML =
+          '<div style="font-size:12px;color:#ffd1e1;">Tvoja šansa za poljubac: <b>' + myPercent + '%</b></div>' +
+          '<button onclick="boostMyChance()" style="background:linear-gradient(90deg,#ff3b7f,#9b30ff);color:#fff;border:none;border-radius:20px;padding:7px 14px;font-weight:bold;font-size:12px;cursor:pointer;box-shadow:0 0 12px rgba(255,59,127,0.6);">' +
+            '💋 Povećaj šansu (' + nextCost + ' 💰)' +
+          '</button>';
+      } else {
+        actionBox.innerHTML = '<div style="font-size:12px;color:#ffd1e1;">Ostali igrači povećavaju šansu za poljubac s tobom...</div>';
+      }
+
+      if (elapsed >= 5000 && currentUser && !window.isSpinningNow) {
         window.isSpinningNow = true;
-        setTimeout(function() {
-          spinBottleAction(currentUser.name).finally(function() {
-            setTimeout(function() { window.isSpinningNow = false; }, 3000);
-          });
-        }, Math.floor(Math.random() * 500));
+        const pool = [];
+        otherSeats.forEach(function(k) {
+          const weight = 1 + (Number(boosts[k] || 0) * 3);
+          for (let w = 0; w < weight; w++) pool.push(Number(k));
+        });
+        const chosenSeat = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : Number(otherSeats[0]);
+        const targetAngle = SEAT_ANGLES[chosenSeat] !== undefined ? SEAT_ANGLES[chosenSeat] : 0;
+        const lastDeg = game.deg ? Number(game.deg) : currentBottleDeg;
+        const currentMod = ((lastDeg % 360) + 360) % 360;
+        const delta = (targetAngle - currentMod + 360) % 360;
+        const nextDeg = lastDeg + 1800 + delta;
+
+        await fetch(DB_URL + "/room1/game.json", {
+          method: "PATCH",
+          body: JSON.stringify({
+            phase: "spinning",
+            phaseTs: Date.now(),
+            deg: nextDeg,
+            targetSeat: chosenSeat,
+            targetName: seats[chosenSeat] ? seats[chosenSeat].name : "Igrač"
+          })
+        });
+        setTimeout(function() { window.isSpinningNow = false; }, 2000);
       }
     }
 
-    if (room.bottle && room.bottle.ts && room.bottle.ts !== window.lastProcessedSpinTs) {
-      window.lastProcessedSpinTs = room.bottle.ts;
-      currentBottleDeg = Number(room.bottle.deg) || 0;
-
+// === DEO 3B: ANIMACIJA FLAŠE, POTVRDA POLJUPCA I ČAT ===
+    if (game.phase === "spinning") {
+      actionBox.innerHTML = "";
+      currentBottleDeg = Number(game.deg) || 0;
       const bottleEl = document.getElementById("bottleSpinner");
       if (bottleEl) {
         bottleEl.style.transition = "transform 2.4s cubic-bezier(0.15, 0.85, 0.25, 1)";
@@ -1007,19 +1121,89 @@ async function syncRoom() {
         bottleEl.style.webkitTransform = "rotate(" + currentBottleDeg + "deg)";
         bottleEl.style.transform = "rotate(" + currentBottleDeg + "deg)";
       }
-      if (statusEl) statusEl.textContent = room.bottle.spinner + " vrti flašu...";
+      if (statusEl) statusEl.textContent = game.turnName + " vrti flašu...";
 
+      if (now - Number(game.phaseTs || now) >= 2500 && currentUser && !window.isMovingToDecision) {
+        window.isMovingToDecision = true;
+        await fetch(DB_URL + "/room1/game.json", {
+          method: "PATCH",
+          body: JSON.stringify({ phase: "decision", phaseTs: Date.now() })
+        });
+        setTimeout(function() { window.isMovingToDecision = false; }, 1500);
+      }
+    }
+
+    if (game.phase === "decision") {
       document.querySelectorAll("#screenRoom .seat").forEach(function(s) { s.classList.remove("bottle-target"); });
+      const targetEl = document.querySelector('#screenRoom .seat[data-seat="' + game.targetSeat + '"]');
+      if (targetEl) targetEl.classList.add("bottle-target");
 
-      const targetSeat = room.bottle.targetSeat;
-      const targetName = room.bottle.targetName;
-      setTimeout(function() {
-        if (targetSeat !== undefined) {
-          const targetEl = document.querySelector('#screenRoom .seat[data-seat="' + targetSeat + '"]');
-          if (targetEl) targetEl.classList.add("bottle-target");
-          if (statusEl) statusEl.textContent = "Snop pokazuje na: " + targetName + " 💋";
+      if (statusEl) statusEl.textContent = game.turnName + " i " + game.targetName + " 💋";
+
+      const isParticipant = window.mySeatIndex !== undefined &&
+        (Number(window.mySeatIndex) === Number(game.turnSeat) || Number(window.mySeatIndex) === Number(game.targetSeat));
+      const decisions = game.decisions || {};
+      const myDec = window.mySeatIndex !== undefined ? decisions[window.mySeatIndex] : null;
+
+      if (isParticipant && !myDec) {
+        actionBox.innerHTML =
+          '<div style="display:flex;gap:10px;">' +
+            '<button onclick="sendKissDecision(\'yes\')" style="background:#ff2e74;color:#fff;border:none;border-radius:20px;padding:7px 16px;font-weight:bold;cursor:pointer;">💋 Poljubi</button>' +
+            '<button onclick="sendKissDecision(\'no\')" style="background:#33294a;color:#ddd;border:1px solid #665;border-radius:20px;padding:7px 16px;font-weight:bold;cursor:pointer;">❌ Odbij</button>' +
+          '</div>';
+      } else if (isParticipant && myDec) {
+        actionBox.innerHTML = '<div style="font-size:12px;color:#ffd1e1;">Čeka se odluka drugog igrača...</div>';
+      } else {
+        actionBox.innerHTML = '<div style="font-size:12px;color:#aaa;">Čeka se poljubac...</div>';
+      }
+
+      const d1 = decisions[game.turnSeat];
+      const d2 = decisions[game.targetSeat];
+      const elapsedDec = now - Number(game.phaseTs || now);
+
+      if ((d1 === "no" || d2 === "no" || (d1 === "yes" && d2 === "yes") || elapsedDec > 8000) && currentUser && !window.isFinishingRound) {
+        window.isFinishingRound = true;
+        const kissed = (d1 === "yes" && d2 === "yes");
+
+        if (kissed) {
+          for (const sIdx of [game.turnSeat, game.targetSeat]) {
+            const p = seats[sIdx];
+            if (p && !p.isBoss) {
+              const newH = Number(p.hearts || 0) + 1;
+              await fetch(DB_URL + "/room1/seats/" + sIdx + "/hearts.json", { method: "PUT", body: JSON.stringify(newH) });
+              if (p.uid) {
+                await fetch(DB_URL + "/players/" + p.uid + "/hearts.json", { method: "PUT", body: JSON.stringify(newH) });
+              }
+            }
+          }
         }
-      }, 2400);
+
+        await fetch(DB_URL + "/room1/game.json", {
+          method: "PATCH",
+          body: JSON.stringify({
+            phase: "result",
+            phaseTs: Date.now(),
+            kissed: kissed,
+            kissTs: kissed ? Date.now() : 0
+          })
+        });
+        setTimeout(function() { window.isFinishingRound = false; }, 1500);
+      }
+    }
+
+    if (game.phase === "result") {
+      actionBox.innerHTML = "";
+      if (game.kissed) {
+        if (statusEl) statusEl.textContent = "💋 Poljubac je pao! (+1 💋)";
+        if (game.kissTs && game.kissTs !== lastKissAnimTs) {
+          lastKissAnimTs = game.kissTs;
+          const p1 = seats[game.turnSeat];
+          const p2 = seats[game.targetSeat];
+          if (p1 && p2) triggerKissMeetAnimation(p1, p2);
+        }
+      } else {
+        if (statusEl) statusEl.textContent = "❌ Poljubac je odbijen!";
+      }
     }
 
     const feed = document.getElementById("chatFeed");
@@ -1045,12 +1229,16 @@ async function syncRoom() {
   } catch (e) {}
 }
 
+setInterval(syncRoom, 1000);
+
+
+
 setInterval(syncRoom, 2000);
 
 
   </script>
     <script src="fruit-roulette.js?v=2"></script>
-<link rel="stylesheet" href="style.css?v=29" />
+<link rel="stylesheet" href="style.css?v=30" />
 
 
 
