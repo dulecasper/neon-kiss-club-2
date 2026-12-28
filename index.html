@@ -652,38 +652,74 @@ badge: BOSS_BADGE,
     };
 
     // IP Ban (1, 3, 5, 7 dana ili trajno)
-    document.getElementById("btnBanIp").onclick = async function() {
-      const ip = document.getElementById("bossManualIp").value.trim() || document.getElementById("bossBanPlayer").value;
+        document.getElementById("btnBanIp").onclick = async function() {
+      const selBan = document.getElementById("bossBanPlayer");
+      const ip = document.getElementById("bossManualIp").value.trim() || selBan.value;
+      const selectedName = selBan.options[selBan.selectedIndex] ? selBan.options[selBan.selectedIndex].text.split(" (")[0].trim() : "";
       const days = document.getElementById("bossBanDays").value;
       const msg = document.getElementById("bossBanMsg");
-      if (!ip) { msg.textContent = "Izaberi igrača sa IP adresom ili je upiši!"; return; }
 
-      const safeIp = ip.replace(/\./g, "_");
+      if (!ip && !selectedName) { msg.textContent = "Izaberi igrača ili upiši IP adresu!"; return; }
+
       const until = days === "permanent" ? "permanent" : Date.now() + Number(days) * 86400000;
-      await fetch(DB_URL + "/bannedIps/" + safeIp + ".json", {
-        method: "PUT",
-        body: JSON.stringify({ ip: ip, until: until, bannedAt: Date.now() })
-      });
-      msg.textContent = "🚫 IP adresa " + ip + " je banovana (" + (days === "permanent" ? "TRAJNO" : days + " dana") + ")!";
+
+      // 1. Banuj IP adresu
+      if (ip) {
+        const safeIp = ip.replace(/\./g, "_");
+        await fetch(DB_URL + "/bannedIps/" + safeIp + ".json", {
+          method: "PUT",
+          body: JSON.stringify({ ip: ip, until: until, bannedAt: Date.now() })
+        });
+      }
+
+      // 2. Pronađi i banuj i sam Google nalog (uid) tog igrača (da ne može da uđe ni preko 4G/drugog Wi-Fi)
+      const pRes = await fetch(DB_URL + "/players.json");
+      const allPlayers = (await pRes.json()) || {};
+      for (const uid of Object.keys(allPlayers)) {
+        const pl = allPlayers[uid];
+        if (pl && !pl.isBoss && ((ip && pl.ip === ip) || (selectedName && pl.name === selectedName))) {
+          await fetch(DB_URL + "/bannedUsers/" + uid + ".json", {
+            method: "PUT",
+            body: JSON.stringify({ uid: uid, name: pl.name, until: until })
+          });
+        }
+      }
+
+      msg.style.color = "#f87171";
+      msg.textContent = "🚫 Banovan igrač i IP: " + (selectedName || ip) + " (" + (days === "permanent" ? "Trajno" : days + " dana") + ")";
     };
-            // Skidanje IP bana
+
+    // Skidanje bana (sa IP adrese i naloga)
     document.getElementById("btnUnbanIp").onclick = async function() {
-      const ip = document.getElementById("bossManualIp").value.trim() || document.getElementById("bossBanPlayer").value;
+      const selBan = document.getElementById("bossBanPlayer");
+      const ip = document.getElementById("bossManualIp").value.trim() || selBan.value;
+      const selectedName = selBan.options[selBan.selectedIndex] ? selBan.options[selBan.selectedIndex].text.split(" (")[0].trim() : "";
       const msg = document.getElementById("bossBanMsg");
-      if (!ip) {
+
+      if (!ip && !selectedName) {
         msg.style.color = "#f87171";
-        msg.textContent = "Izaberi igrača sa IP adresom ili je upiši!";
+        msg.textContent = "Izaberi igrača ili upiši IP adresu!";
         return;
       }
 
-      const safeIp = ip.replace(/\./g, "_");
-      await fetch(DB_URL + "/bannedIps/" + safeIp + ".json", {
-        method: "PUT",
-        body: "null"
-      });
+      if (ip) {
+        const safeIp = ip.replace(/\./g, "_");
+        await fetch(DB_URL + "/bannedIps/" + safeIp + ".json", { method: "PUT", body: "null" });
+      }
+
+      const pRes = await fetch(DB_URL + "/players.json");
+      const allPlayers = (await pRes.json()) || {};
+      for (const uid of Object.keys(allPlayers)) {
+        const pl = allPlayers[uid];
+        if (pl && ((ip && pl.ip === ip) || (selectedName && pl.name === selectedName))) {
+          await fetch(DB_URL + "/bannedUsers/" + uid + ".json", { method: "PUT", body: "null" });
+        }
+      }
+
       msg.style.color = "#4ade80";
-      msg.textContent = "✅ Ban je uspešno skinut za IP: " + ip;
+      msg.textContent = "✅ Ban je skinut za: " + (selectedName || ip);
     };
+
 
      document.getElementById("btnMenuSlots").onclick = function() {
    document.getElementById("modalMenu").classList.add("hidden");
