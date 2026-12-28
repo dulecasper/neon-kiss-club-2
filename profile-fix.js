@@ -97,6 +97,19 @@ if (coverImgEl) {
   coverImgEl.style.objectFit = "fill";
 }
 // Automatsko osvežavanje novčića, ranga, poljubaca i dijamanata iz baze u realnom vremenu
+const NKC_RANK_NAMES = {
+  1: "Početnik",
+  2: "Zavodnik",
+  3: "Šarmer",
+  4: "Ljubavnik",
+  5: "Kazanova",
+  6: "Strastveni Igrač",
+  7: "VIP Zavodnik",
+  8: "Princ Kluba",
+  9: "Kralj Poljubaca",
+  10: "Legenda Kluba"
+};
+
 setInterval(async function() {
   if (!currentUser || !currentUser.uid || currentUser.isBoss) return;
   try {
@@ -107,8 +120,7 @@ setInterval(async function() {
     currentUser.coins = Number(fresh.coins) || 0;
     currentUser.hearts = Number(fresh.hearts) || 0;
     currentUser.diamonds = Number(fresh.diamonds) || 0;
-    if (fresh.rankId) currentUser.rankId = fresh.rankId;
-    if (fresh.rankName) currentUser.rankName = fresh.rankName;
+    currentUser.rankId = Number(fresh.rankId) || 1;
 
     // Ažuriraj prikaz na profilu (u lobiju)
     const lCoins = document.getElementById("lobbyCoins");
@@ -118,11 +130,8 @@ setInterval(async function() {
     if (lCoins) lCoins.textContent = currentUser.coins;
     if (lHearts) lHearts.textContent = currentUser.hearts;
     if (lDiamonds) lDiamonds.textContent = currentUser.diamonds;
-    if (lRank && typeof getRankInfo === "function") {
-      const rInfo = getRankInfo(currentUser);
-      if (rInfo && rInfo.name) lRank.textContent = rInfo.name;
-    } else if (lRank && currentUser.rankName) {
-      lRank.textContent = currentUser.rankName;
+    if (lRank) {
+      lRank.textContent = NKC_RANK_NAMES[currentUser.rankId] || ("Rang " + currentUser.rankId);
     }
 
     // Ažuriraj prikaz novčića i u sobi za stolom (ako je igrač u sobi)
@@ -134,3 +143,4 @@ setInterval(async function() {
     localStorage.setItem("nkc_saved_user", JSON.stringify(slimUser));
   } catch (err) {}
 }, 3000);
+
