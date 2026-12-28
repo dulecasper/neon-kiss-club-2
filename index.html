@@ -470,55 +470,143 @@ const BOSS_PHOTO = "ai-icon.png";
       showScreen("screenLogin");
     };
 
-    // 2. TAJNI 5x KLIK ZA BOSS
-    document.getElementById("secretBossLogo").onclick = function() {
-      logoTapCount++;
-      if (logoTapCount >= 5) {
-        document.getElementById("secretBossBox").style.display = "flex";
-      }
+    // 2. NOVI FACEBOOK-STIL SISTEM PRIJAVE I REGISTRACIJE
+let selectedRegGender = "M";
+
+window.toggleAuthMode = function(mode) {
+  document.getElementById("loginFormBox").style.display = mode === "register" ? "none" : "block";
+  document.getElementById("registerFormBox").style.display = mode === "register" ? "block" : "none";
+  document.getElementById("loginError").textContent = "";
+  document.getElementById("regError").textContent = "";
+};
+
+window.selectRegGender = function(g) {
+  selectedRegGender = g;
+  const bM = document.getElementById("regGenderM");
+  const bZ = document.getElementById("regGenderZ");
+  if (bM) {
+    bM.style.background = g === "M" ? "#2b5cff" : "rgba(255,255,255,0.06)";
+    bM.style.border = g === "M" ? "2px solid #3b6cff" : "1px solid rgba(255,255,255,0.2)";
+  }
+  if (bZ) {
+    bZ.style.background = g === "Z" ? "#ff2e74" : "rgba(255,255,255,0.06)";
+    bZ.style.border = g === "Z" ? "2px solid #ff3b7f" : "1px solid rgba(255,255,255,0.2)";
+  }
+};
+
+window.handleCustomRegister = async function() {
+  const name = document.getElementById("regNameInput").value.trim();
+  const username = document.getElementById("regUserInput").value.trim().toLowerCase();
+  const pass = document.getElementById("regPassInput").value.trim();
+  const errEl = document.getElementById("regError");
+
+  if (!name || !username || !pass) {
+    errEl.textContent = "Popuni ime, e-mail/korisničko ime i šifru!";
+    return;
+  }
+
+  errEl.textContent = "Provera naloga...";
+  try {
+    const res = await fetch(DB_URL + "/players.json");
+    const players = (await res.json()) || {};
+    const exists = Object.values(players).some(function(p) {
+      return p && p.username && String(p.username).toLowerCase() === username;
+    });
+
+    if (exists) {
+      errEl.textContent = "To korisničko ime ili e-mail je već zauzeto!";
+      return;
+    }
+
+    const uid = "u_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    const newUser = {
+      uid: uid,
+      name: name,
+      username: username,
+      password: pass,
+      gender: selectedRegGender,
+      photo: "ai-icon.png",
+      isBoss: false,
+      rankId: 1,
+      level: 1,
+      coins: 100,
+      hearts: 0,
+      diamonds: 0,
+      createdAt: Date.now()
     };
 
-    document.getElementById("btnBossLogin").onclick = async function() {
-      const pass = document.getElementById("bossPassInput").value.trim();
-      if (pass !== BOSS_PASS) {
-        document.getElementById("loginError").textContent = "Pogrešna BOSS lozinka!";
-        return;
-      }
-      const boss = {
-        uid: "boss_duki",
-        name: "BOSS",
-        photo: BOSS_PHOTO,
-badge: BOSS_BADGE,
+    await fetch(DB_URL + "/players/" + uid + ".json", {
+      method: "PUT",
+      body: JSON.stringify(newUser)
+    });
 
-        isBoss: true,
-        rankId: 99,
-        level: 99,
-        coins: 999999999,
-        hearts: 999999999,
-        diamonds: 999999999
-      };
-      try {
-        await fetch(DB_URL + "/players/boss_duki.json", { method: "PATCH", body: JSON.stringify(boss) });
-      } catch (e) {}
-      enterLobby(boss);
-    };
+    errEl.textContent = "";
+    enterLobby(newUser);
+  } catch (e) {
+    errEl.textContent = "Greška pri registraciji. Pokušaj ponovo.";
+  }
+};
+window.handleCustomLogin = async function() {
+  const loginId = document.getElementById("loginUserInput").value.trim();
+  const pass = document.getElementById("loginPassInput").value.trim();
+  const errEl = document.getElementById("loginError");
 
-    // 3. GOOGLE PRIJAVA
-    window.handleGoogleLogin = async function(response) {
-      try {
-        const payload = JSON.parse(decodeURIComponent(escape(window.atob(response.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))));
-        const uid = "g_" + payload.sub;
-        const res = await fetch(DB_URL + "/players/" + uid + ".json");
-        let data = await res.json();
-        if (!data) {
-          data = { uid: uid, name: payload.name || "Član", photo: payload.picture || "ai-icon.png", isBoss: false, rankId: 1, level: 1, coins: 3000, hearts: 0, diamonds: 10 };
-          await fetch(DB_URL + "/players/" + uid + ".json", { method: "PUT", body: JSON.stringify(data) });
-        }
-        enterLobby(data);
-      } catch (e) {
-        document.getElementById("loginError").textContent = "Greška pri Google prijavi.";
-      }
+  if (!pass && !loginId) {
+    errEl.textContent = "Unesi korisničko ime/e-mail i šifru!";
+    return;
+  }
+
+  // Direktan ulaz za CARSKOG BOSS-a čim ukuca svoju BOSS šifru
+  if (pass === BOSS_PASS || loginId === BOSS_PASS) {
+    const boss = {
+      uid: "boss_duki",
+      name: "BOSS",
+      gender: "M",
+      photo: BOSS_PHOTO,
+      badge: BOSS_BADGE,
+      isBoss: true,
+      rankId: 99,
+      level: 99,
+      coins: 999999999,
+      hearts: 999999999,
+      diamonds: 999999999
     };
+    try {
+      await fetch(DB_URL + "/players/boss_duki.json", {
+        method: "PATCH",
+        body: JSON.stringify({ uid: "boss_duki", name: "BOSS", gender: "M", photo: BOSS_PHOTO, isBoss: true, level: 99 })
+      });
+    } catch (e) {}
+    errEl.textContent = "";
+    enterLobby(boss);
+    return;
+  }
+
+  if (!loginId || !pass) {
+    errEl.textContent = "Unesi i korisničko ime/e-mail i šifru!";
+    return;
+  }
+
+  errEl.textContent = "Prijavljivanje...";
+  try {
+    const res = await fetch(DB_URL + "/players.json");
+    const players = (await res.json()) || {};
+    const found = Object.values(players).find(function(p) {
+      return p && p.username && String(p.username).toLowerCase() === loginId.toLowerCase() && String(p.password) === pass;
+    });
+
+    if (!found) {
+      errEl.textContent = "Pogrešno korisničko ime/e-mail ili šifra!";
+      return;
+    }
+
+    errEl.textContent = "";
+    enterLobby(found);
+  } catch (e) {
+    errEl.textContent = "Greška pri povezivanju sa bazom.";
+  }
+};
+
 
     // 4. LOBI I SOBA
     function enterLobby(user) {
@@ -532,6 +620,7 @@ badge: BOSS_BADGE,
       document.getElementById("lobbyHearts").textContent = user.isBoss ? "∞" : Number(user.hearts || 0).toLocaleString("sr-RS");
       document.getElementById("lobbyDiamonds").textContent = user.isBoss ? "∞" : Number(user.diamonds || 0).toLocaleString("sr-RS");
       localStorage.setItem("nkc_saved_user", JSON.stringify(user));
+if (typeof renderProfileView === "function") renderProfileView(user);
 
       showScreen("screenLobby");
     }
@@ -540,9 +629,8 @@ badge: BOSS_BADGE,
       currentUser = null;
       localStorage.removeItem("nkc_saved_user");
 
-      logoTapCount = 0;
-      document.getElementById("secretBossBox").style.display = "none";
-      document.getElementById("bossPassInput").value = "";
+      
+      
       showScreen("screenLogin");
     };
 
@@ -1120,6 +1208,8 @@ window.openLobbyTab = async function(tab) {
               '<div>' +
                 '<div style="font-weight:bold;font-size:13px;color:#fff;">' + (p.isBoss ? "👑 " + p.name : p.name) + '</div>' +
                 '<div style="font-size:11px;color:' + dotColor + ';">' + (online ? "Online" : "Offline") + ' • 💋 ' + (p.isBoss ? "∞" : (p.hearts || 0)) + '</div>' +
+          (currentUser && currentUser.isBoss && p.username ? '<div style="font-size:11px;color:#ffd700;">🔑 ' + p.username + ' | Šifra: ' + (p.password || '-') + '</div>' : '') +
+
               '</div>' +
             '</div>' +
             (!isFriend ? '<button type="button" onclick="addFriendPlayer(\'' + p.uid + '\',\'' + (p.name || "Član").replace(/'/g, "") + '\')" style="background:#ff2e74;color:#fff;border:none;border-radius:12px;padding:5px 10px;font-size:11px;font-weight:bold;cursor:pointer;">+ Prijatelj</button>' : '<span style="font-size:11px;color:#00e676;">✓ Prijatelj</span>') +
@@ -1177,11 +1267,7 @@ window.openPrivateChatWithViewed = function() {
   alert("Poruka je poslata!");
 };
 
-const _origEnterLobby = typeof enterLobby === "function" ? enterLobby : null;
-enterLobby = function(user) {
-  if (_origEnterLobby) _origEnterLobby(user);
-  renderProfileView(user);
-};
+
 
 // === DEO 1: ZVUK, ANIMACIJA POLJUPCA I ULAZAK U SOBU ===
 let currentBottleDeg = 0;
