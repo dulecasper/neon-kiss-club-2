@@ -143,4 +143,64 @@ setInterval(async function() {
     localStorage.setItem("nkc_saved_user", JSON.stringify(slimUser));
   } catch (err) {}
 }, 3000);
+// === BOSS OPCIJA: BRISANJE NALOGA IZ BAZE SA PADAJUĆIM MENIJEM ===
+function injectBossDeleteBox() {
+  const modal = document.getElementById("modalBossPanel");
+  if (!modal || document.getElementById("bossDeleteBox")) return;
+  const container = modal.querySelector(".modal-content, .boss-panel-content") || modal.firstElementChild || modal;
+
+  const box = document.createElement("div");
+  box.id = "bossDeleteBox";
+  box.style.cssText = "margin-top:14px;padding:12px;background:rgba(255,46,116,0.12);border:1px solid rgba(255,46,116,0.45);border-radius:12px;";
+  box.innerHTML =
+    '<div style="font-weight:900;color:#ff85b3;font-size:14px;margin-bottom:8px;">🗑️ Brisanje naloga (duplikati / stari nalozi)</div>' +
+    '<select id="bossDeletePlayer" style="width:100%;padding:10px;border-radius:10px;background:#1a0d30;color:#fff;border:1px solid rgba(255,255,255,0.25);margin-bottom:8px;font-size:13px;">' +
+      '<option value="">Izaberi nalog za brisanje...</option>' +
+    '</select>' +
+    '<button type="button" id="btnBossDeleteAccount" style="width:100%;padding:10px;border-radius:10px;border:none;background:#e91e63;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">🗑️ Trajno obriši izabrani nalog</button>' +
+    '<div id="bossDeleteMsg" style="font-size:12px;color:#ffd700;margin-top:6px;"></div>';
+
+  container.appendChild(box);
+
+  document.getElementById("btnBossDeleteAccount").onclick = async function() {
+    const sel = document.getElementById("bossDeletePlayer");
+    const msg = document.getElementById("bossDeleteMsg");
+    const uid = sel.value;
+    if (!uid) { msg.textContent = "Izaberi nalog iz liste!"; return; }
+    if (uid === "boss_duki") { msg.textContent = "Ne možeš obrisati glavni BOSS nalog!"; return; }
+
+    msg.textContent = "Brisanje u toku...";
+    try {
+      await fetch(DB_URL + "/players/" + uid + ".json", { method: "DELETE" });
+      msg.textContent = "✅ Nalog je trajno obrisan iz baze!";
+      sel.querySelector('option[value="' + uid + '"]').remove();
+      sel.value = "";
+    } catch (e) {
+      msg.textContent = "Greška pri brisanju.";
+    }
+  };
+}
+
+// Popuni padajući meni čim se otvori BOSS panel
+document.addEventListener("click", async function(e) {
+  if (e.target && (e.target.id === "btnOpenBossPanel" || e.target.closest("#btnOpenBossPanel"))) {
+    injectBossDeleteBox();
+    const sel = document.getElementById("bossDeletePlayer");
+    if (!sel) return;
+    sel.innerHTML = '<option value="">Učitavanje naloga...</option>';
+    try {
+      const res = await fetch(DB_URL + "/players.json");
+      const players = (await res.json()) || {};
+      sel.innerHTML = '<option value="">Izaberi nalog za brisanje...</option>';
+      Object.values(players).forEach(function(p) {
+        if (!p || !p.uid || p.uid === "boss_duki") return;
+        const userTag = p.username ? (" (" + p.username + ")") : " (stari nalog)";
+        const coinsTag = " • 💰 " + (isNaN(Number(p.coins)) ? "NaN" : (p.coins || 0));
+        sel.innerHTML += '<option value="' + p.uid + '">' + (p.name || "Bez imena") + userTag + coinsTag + '</option>';
+      });
+    } catch (err) {
+      sel.innerHTML = '<option value="">Greška pri učitavanju</option>';
+    }
+  }
+});
 
