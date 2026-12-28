@@ -1,3 +1,6 @@
+window.onerror = function(msg, url, line) { alert("GREŠKA u app.js (red " + line + "): " + msg); };
+alert("Novi app.js je učitan!");
+
 let currentBottleDeg = 0;
 let lastGiftTs = 0;
 
