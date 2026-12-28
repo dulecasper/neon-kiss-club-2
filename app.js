@@ -12,19 +12,13 @@ async function checkIpBan() {
   if (localStorage.getItem("kk_boss_immune") === "1") return false;
 
   try {
-    let ip = window.myPublicIp || "";
-    if (!ip) {
-      try {
-        const tr = await fetch("https://" + "cloudflare.com" + "/cdn-cgi/trace");
-        const txt = await tr.text();
-        const match = txt.match(/ip=([^\n\r]+)/);
-        if (match && match[1]) ip = match[1].trim();
-      } catch (e) {}
+        let ip = window.myPublicIp || "";
+    if (!ip && typeof fetchVisitorIpSafe === "function") {
+      ip = await fetchVisitorIpSafe();
     }
-
     if (!ip) return false;
-    window.myPublicIp = ip;
-    window.currentVisitorIp = ip;
+
+    
 
     const safeIp = ip.replace(/\./g, "_");
     const banRes = await fetch(`${DB_URL}/bannedIps/${safeIp}.json`);
