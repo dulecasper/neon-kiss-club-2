@@ -26,8 +26,11 @@ async function checkIpBan() {
 
     if (!ban) return false;
 
-    const isPermanent = ban.until === "permanent";
-    const isStillBanned = isPermanent || (Number(ban.until) > Date.now());
+        const exp = ban.until || ban.expires || ban.bannedUntil || "permanent";
+    const isPermanent = exp === "permanent" || exp === true;
+    const isStillBanned = isPermanent || (Number(exp) > Date.now());
+
+    
 
     if (isStillBanned) {
       // Ako je igrač bio na stolici, odmah ga skini
