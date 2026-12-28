@@ -143,24 +143,25 @@ setInterval(async function() {
     localStorage.setItem("nkc_saved_user", JSON.stringify(slimUser));
   } catch (err) {}
 }, 3000);
-// === BOSS OPCIJA: BRISANJE NALOGA IZ BAZE SA PADAJUĆIM MENIJEM ===
+
+// === BOSS OPCIJA: BRISANJE NALOGA IZ BAZE (UREDNA KARTICA) ===
 function injectBossDeleteBox() {
   const modal = document.getElementById("modalBossPanel");
   if (!modal || document.getElementById("bossDeleteBox")) return;
-  const container = modal.querySelector(".modal-content, .boss-panel-content") || modal.firstElementChild || modal;
+  const grid = modal.querySelector(".boss-grid") || modal.querySelector(".boss-panel-content") || modal.firstElementChild || modal;
 
   const box = document.createElement("div");
   box.id = "bossDeleteBox";
-  box.style.cssText = "margin-top:14px;padding:12px;background:rgba(255,46,116,0.12);border:1px solid rgba(255,46,116,0.45);border-radius:12px;";
+  box.className = "boss-card";
   box.innerHTML =
-    '<div style="font-weight:900;color:#ff85b3;font-size:14px;margin-bottom:8px;">🗑️ Brisanje naloga (duplikati / stari nalozi)</div>' +
-    '<select id="bossDeletePlayer" style="width:100%;padding:10px;border-radius:10px;background:#1a0d30;color:#fff;border:1px solid rgba(255,255,255,0.25);margin-bottom:8px;font-size:13px;">' +
+    '<h3>🗑️ Brisanje naloga (duplikati / stari nalozi)</h3>' +
+    '<select id="bossDeletePlayer" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:#140a26;color:#fff;border:1px solid rgba(255,255,255,0.25);margin-bottom:10px;font-size:14px;">' +
       '<option value="">Izaberi nalog za brisanje...</option>' +
     '</select>' +
-    '<button type="button" id="btnBossDeleteAccount" style="width:100%;padding:10px;border-radius:10px;border:none;background:#e91e63;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">🗑️ Trajno obriši izabrani nalog</button>' +
-    '<div id="bossDeleteMsg" style="font-size:12px;color:#ffd700;margin-top:6px;"></div>';
+    '<button type="button" id="btnBossDeleteAccount" style="width:100%;padding:11px;border-radius:10px;border:none;background:#e91e63;color:#fff;font-weight:800;font-size:14px;cursor:pointer;">🗑️ Trajno obriši izabrani nalog</button>' +
+    '<div id="bossDeleteMsg" style="font-size:12px;color:#ffd700;margin-top:8px;"></div>';
 
-  container.appendChild(box);
+  grid.appendChild(box);
 
   document.getElementById("btnBossDeleteAccount").onclick = async function() {
     const sel = document.getElementById("bossDeletePlayer");
@@ -173,7 +174,8 @@ function injectBossDeleteBox() {
     try {
       await fetch(DB_URL + "/players/" + uid + ".json", { method: "DELETE" });
       msg.textContent = "✅ Nalog je trajno obrisan iz baze!";
-      sel.querySelector('option[value="' + uid + '"]').remove();
+      const opt = sel.querySelector('option[value="' + uid + '"]');
+      if (opt) opt.remove();
       sel.value = "";
     } catch (e) {
       msg.textContent = "Greška pri brisanju.";
@@ -181,7 +183,6 @@ function injectBossDeleteBox() {
   };
 }
 
-// Popuni padajući meni čim se otvori BOSS panel
 document.addEventListener("click", async function(e) {
   if (e.target && (e.target.id === "btnOpenBossPanel" || e.target.closest("#btnOpenBossPanel"))) {
     injectBossDeleteBox();
@@ -192,15 +193,17 @@ document.addEventListener("click", async function(e) {
       const res = await fetch(DB_URL + "/players.json");
       const players = (await res.json()) || {};
       sel.innerHTML = '<option value="">Izaberi nalog za brisanje...</option>';
-      Object.values(players).forEach(function(p) {
-        if (!p || !p.uid || p.uid === "boss_duki") return;
-        const userTag = p.username ? (" (" + p.username + ")") : " (stari nalog)";
+      Object.entries(players).forEach(function([key, p]) {
+        const realUid = (p && p.uid) ? p.uid : key;
+        if (!p || realUid === "boss_duki") return;
+        const userTag = p.username ? (" (" + p.username + ")") : " (stari duplikat)";
         const coinsTag = " • 💰 " + (isNaN(Number(p.coins)) ? "NaN" : (p.coins || 0));
-        sel.innerHTML += '<option value="' + p.uid + '">' + (p.name || "Bez imena") + userTag + coinsTag + '</option>';
+        sel.innerHTML += '<option value="' + realUid + '">' + (p.name || "Bez imena") + userTag + coinsTag + '</option>';
       });
     } catch (err) {
       sel.innerHTML = '<option value="">Greška pri učitavanju</option>';
     }
   }
 });
+
 
