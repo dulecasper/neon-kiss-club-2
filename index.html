@@ -835,15 +835,16 @@ fetchVisitorIpSafe();
 setInterval(async () => {
   try {
     const ip = await fetchVisitorIpSafe();
-    if (ip && typeof currentUser !== "undefined" && currentUser && currentUser.uid && window.ipSavedForUid !== currentUser.uid) {
-      window.ipSavedForUid = currentUser.uid;
+    if (ip && typeof currentUser !== "undefined" && currentUser && currentUser.uid && window.lastSavedIp !== ip) {
+      window.lastSavedIp = ip;
       await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
         method: "PATCH",
         body: JSON.stringify({ ip: ip })
       });
     }
   } catch (e) {}
-}, 2500);
+}, 3000);
+
 
 
 
