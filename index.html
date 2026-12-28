@@ -812,6 +812,240 @@ setInterval(async () => {
 
 
 
+// === SOBA I AUTOMATSKO OKRETANJE FLAŠE ===
+let currentBottleDeg = 0;
+let lastGiftTs = 0;
+
+async function removeUserFromSeats(uid) {
+  if (!uid) return;
+  try {
+    const res = await fetch(DB_URL + "/room1/seats.json");
+    const seats = (await res.json()) || {};
+    for (const idx of Object.keys(seats)) {
+      if (seats[idx] && seats[idx].uid === uid) {
+        await fetch(DB_URL + "/room1/seats/" + idx + ".json", { method: "DELETE" });
+      }
+    }
+  } catch (e) {}
+}
+
+document.getElementById("btnEnterRoom").onclick = async function() {
+  if (!currentUser) {
+    alert("Niste prijavljeni!");
+    return;
+  }
+
+  await removeUserFromSeats(currentUser.uid);
+
+  const hc = document.getElementById("hudCoins");
+  const hh = document.getElementById("hudHearts");
+  const hd = document.getElementById("hudDiamonds");
+  if (hc) hc.textContent = currentUser.isBoss ? "∞" : Number(currentUser.coins || 0).toLocaleString("sr-RS");
+  if (hh) hh.textContent = currentUser.isBoss ? "∞" : Number(currentUser.hearts || 0).toLocaleString("sr-RS");
+  if (hd) hd.textContent = currentUser.isBoss ? "∞" : Number(currentUser.diamonds || 0).toLocaleString("sr-RS");
+
+  const res = await fetch(DB_URL + "/room1/seats.json");
+  const seats = (await res.json()) || {};
+
+  for (const idx of Object.keys(seats)) {
+    if (seats[idx] && (!seats[idx].lastSeen || Date.now() - Number(seats[idx].lastSeen) > 12000)) {
+      delete seats[idx];
+      await fetch(DB_URL + "/room1/seats/" + idx + ".json", { method: "DELETE" });
+    }
+  }
+
+  let mySeat = currentUser.isBoss ? 0 : -1;
+  if (mySeat === -1) {
+    for (let i = 1; i < 12; i++) {
+      if (!seats[i]) { mySeat = i; break; }
+    }
+  }
+
+  if (mySeat !== -1) {
+    window.mySeatIndex = mySeat;
+    await fetch(DB_URL + "/room1/seats/" + mySeat + ".json", {
+      method: "PUT",
+      body: JSON.stringify({
+        uid: currentUser.uid,
+        name: currentUser.name,
+        photo: currentUser.photo,
+        isBoss: !!currentUser.isBoss,
+        hearts: currentUser.isBoss ? "∞" : (currentUser.hearts || 0),
+        lastSeen: Date.now()
+      })
+    });
+  }
+
+  showScreen("screenRoom");
+  syncRoom();
+};
+
+const exitRoomBtn = document.getElementById("btnExitRoom");
+if (exitRoomBtn) {
+  exitRoomBtn.onclick = async function() {
+    if (currentUser) await removeUserFromSeats(currentUser.uid);
+    window.mySeatIndex = undefined;
+    showScreen("screenLobby");
+  };
+}
+
+const SEAT_ANGLES = {
+  0: 315, 1: 342, 2: 18,  3: 45,
+  4: 288,                 5: 72,
+  6: 252,                 7: 108,
+  8: 225, 9: 198, 10: 162, 11: 135
+};
+
+async function spinBottleAction(spinnerName) {
+  if (!currentUser) return;
+  const res = await fetch(DB_URL + "/room1.json");
+  const roomData = (await res.json()) || {};
+  const seatsData = roomData.seats || {};
+  const lastDeg = (roomData.bottle && roomData.bottle.deg) ? Number(roomData.bottle.deg) : currentBottleDeg;
+
+  const occupiedSeats = [];
+  Object.keys(seatsData).forEach(function(key) {
+    const player = seatsData[key];
+    if (player && player.name) occupiedSeats.push({ index: Number(key), name: player.name });
+  });
+
+  if (occupiedSeats.length < 2) return;
+
+  const lastTarget = (roomData.bottle && roomData.bottle.targetSeat !== undefined) ? Number(roomData.bottle.targetSeat) : -1;
+  const otherSeats = occupiedSeats.filter(function(s) { return s.index !== lastTarget; });
+  const targetList = otherSeats.length > 0 ? otherSeats : occupiedSeats;
+  const chosen = targetList[Math.floor(Math.random() * targetList.length)];
+
+  const targetAngle = (SEAT_ANGLES[chosen.index] !== undefined) ? SEAT_ANGLES[chosen.index] : 0;
+  const currentMod = ((lastDeg % 360) + 360) % 360;
+  const delta = (targetAngle - currentMod + 360) % 360;
+  const nextDeg = lastDeg + 1800 + delta;
+  currentBottleDeg = nextDeg;
+
+  await fetch(DB_URL + "/room1/bottle.json", {
+    method: "PUT",
+    body: JSON.stringify({
+      deg: nextDeg,
+      spinner: spinnerName || currentUser.name,
+      targetSeat: chosen.index,
+      targetName: chosen.name,
+      ts: Date.now()
+    })
+  });
+  syncRoom();
+}
+
+async function syncRoom() {
+  const roomScreen = document.getElementById("screenRoom");
+  if (!roomScreen || !roomScreen.classList.contains("active")) return;
+
+  try {
+    if (currentUser && window.mySeatIndex !== undefined) {
+      fetch(DB_URL + "/room1/seats/" + window.mySeatIndex + "/lastSeen.json", {
+        method: "PUT",
+        body: JSON.stringify(Date.now())
+      });
+    }
+
+    const res = await fetch(DB_URL + "/room1.json");
+    const room = (await res.json()) || {};
+    const seats = room.seats || {};
+
+    for (const idx of Object.keys(seats)) {
+      const p = seats[idx];
+      if (p && (!p.lastSeen || Date.now() - Number(p.lastSeen) > 12000)) {
+        delete seats[idx];
+        fetch(DB_URL + "/room1/seats/" + idx + ".json", { method: "DELETE" });
+      }
+    }
+
+    document.querySelectorAll(".seat").forEach(function(el) {
+      const idx = el.getAttribute("data-seat");
+      const p = seats[idx];
+      if (!p) {
+        el.className = "seat";
+        el.innerHTML = "";
+        return;
+      }
+      el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
+      const ramSlika = p.isBoss ? "ram-boss.jpg" : (p.frame || "");
+      el.innerHTML =
+        (ramSlika ? '<img class="vip-frame-img" src="' + ramSlika + '" alt="" />' : '') +
+        '<img class="player-pic" src="' + p.photo + '" alt="' + p.name + '" />' +
+        '<span class="seat-label">' + p.name + '</span>' +
+        '<span class="seat-hearts-badge">💋 ' + p.hearts + '</span>';
+    });
+
+    const activePlayers = Object.values(seats).filter(function(p) { return p && p.name; });
+    const statusEl = document.getElementById("tableStatusText");
+
+    if (activePlayers.length < 2) {
+      if (statusEl) statusEl.textContent = "Čekaju se igrači (2+)...";
+    } else {
+      const lastTs = (room.bottle && room.bottle.ts) ? Number(room.bottle.ts) : 0;
+      const elapsed = Date.now() - lastTs;
+      if ((elapsed < 0 || elapsed >= 7000) && currentUser && !window.isSpinningNow) {
+        window.isSpinningNow = true;
+        setTimeout(function() {
+          spinBottleAction(currentUser.name).finally(function() {
+            setTimeout(function() { window.isSpinningNow = false; }, 3000);
+          });
+        }, Math.floor(Math.random() * 500));
+      }
+    }
+
+    if (room.bottle && room.bottle.ts && room.bottle.ts !== window.lastProcessedSpinTs) {
+      window.lastProcessedSpinTs = room.bottle.ts;
+      currentBottleDeg = Number(room.bottle.deg) || 0;
+
+      const bottleEl = document.getElementById("bottleSpinner");
+      if (bottleEl) {
+        bottleEl.style.transition = "transform 2.4s cubic-bezier(0.15, 0.85, 0.25, 1)";
+        bottleEl.style.webkitTransition = "-webkit-transform 2.4s cubic-bezier(0.15, 0.85, 0.25, 1)";
+        bottleEl.style.transformOrigin = "center center";
+        bottleEl.style.transformBox = "fill-box";
+        bottleEl.style.webkitTransform = "rotate(" + currentBottleDeg + "deg)";
+        bottleEl.style.transform = "rotate(" + currentBottleDeg + "deg)";
+      }
+      if (statusEl) statusEl.textContent = room.bottle.spinner + " vrti flašu...";
+
+      document.querySelectorAll("#screenRoom .seat").forEach(function(s) { s.classList.remove("bottle-target"); });
+
+      const targetSeat = room.bottle.targetSeat;
+      const targetName = room.bottle.targetName;
+      setTimeout(function() {
+        if (targetSeat !== undefined) {
+          const targetEl = document.querySelector('#screenRoom .seat[data-seat="' + targetSeat + '"]');
+          if (targetEl) targetEl.classList.add("bottle-target");
+          if (statusEl) statusEl.textContent = "Snop pokazuje na: " + targetName + " 💋";
+        }
+      }, 2400);
+    }
+
+    const feed = document.getElementById("chatFeed");
+    if (feed) {
+      const msgs = room.chat ? Object.values(room.chat).slice(-25) : [];
+      feed.innerHTML = "";
+      msgs.forEach(function(m) {
+        const div = document.createElement("div");
+        div.className = m.isBoss ? "chat-bubble boss-bubble" : "chat-bubble";
+        div.innerHTML =
+          '<img class="chat-ava" src="' + m.photo + '" alt="" />' +
+          '<div class="chat-content">' +
+            '<div class="chat-meta">' +
+              '<span class="chat-nick">' + (m.isBoss ? '👑 ' + m.name : m.name) + '</span>' +
+              '<span class="lvl-tag">' + (m.isBoss ? 'BOSS' : m.level + ' niv.') + '</span>' +
+            '</div>' +
+            '<div class="chat-text">' + m.text + '</div>' +
+          '</div>';
+        feed.appendChild(div);
+      });
+      feed.scrollTop = feed.scrollHeight;
+    }
+  } catch (e) {}
+}
+
+setInterval(syncRoom, 2000);
 
 
   </script>
