@@ -896,6 +896,7 @@ document.getElementById("btnEnterRoom").onclick = async function() {
         uid: currentUser.uid,
         name: currentUser.name,
         photo: currentUser.photo,
+        gender: currentUser.gender || "M",
         isBoss: !!currentUser.isBoss,
         hearts: currentUser.isBoss ? "∞" : (currentUser.hearts || 0),
         lastSeen: Date.now()
@@ -1020,11 +1021,24 @@ async function syncRoom() {
     const statusEl = document.getElementById("tableStatusText");
     const actionBox = getOrCreateActionBox();
 
-    if (sortedSeatKeys.length < 2) {
-      if (statusEl) statusEl.textContent = "Čekaju se igrači (2+)...";
+        function normGender(g) {
+      const s = String(g || "M").trim().toUpperCase();
+      return (s === "Z" || s === "Ž" || s === "F" || s === "ZENSKO" || s === "ŽENSKO") ? "F" : "M";
+    }
+
+    const hasMale = sortedSeatKeys.some(function(k) { return normGender(seats[k].gender) === "M"; });
+    const hasFemale = sortedSeatKeys.some(function(k) { return normGender(seats[k].gender) === "F"; });
+
+    if (sortedSeatKeys.length < 2 || !hasMale || !hasFemale) {
+      if (statusEl) {
+        statusEl.textContent = !hasFemale
+          ? "Čeka se ženski igrač za početak..."
+          : (!hasMale ? "Čeka se muški igrač za početak..." : "Čekaju se igrači (2+)...");
+      }
       if (actionBox) actionBox.innerHTML = "";
       return;
     }
+
 
     let game = room.game || {};
     const now = Date.now();
@@ -1058,7 +1072,11 @@ async function syncRoom() {
       const boosts = game.boosts || {};
       const myBoostCount = (window.mySeatIndex !== undefined && boosts[window.mySeatIndex]) ? Number(boosts[window.mySeatIndex]) : 0;
 
-      const otherSeats = sortedSeatKeys.filter(function(k) { return Number(k) !== Number(game.turnSeat); });
+            const turnGender = normGender(seats[game.turnSeat] ? seats[game.turnSeat].gender : "M");
+      const otherSeats = sortedSeatKeys.filter(function(k) {
+        return Number(k) !== Number(game.turnSeat) && normGender(seats[k].gender) !== turnGender;
+      });
+
       let totalWeight = 0;
       otherSeats.forEach(function(k) { totalWeight += 1 + (Number(boosts[k] || 0) * 3); });
       const myWeight = 1 + (myBoostCount * 3);
