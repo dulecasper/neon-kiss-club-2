@@ -5,23 +5,23 @@ const SHOP_CATALOG = [
   { id: 'shop-dragon', tab: 'shop',  name: 'Roze Zmajevi',   img: 'frames/shop-dragon.webp', price: 3500, desc: 'Zlatno-roze zmajevi za VIP stil.' },
   { id: 'shop-green',  tab: 'shop',  name: 'Smaragdni Plam', img: 'frames/shop-green.webp',  price: 4500, desc: 'Mistični smaragdni plamen sa ametistom.' },
 
-  // RANGOVI PO NIVOIMA
-  { id: 'lvl-1',  tab: 'ranks', name: 'Nivo 1', img: 'frames/lvl-1.webp',  reqXp: 0,      desc: 'Početni čelični ram.' },
-  { id: 'lvl-2',  tab: 'ranks', name: 'Nivo 2', img: 'frames/lvl-2.webp',  reqXp: 200,    desc: 'Srebrni ram sa plavim kristalima.' },
-  { id: 'lvl-3',  tab: 'ranks', name: 'Nivo 3', img: 'frames/lvl-3.webp',  reqXp: 500,    desc: 'Smaragdno-zlatni kristalni ram.' },
-  { id: 'lvl-4',  tab: 'ranks', name: 'Nivo 4', img: 'frames/lvl-4.webp',  reqXp: 1000,   desc: 'Ametist kristalni ram.' },
-  { id: 'vip-1',  tab: 'ranks', name: 'VIP 1',  img: 'frames/vip-1.webp',  reqXp: 2000,   desc: 'Zlatni lovorov VIP 1 ram.' },
-  { id: 'vip-2',  tab: 'ranks', name: 'VIP 2',  img: 'frames/vip-2.webp',  reqXp: 3500,   desc: 'Neonski opsidijan VIP 2 ram.' },
-  { id: 'vip-3',  tab: 'ranks', name: 'VIP 3',  img: 'frames/vip-3.webp',  reqXp: 5500,   desc: 'Vatreni VIP 3 ram.' },
-  { id: 'vip-4',  tab: 'ranks', name: 'VIP 4',  img: 'frames/vip-4.webp',  reqXp: 8000,   desc: 'Ledeno-kristalni VIP 4 ram.' },
-  { id: 'vip-5',  tab: 'ranks', name: 'VIP 5',  img: 'frames/vip-5.webp',  reqXp: 11000,  desc: 'Zmajski smaragdni VIP 5 ram.' },
-  { id: 'vip-6',  tab: 'ranks', name: 'VIP 6',  img: 'frames/vip-6.webp',  reqXp: 15000,  desc: 'Nebeski krilati VIP 6 ram.' },
-  { id: 'vip-7',  tab: 'ranks', name: 'VIP 7',  img: 'frames/vip-7.webp',  reqXp: 20000,  desc: 'Kraljevski feniks VIP 7 ram.' },
-  { id: 'vip-8',  tab: 'ranks', name: 'VIP 8',  img: 'frames/vip-8.webp',  reqXp: 27000,  desc: 'Safirni krilati VIP 8 ram.' },
-  { id: 'vip-9',  tab: 'ranks', name: 'VIP 9',  img: 'frames/vip-9.webp',  reqXp: 35000,  desc: 'Imperijalni zmajski VIP 9 ram.' },
-  { id: 'vip-10', tab: 'ranks', name: 'VIP 10', img: 'frames/vip-10.webp', reqXp: 45000,  desc: 'Vrhovni kosmički VIP 10 ram.' },
-  { id: 'legend', tab: 'ranks', name: 'LEGEND', img: 'frames/legend.webp', reqXp: 75000,  desc: 'Legendarni zlatni orao sa 5 zvezda.' },
-  { id: 'mystic', tab: 'ranks', name: 'MYSTIC', img: 'frames/mystic.webp', reqXp: 120000, desc: 'Najviši prestižni MYSTIC rang.' },
+  // RANGOVI PO NIVOIMA (povezano na vaš rankId 1-10 + VIP/Legend/Mystic/Boss)
+  { id: 'lvl-1',  tab: 'ranks', name: 'Nivo 1', img: 'frames/lvl-1.webp',  reqRank: 1,  desc: 'Početni čelični ram (Rang 1).' },
+  { id: 'lvl-2',  tab: 'ranks', name: 'Nivo 2', img: 'frames/lvl-2.webp',  reqRank: 2,  desc: 'Srebrni ram sa plavim kristalima (Rang 2).' },
+  { id: 'lvl-3',  tab: 'ranks', name: 'Nivo 3', img: 'frames/lvl-3.webp',  reqRank: 3,  desc: 'Smaragdno-zlatni kristalni ram (Rang 3).' },
+  { id: 'lvl-4',  tab: 'ranks', name: 'Nivo 4', img: 'frames/lvl-4.webp',  reqRank: 4,  desc: 'Ametist kristalni ram (Rang 4).' },
+  { id: 'vip-1',  tab: 'ranks', name: 'VIP 1',  img: 'frames/vip-1.webp',  reqRank: 5,  desc: 'Zlatni lovorov VIP 1 ram (Rang 5).' },
+  { id: 'vip-2',  tab: 'ranks', name: 'VIP 2',  img: 'frames/vip-2.webp',  reqRank: 6,  desc: 'Neonski opsidijan VIP 2 ram (Rang 6).' },
+  { id: 'vip-3',  tab: 'ranks', name: 'VIP 3',  img: 'frames/vip-3.webp',  reqRank: 7,  desc: 'Vatreni VIP 3 ram (Rang 7).' },
+  { id: 'vip-4',  tab: 'ranks', name: 'VIP 4',  img: 'frames/vip-4.webp',  reqRank: 8,  desc: 'Ledeno-kristalni VIP 4 ram (Rang 8).' },
+  { id: 'vip-5',  tab: 'ranks', name: 'VIP 5',  img: 'frames/vip-5.webp',  reqRank: 9,  desc: 'Zmajski smaragdni VIP 5 ram (Rang 9).' },
+  { id: 'vip-6',  tab: 'ranks', name: 'VIP 6',  img: 'frames/vip-6.webp',  reqRank: 10, desc: 'Nebeski krilati VIP 6 ram (Rang 10).' },
+  { id: 'vip-7',  tab: 'ranks', name: 'VIP 7',  img: 'frames/vip-7.webp',  reqRank: 11, desc: 'Kraljevski feniks VIP 7 ram.' },
+  { id: 'vip-8',  tab: 'ranks', name: 'VIP 8',  img: 'frames/vip-8.webp',  reqRank: 12, desc: 'Safirni krilati VIP 8 ram.' },
+  { id: 'vip-9',  tab: 'ranks', name: 'VIP 9',  img: 'frames/vip-9.webp',  reqRank: 13, desc: 'Imperijalni zmajski VIP 9 ram.' },
+  { id: 'vip-10', tab: 'ranks', name: 'VIP 10', img: 'frames/vip-10.webp', reqRank: 14, desc: 'Vrhovni kosmički VIP 10 ram.' },
+  { id: 'legend', tab: 'ranks', name: 'LEGEND', img: 'frames/legend.webp', reqRank: 15, desc: 'Legendarni zlatni orao sa 5 zvezda.' },
+  { id: 'mystic', tab: 'ranks', name: 'MYSTIC', img: 'frames/mystic.webp', reqRank: 16, desc: 'Najviši prestižni MYSTIC rang.' },
   { id: 'mod',    tab: 'ranks', name: 'MOD',    img: 'frames/mod.webp',    staff: 'mod',  desc: 'Ekskluzivni ram za Moderatore.' },
   { id: 'boss',   tab: 'ranks', name: 'BOSS',   img: 'frames/boss.webp',   staff: 'boss', desc: 'Vrhovni ram vlasnika igre.' },
 
@@ -48,6 +48,7 @@ const SHOP_CATALOG = [
   { id: 'pack-vip',   tab: 'coins', name: 'VIP Paket',   coinsAmount: 2500,  realPrice: '6.99 €',  desc: '2.500 novčića + bonus sjaj.' },
   { id: 'pack-boss',  tab: 'coins', name: 'Mega Paket',  coinsAmount: 10000, realPrice: '19.99 €', desc: '10.000 novčića za najskuplje ramove.' }
 ];
+
 let shopCurrentTab = 'shop';
 
 function getShopUser() {
