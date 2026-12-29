@@ -47,16 +47,26 @@
     if (sEl) sEl.textContent = isBoss ? "∞" : newVal;
   }
 
-  function randomSymbol() {
+   function randomSymbol() {
+    // Što je veći ulog (10 -> 20 -> 50 -> 100), raste šansa za WILD (🃏) i Krunu (👑)
+    const wildWeight = currentBet >= 100 ? 12 : (currentBet >= 50 ? 8 : (currentBet >= 20 ? 5 : 3));
+    const scatterWeight = currentBet >= 100 ? 6 : (currentBet >= 50 ? 5 : 4);
+
     let total = 0;
-    for (let i = 0; i < SYMBOLS.length; i++) total += SYMBOLS[i].w;
+    const dynamicWeights = SYMBOLS.map(function(s) {
+      const w = s.isWild ? wildWeight : (s.isScatter ? scatterWeight : s.w);
+      total += w;
+      return w;
+    });
+
     let r = Math.random() * total;
     for (let i = 0; i < SYMBOLS.length; i++) {
-      if (r < SYMBOLS[i].w) return SYMBOLS[i];
-      r -= SYMBOLS[i].w;
+      if (r < dynamicWeights[i]) return SYMBOLS[i];
+      r -= dynamicWeights[i];
     }
     return SYMBOLS[0];
   }
+ 
   function buildCasinoModal() {
     if (document.getElementById("modalCasinoSlot")) return;
 
