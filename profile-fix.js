@@ -118,6 +118,8 @@ setInterval(async function() {
     if (!fresh) return;
 
     currentUser.coins = Number(fresh.coins) || 0;
+    trackedCoins = currentUser.coins;
+
     currentUser.hearts = Number(fresh.hearts) || 0;
     currentUser.diamonds = Number(fresh.diamonds) || 0;
     currentUser.rankId = Number(fresh.rankId) || 1;
@@ -228,39 +230,56 @@ document.addEventListener("click", async function(e) {
   }
 });
 
-// === TRAJNO ČUVANJE POTROŠENIH NOVČIĆA U SOBI (DA SE NE VRAĆAJU U LOBIJU) ===
-let lastKnownRoomCoins = null;
+// === UNIVERZALNO TRAJNO ČUVANJE NOVČIĆA (SOBA, RULET, KUPOVINA, POKLONI) ===
+let trackedCoins = null;
+let lockSyncUntil = 0;
 
 setInterval(async function() {
   if (!currentUser || !currentUser.uid || currentUser.isBoss) return;
+if (Date.now() < lockSyncUntil) return;
+
+  // Čitamo trenutno stanje novčića sa ekrana ili iz memorije igre
   const rCoinsEl = document.getElementById("roomMyCoins");
+  const lCoinsEl = document.getElementById("lobbyCoins");
   const roomScreen = document.getElementById("screenRoom");
   const isInRoom = roomScreen && roomScreen.classList.contains("active");
 
-  if (isInRoom && rCoinsEl) {
-    const displayedCoins = Number(rCoinsEl.textContent);
-    if (!isNaN(displayedCoins)) {
-      if (lastKnownRoomCoins === null) {
-        lastKnownRoomCoins = displayedCoins;
-      } else if (displayedCoins < lastKnownRoomCoins) {
-        // Igrač je upravo potrošio novčiće u sobi (npr. na povećanje šanse za poljubac)!
-        lastKnownRoomCoins = displayedCoins;
-        currentUser.coins = displayedCoins;
-        const lCoins = document.getElementById("lobbyCoins");
-        if (lCoins) lCoins.textContent = displayedCoins;
-        try {
-          await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
-            method: "PATCH",
-            body: JSON.stringify({ coins: displayedCoins })
-          });
-        } catch (err) {}
-      } else if (displayedCoins > lastKnownRoomCoins) {
-        // BOSS je poslao nove parice igraču dok je bio u sobi
-        lastKnownRoomCoins = displayedCoins;
-      }
-    }
-  } else {
-    lastKnownRoomCoins = null;
+  let activeVal = Number(currentUser.coins);
+  if (isInRoom && rCoinsEl && !isNaN(Number(rCoinsEl.textContent))) {
+    activeVal = Number(rCoinsEl.textContent);
+  } else if (!isInRoom && lCoinsEl && !isNaN(Number(lCoinsEl.textContent))) {
+    activeVal = Number(lCoinsEl.textContent);
   }
-}, 500);
+
+  if (isNaN(activeVal)) return;
+
+  if (trackedCoins === null) {
+    trackedCoins = activeVal;
+    return;
+  }
+
+  // Ako se iznos novčića promenio na ekranu (potrošnja u sobi, ruletu, prodavnici ili dobitak na ruletu)
+  if (activeVal !== trackedCoins) {
+    trackedCoins = activeVal;
+    currentUser.coins = activeVal;
+    lockSyncUntil = Date.now() + 4500; // Zaključaj da stara vrednost iz baze ne vrati pare
+
+    if (rCoinsEl) rCoinsEl.textContent = activeVal;
+    if (lCoinsEl) lCoinsEl.textContent = activeVal;
+
+    try {
+      const slimUser = Object.assign({}, currentUser, { coverPhoto: "", gallery: {} });
+      localStorage.setItem("nkc_saved_user", JSON.stringify(slimUser));
+    } catch (e) {}
+
+    try {
+      await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
+        method: "PATCH",
+        body: JSON.stringify({ coins: activeVal })
+      });
+    } catch (err) {}
+  }
+}, 400);
+
+
 
