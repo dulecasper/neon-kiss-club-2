@@ -50,6 +50,8 @@
       <input type="text" id="loginUserInput" placeholder="E-mail ili korisničko ime" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
       <input type="password" id="loginPassInput" placeholder="Šifra (ili BOSS šifra)" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
       <button type="button" onclick="handleCustomLogin()" class="btn-pink" style="width:100%;padding:13px;font-size:15px;font-weight:800;border-radius:12px;cursor:pointer;">Prijavi se</button>
+      <p style="margin-top:10px;margin-bottom:0;"><a href="#" onclick="handleForgotPassword(); return false;" style="color:#ffd1e1;font-size:12px;text-decoration:underline;">Zaboravili ste lozinku?</a></p>
+
       <p id="loginError" class="err-msg" style="color:#ff5252;font-size:12px;margin:8px 0 0 0;min-height:16px;"></p>
 
       <div style="height:1px;background:rgba(255,255,255,0.12);margin:16px 0;"></div>
@@ -462,6 +464,27 @@
     </div>
 
   </section>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+  // OVDE ZAMENI OVAJ DEO ONIM TVOJIM firebaseConfig KODOM KOJI SI KOPIRAO
+  const firebaseConfig = {
+    apiKey: "AIzaSyDBVQbHqSXmenr-88bMgjB10dFLBQ-zm78",
+    authDomain: "neon-kiss-club-2.firebaseapp.com",
+    databaseURL: "https://neon-kiss-club-2-default-rtdb.firebaseio.com",
+    projectId: "neon-kiss-club-2",
+    storageBucket: "neon-kiss-club-2.firebasestorage.app",
+    messagingSenderId: "361603772648",
+    appId: "1:361603772648:web:ab150ad2bcd8a7a78e595d"
+  };
+
+  const fbApp = initializeApp(firebaseConfig);
+  window.fbAuth = getAuth(fbApp);
+  window.fbCreateUser = createUserWithEmailAndPassword;
+  window.fbSignIn = signInWithEmailAndPassword;
+  window.fbResetPass = sendPasswordResetEmail;
+</script>
 
       <script>
     const DB_URL = "https://neon-kiss-club-2-default-rtdb.firebaseio.com";
@@ -526,34 +549,32 @@ window.selectRegGender = function(g) {
 
 window.handleCustomRegister = async function() {
   const name = document.getElementById("regNameInput").value.trim();
-  const username = document.getElementById("regUserInput").value.trim().toLowerCase();
+  const email = document.getElementById("regUserInput").value.trim().toLowerCase();
   const pass = document.getElementById("regPassInput").value.trim();
   const errEl = document.getElementById("regError");
 
-  if (!name || !username || !pass) {
-    errEl.textContent = "Popuni ime, e-mail/korisničko ime i šifru!";
+  if (!name || !email || !pass) {
+    errEl.textContent = "Popuni ime, e-mail i šifru!";
+    return;
+  }
+  if (!email.includes("@")) {
+    errEl.textContent = "Moraš uneti ispravnu e-mail adresu (zbog oporavka lozinke)!";
+    return;
+  }
+  if (pass.length < 6) {
+    errEl.textContent = "Šifra mora imati najmanje 6 karaktera!";
     return;
   }
 
-  errEl.textContent = "Provera naloga...";
+  errEl.textContent = "Kreiranje naloga...";
   try {
-    const res = await fetch(DB_URL + "/players.json");
-    const players = (await res.json()) || {};
-    const exists = Object.values(players).some(function(p) {
-      return p && p.username && String(p.username).toLowerCase() === username;
-    });
+    const userCred = await window.fbCreateUser(window.fbAuth, email, pass);
+    const uid = userCred.user.uid;
 
-    if (exists) {
-      errEl.textContent = "To korisničko ime ili e-mail je već zauzeto!";
-      return;
-    }
-
-    const uid = "u_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
     const newUser = {
       uid: uid,
       name: name,
-      username: username,
-      password: pass,
+      username: email,
       gender: selectedRegGender,
       photo: "ai-icon.png",
       isBoss: false,
@@ -573,20 +594,24 @@ window.handleCustomRegister = async function() {
     errEl.textContent = "";
     enterLobby(newUser);
   } catch (e) {
-    errEl.textContent = "Greška pri registraciji. Pokušaj ponovo.";
+    if (e.code === "auth/email-already-in-use") {
+      errEl.textContent = "Ovaj e-mail je već registrovan!";
+    } else {
+      errEl.textContent = "Greška pri registraciji: " + e.message;
+    }
   }
 };
+
 window.handleCustomLogin = async function() {
   const loginId = document.getElementById("loginUserInput").value.trim();
   const pass = document.getElementById("loginPassInput").value.trim();
   const errEl = document.getElementById("loginError");
 
   if (!pass && !loginId) {
-    errEl.textContent = "Unesi korisničko ime/e-mail i šifru!";
+    errEl.textContent = "Unesi e-mail i šifru!";
     return;
   }
 
-  // Direktan ulaz za CARSKOG BOSS-a čim ukuca svoju BOSS šifru
   if (pass === BOSS_PASS || loginId === BOSS_PASS) {
     const boss = {
       uid: "boss_duki",
@@ -613,29 +638,43 @@ window.handleCustomLogin = async function() {
   }
 
   if (!loginId || !pass) {
-    errEl.textContent = "Unesi i korisničko ime/e-mail i šifru!";
+    errEl.textContent = "Unesi e-mail i šifru!";
     return;
   }
 
   errEl.textContent = "Prijavljivanje...";
   try {
-    const res = await fetch(DB_URL + "/players.json");
-    const players = (await res.json()) || {};
-    const found = Object.values(players).find(function(p) {
-      return p && p.username && String(p.username).toLowerCase() === loginId.toLowerCase() && String(p.password) === pass;
-    });
+    const userCred = await window.fbSignIn(window.fbAuth, loginId.toLowerCase(), pass);
+    const uid = userCred.user.uid;
+
+    const res = await fetch(DB_URL + "/players/" + uid + ".json");
+    const found = await res.json();
 
     if (!found) {
-      errEl.textContent = "Pogrešno korisničko ime/e-mail ili šifra!";
+      errEl.textContent = "Podaci profila nisu pronađeni.";
       return;
     }
 
     errEl.textContent = "";
     enterLobby(found);
   } catch (e) {
-    errEl.textContent = "Greška pri povezivanju sa bazom.";
+    errEl.textContent = "Pogrešan e-mail ili šifra!";
   }
 };
+
+window.handleForgotPassword = async function() {
+  const email = prompt("Unesite e-mail adresu sa kojom ste se registrovali:");
+  if (!email) return;
+
+  try {
+    await window.fbResetPass(window.fbAuth, email.trim().toLowerCase());
+    alert("Link za promenu lozinke je poslat na " + email + "! Proverite inbox i Spam folder.");
+  } catch (e) {
+    alert("Greška: Proverite da li ste uneli ispravan e-mail.");
+  }
+};
+
+
 
 
     // 4. LOBI I SOBA
