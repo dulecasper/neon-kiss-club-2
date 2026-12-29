@@ -61,12 +61,28 @@ window.addEventListener('load', () => {
       if (!user) return;
       shopUid = user.uid;
 
-          fbDb.ref('users/' + shopUid).on('value', (snap) => {
-      shopUser = snap.val() || {};
-      const isBoss = shopUser.role === 'boss' || shopUser.username === 'BOSS' || shopUser.name === 'BOSS' || shopUser.coins === '∞' || shopUser.infiniteCoins === true;
-      const coins = isBoss ? '∞' : (shopUser.coins || 0).toLocaleString();
+              const syncWalletFromProfile = () => {
+      const pageText = document.body.innerText || '';
+      const isBossAccount = pageText.includes('CARSKI BOSS') || (shopUser && (shopUser.role === 'boss' || shopUser.name === 'BOSS'));
+      
       const walletEl = document.getElementById('shop-wallet-amount');
-      if (walletEl) walletEl.textContent = coins;
+      if (walletEl) {
+        if (isBossAccount) {
+          walletEl.textContent = '∞';
+        } else if (shopUser && shopUser.coins !== undefined) {
+          walletEl.textContent = shopUser.coins.toLocaleString();
+        }
+      }
+      if (isBossAccount) {
+        shopUser = Object.assign({}, shopUser, { role: 'boss', coins: 999999999 });
+      }
+    };
+
+    syncWalletFromProfile();
+    fbDb.ref('users/' + shopUid).on('value', (snap) => {
+      if (snap.exists()) shopUser = Object.assign({}, shopUser, snap.val());
+      syncWalletFromProfile();
+
 
 
         const previewAvatar = document.getElementById('shop-preview-avatar');
