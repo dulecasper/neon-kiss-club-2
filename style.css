@@ -686,6 +686,36 @@ button:active { transform: scale(0.96); }
   -webkit-transition: -webkit-transform 2.4s cubic-bezier(0.15, 0.85, 0.25, 1) !important;
   transform-origin: center center !important;
 }
+/* 1. SKIDANJE SPOLJAŠNJEG ROZE RAMA I POZADINE OKO STOLA */
+#screenRoom .game-arena,
+#screenRoom .kk-grid-10,
+.game-arena,
+.kk-grid-10 {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* 2. ŠIRENJE KOCKI I VELIKI RAZMAK SAMO ZA TABLETE I KOMPJUTERE (OD 550px PA NAVIŠE) */
+@media (min-width: 550px) {
+  #screenRoom .game-arena,
+  #screenRoom .kk-grid-10 {
+    width: 96vw !important;
+    max-width: 880px !important;
+    margin-top: 38px !important;
+    margin-bottom: 30px !important;
+    padding: 10px 20px !important;
+    column-gap: clamp(28px, 5.5vw, 65px) !important;
+    row-gap: clamp(32px, 5.5vw, 65px) !important;
+  }
+
+  #screenRoom .seat {
+    overflow: visible !important;
+  }
+}
 
 
 
