@@ -149,7 +149,8 @@
         '<div style="font-size:11px;font-weight:800;color:#e9d5ff;">🤍 +' + totalHearts + '</div>' +
         '<div style="font-size:36px;line-height:1.1;filter:drop-shadow(0 0 8px ' + g.glow + ');">' + g.icon + '</div>' +
         '<div style="display:flex;align-items:center;gap:3px;font-size:12px;font-weight:900;color:#fde047;margin-top:2px;">' +
-          '<span>🪙</span><span>' + (isBoss ? 'FREE' : totalPrice) + '</span>' +
+          '<span>🪙</span><span>' + totalPrice + '</span>' +
+
         '</div>';
 
       card.onclick = () => sendGift(g, totalPrice, totalHearts);
