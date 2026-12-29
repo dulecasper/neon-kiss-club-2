@@ -1,27 +1,30 @@
 // === PRAVA KAZINO 5x3 SLOT MAŠINA - DEO 1 ===
 (function() {
   const SYMBOLS = [
-    { id: "cherry",  icon: "🍒", mult3: 1.5, mult4: 4,  mult5: 10 },
-    { id: "lemon",   icon: "🍋", mult3: 2,   mult4: 5,  mult5: 12 },
-    { id: "grape",   icon: "🍇", mult3: 2.5, mult4: 6,  mult5: 15 },
-    { id: "bell",    icon: "🔔", mult3: 4,   mult4: 10, mult5: 25 },
-    { id: "diamond", icon: "💎", mult3: 6,   mult4: 15, mult5: 40 },
-    { id: "seven",   icon: "7️⃣", mult3: 10,  mult4: 30, mult5: 100 },
-    { id: "wild",    icon: "🃏", mult3: 12,  mult4: 40, mult5: 150, isWild: true },
-    { id: "scatter", icon: "👑", isScatter: true }
+    { id: "cherry",  icon: "🍒", mult3: 1.5, mult4: 4,  mult5: 10,  w: 28 },
+    { id: "lemon",   icon: "🍋", mult3: 2,   mult4: 5,  mult5: 12,  w: 24 },
+    { id: "grape",   icon: "🍇", mult3: 2.5, mult4: 6,  mult5: 15,  w: 20 },
+    { id: "bell",    icon: "🔔", mult3: 4,   mult4: 10, mult5: 25,  w: 14 },
+    { id: "diamond", icon: "💎", mult3: 6,   mult4: 15, mult5: 40,  w: 8 },
+    { id: "seven",   icon: "7️⃣", mult3: 10,  mult4: 30, mult5: 100, w: 4 },
+    { id: "wild",    icon: "🃏", mult3: 12,  mult4: 40, mult5: 150, w: 4, isWild: true },
+    { id: "scatter", icon: "👑", isScatter: true, w: 4 }
   ];
 
-  const PAYLINES = [,
- ,
- ,
- ,
-    [2, 1, 0, 1, 2]
+  const PAYLINES = [
+    "1-1-1-1-1",
+    "0-0-0-0-0",
+    "2-2-2-2-2",
+    "0-1-2-1-0",
+    "2-1-0-1-2"
   ];
 
   let currentBet = 20;
   let freeSpins = 0;
   let isSpinning = false;
-  let gridData = Array.from({ length: 5 }, () => Array.from({ length: 3 }, () => SYMBOLS[0]));
+  let gridData = Array.from({ length: 5 }, function() {
+    return Array.from({ length: 3 }, function() { return SYMBOLS[0]; });
+  });
 
   function getCoins() {
     if (typeof currentUser !== "undefined" && currentUser) {
@@ -32,29 +35,28 @@
   }
 
   function setCoins(newVal) {
-    if (typeof currentUser !== "undefined" && currentUser && !currentUser.isBoss) {
+    const isBoss = (typeof currentUser !== "undefined" && currentUser && currentUser.isBoss);
+    if (typeof currentUser !== "undefined" && currentUser && !isBoss) {
       currentUser.coins = newVal;
     }
     const rEl = document.getElementById("roomMyCoins");
     const lEl = document.getElementById("lobbyCoins");
     const sEl = document.getElementById("cSlotCoins");
-    const isBoss = (typeof currentUser !== "undefined" && currentUser && currentUser.isBoss);
     if (rEl && !isBoss) rEl.textContent = newVal;
     if (lEl && !isBoss) lEl.textContent = newVal;
     if (sEl) sEl.textContent = isBoss ? "∞" : newVal;
   }
 
   function randomSymbol() {
-    const weights =;
-    const total = weights.reduce((a, b) => a + b, 0);
+    let total = 0;
+    for (let i = 0; i < SYMBOLS.length; i++) total += SYMBOLS[i].w;
     let r = Math.random() * total;
     for (let i = 0; i < SYMBOLS.length; i++) {
-      if (r < weights[i]) return SYMBOLS[i];
-      r -= weights[i];
+      if (r < SYMBOLS[i].w) return SYMBOLS[i];
+      r -= SYMBOLS[i].w;
     }
     return SYMBOLS[0];
   }
-
   function buildCasinoModal() {
     if (document.getElementById("modalCasinoSlot")) return;
 
@@ -85,12 +87,13 @@
       '</div>';
 
     document.body.appendChild(modal);
+
     for (let c = 0; c < 5; c++) {
       for (let r = 0; r < 3; r++) {
         gridData[c][r] = randomSymbol();
       }
     }
-    renderGrid([]);
+    renderGrid(new Set());
 
     document.getElementById("btnCloseCasinoSlot").onclick = function() {
       if (!isSpinning) modal.style.display = "none";
@@ -101,7 +104,7 @@
         if (isSpinning || freeSpins > 0) return;
         currentBet = Number(btn.getAttribute("data-bet"));
         document.getElementById("cSlotBetDisplay").textContent = currentBet;
-        modal.querySelectorAll(".cslot-bet-btn").forEach(b => {
+        modal.querySelectorAll(".cslot-bet-btn").forEach(function(b) {
           b.style.border = "1px solid #ffd700";
           b.style.background = "#241042";
         });
@@ -113,10 +116,9 @@
     document.getElementById("btnCasinoSpin").onclick = spinReels;
   }
 
-  function renderGrid(winningCells) {
+  function renderGrid(winSet) {
     const reelsEl = document.getElementById("cSlotReels");
     if (!reelsEl) return;
-    const winSet = new Set(winningCells.map(p => p[0] + "_" + p[1]));
     let html = "";
     for (let r = 0; r < 3; r++) {
       for (let c = 0; c < 5; c++) {
@@ -130,7 +132,6 @@
     }
     reelsEl.innerHTML = html;
   }
-
   async function spinReels() {
     if (isSpinning) return;
     const statusEl = document.getElementById("cSlotStatus");
@@ -158,7 +159,9 @@
       statusEl.textContent = "🎰 Bubnjevi se okreću...";
     }
 
-    const finalGrid = Array.from({ length: 5 }, () => Array.from({ length: 3 }, () => randomSymbol()));
+    const finalGrid = Array.from({ length: 5 }, function() {
+      return Array.from({ length: 3 }, function() { return randomSymbol(); });
+    });
 
     for (let step = 0; step < 14; step++) {
       const lockedCols = Math.floor(step / 2.5);
@@ -167,8 +170,8 @@
           gridData[c][r] = c < lockedCols ? finalGrid[c][r] : randomSymbol();
         }
       }
-      renderGrid([]);
-      await new Promise(res => setTimeout(res, 75));
+      renderGrid(new Set());
+      await new Promise(function(res) { setTimeout(res, 75); });
     }
 
     gridData = finalGrid;
@@ -182,23 +185,29 @@
   function evaluateWin(isFree) {
     const statusEl = document.getElementById("cSlotStatus");
     let totalWin = 0;
-    let winCells = [];
+    const winSet = new Set();
     let scatterCount = 0;
 
     for (let c = 0; c < 5; c++) {
       for (let r = 0; r < 3; r++) {
-        if (gridData[c][r].isScatter) {
-          scatterCount++;
-          if (scatterCount >= 3) winCells.push([c, r]);
+        if (gridData[c][r].isScatter) scatterCount++;
+      }
+    }
+    if (scatterCount >= 3) {
+      for (let c = 0; c < 5; c++) {
+        for (let r = 0; r < 3; r++) {
+          if (gridData[c][r].isScatter) winSet.add(c + "_" + r);
         }
       }
     }
 
-    PAYLINES.forEach(function(line) {
+    PAYLINES.forEach(function(lineStr) {
+      const rows = lineStr.split("-").map(Number);
       let baseSym = null;
       let matchCount = 0;
+
       for (let c = 0; c < 5; c++) {
-        const sym = gridData[c][line[c]];
+        const sym = gridData[c][rows[c]];
         if (sym.isScatter) break;
         if (!baseSym) {
           if (!sym.isWild) baseSym = sym;
@@ -211,11 +220,11 @@
       }
 
       if (matchCount >= 3) {
-        const effectiveSym = baseSym || SYMBOLS.find(s => s.isWild);
+        const effectiveSym = baseSym || SYMBOLS[6];
         const mult = matchCount === 3 ? effectiveSym.mult3 : (matchCount === 4 ? effectiveSym.mult4 : effectiveSym.mult5);
         totalWin += Math.round((currentBet / 5) * mult);
         for (let c = 0; c < matchCount; c++) {
-          winCells.push([c, line[c]]);
+          winSet.add(c + "_" + rows[c]);
         }
       }
     });
@@ -226,7 +235,7 @@
       document.getElementById("cSlotFreeSpins").textContent = freeSpins;
     }
 
-    renderGrid(winCells);
+    renderGrid(winSet);
 
     if (totalWin > 0) {
       setCoins(getCoins() + totalWin);
