@@ -206,4 +206,25 @@ document.addEventListener("click", async function(e) {
   }
 });
 
+// Automatski popuni SVE padajuće menije u BOSS panelu svim registrovanim igračima (uključujući N)
+document.addEventListener("click", async function(e) {
+  if (e.target && (e.target.id === "btnOpenBossPanel" || e.target.closest("#btnOpenBossPanel"))) {
+    try {
+      const res = await fetch(DB_URL + "/players.json");
+      const players = (await res.json()) || {};
+      const allMenuIds = ["bossCoinsPlayer", "bossRankPlayer", "bossWarnPlayer", "bossBanPlayer"];
+      allMenuIds.forEach(function(menuId) {
+        const sel = document.getElementById(menuId);
+        if (!sel) return;
+        sel.innerHTML = '<option value="">Izaberi igrača...</option>';
+        Object.entries(players).forEach(function([key, p]) {
+          const realUid = (p && p.uid) ? p.uid : key;
+          if (!p || realUid === "boss_duki" || p.isBoss) return;
+          const label = (p.name || "Bez imena") + (p.username ? " (" + p.username + ")" : "");
+          sel.innerHTML += '<option value="' + realUid + '">' + label + '</option>';
+        });
+      });
+    } catch (err) {}
+  }
+});
 
