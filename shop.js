@@ -61,11 +61,13 @@ window.addEventListener('load', () => {
       if (!user) return;
       shopUid = user.uid;
 
-      fbDb.ref('users/' + shopUid).on('value', (snap) => {
-        shopUser = snap.val() || {};
-        const coins = shopUser.coins || 0;
-        const walletEl = document.getElementById('shop-wallet-amount');
-        if (walletEl) walletEl.textContent = coins.toLocaleString();
+          fbDb.ref('users/' + shopUid).on('value', (snap) => {
+      shopUser = snap.val() || {};
+      const isBoss = shopUser.role === 'boss' || shopUser.username === 'BOSS' || shopUser.name === 'BOSS' || shopUser.coins === '∞' || shopUser.infiniteCoins === true;
+      const coins = isBoss ? '∞' : (shopUser.coins || 0).toLocaleString();
+      const walletEl = document.getElementById('shop-wallet-amount');
+      if (walletEl) walletEl.textContent = coins;
+
 
         const previewAvatar = document.getElementById('shop-preview-avatar');
         if (previewAvatar && (shopUser.photoURL || shopUser.avatar)) {
