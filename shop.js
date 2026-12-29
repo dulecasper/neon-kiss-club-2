@@ -53,12 +53,18 @@ let shopCurrentTab = 'shop';
 function getShopUser() {
   let u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
   if (!u.uid) {
-    try { u = JSON.parse(localStorage.getItem('nkc_saved_user') || '{}'); } catch (e) {}
+    try { u = Object.assign({}, JSON.parse(localStorage.getItem('nkc_saved_user') || '{}'), u); } catch (e) {}
   }
   const lCoins = document.getElementById('lobbyCoins');
-  if (lCoins && lCoins.textContent.includes('∞')) {
+  const pageText = document.body.innerText || '';
+  if ((lCoins && lCoins.textContent.includes('∞')) || pageText.includes('CARSKI BOSS')) {
     u.isBoss = true;
+    if (!u.uid) u.uid = 'boss_duki';
   }
+  const savedFrame = localStorage.getItem('nkc_my_active_frame');
+  const savedRing = localStorage.getItem('nkc_my_active_ring');
+  if (savedFrame) u.activeFrame = savedFrame;
+  if (savedRing) u.activeRing = savedRing;
   return u;
 }
 
@@ -69,7 +75,6 @@ function updateShopHeaderUI() {
   if (walletEl) {
     walletEl.textContent = isBoss ? '∞' : (Number(u.coins) || 0).toLocaleString();
   }
-
   const lobbyAvatar = document.getElementById('lobbyAvatar');
   const previewAvatar = document.getElementById('shop-preview-avatar');
   if (previewAvatar) {
@@ -85,9 +90,13 @@ window.openFullShop = function() {
   updateShopHeaderUI();
 
   const u = getShopUser();
-  if (u.activeFrame) {
-    previewShopItem(u.activeFrame);
-  }
+  const frameEl = document.getElementById('shop-preview-frame');
+  const ringEl = document.getElementById('shop-preview-ring');
+  if (frameEl) frameEl.style.display = 'none';
+  if (ringEl) ringEl.style.display = 'none';
+
+  if (u.activeFrame) previewShopItem(u.activeFrame);
+  if (u.activeRing) previewShopItem(u.activeRing);
   renderFullShopGrid();
 };
 
@@ -124,15 +133,14 @@ window.previewShopItem = function(itemId) {
   const frameEl = document.getElementById('shop-preview-frame');
   const ringEl = document.getElementById('shop-preview-ring');
 
-  if (item.tab === 'rings') {
+  if (item.tab === 'rings' && ringEl) {
     ringEl.innerHTML = item.svg;
     ringEl.style.display = 'block';
-  } else if (item.img) {
+  } else if (item.img && frameEl) {
     frameEl.src = item.img;
     frameEl.style.display = 'block';
   }
 };
-
 function renderFullShopGrid() {
   const grid = document.getElementById('full-shop-grid');
   if (!grid) return;
@@ -142,8 +150,8 @@ function renderFullShopGrid() {
   const isBoss = Boolean(u.isBoss || u.uid === 'boss_duki');
   const isMod = Boolean(u.isMod || u.role === 'mod');
   const userRank = Number(u.rankId) || 1;
-  const unlockedFrames = u.unlockedFrames || { 'lvl-1': true };
-  const unlockedRings = u.unlockedRings || {};
+  const unlockedFrames = JSON.parse(localStorage.getItem('nkc_unlocked_frames') || '{"lvl-1":true}');
+  const unlockedRings = JSON.parse(localStorage.getItem('nkc_unlocked_rings') || '{}');
 
   const items = SHOP_CATALOG.filter(i => i.tab === shopCurrentTab);
 
@@ -163,8 +171,8 @@ function renderFullShopGrid() {
     } else {
       const isRing = item.tab === 'rings';
       const isOwned = isBoss || (isRing
-        ? Boolean(unlockedRings[item.id])
-        : Boolean(unlockedFrames[item.id]) ||
+        ? Boolean(unlockedRings[item.id] || (u.unlockedRings && u.unlockedRings[item.id]))
+        : Boolean(unlockedFrames[item.id] || (u.unlockedFrames && u.unlockedFrames[item.id])) ||
           (item.tab === 'ranks' && item.reqRank !== undefined && userRank >= item.reqRank) ||
           (item.staff === 'mod' && isMod));
 
@@ -192,7 +200,7 @@ function renderFullShopGrid() {
 window.buyFromShop = async function(itemId) {
   const item = SHOP_CATALOG.find(i => i.id === itemId);
   const u = getShopUser();
-  if (!item || !u.uid) return;
+  if (!item) return;
 
   const isBoss = Boolean(u.isBoss || u.uid === 'boss_duki');
   const currentCoins = Number(u.coins) || 0;
@@ -206,19 +214,14 @@ window.buyFromShop = async function(itemId) {
   const newCoins = isBoss ? currentCoins : (currentCoins - item.price);
   u.coins = newCoins;
 
-  const patchData = { coins: newCoins };
   if (item.tab === 'rings') {
-    if (!u.unlockedRings) u.unlockedRings = {};
-    u.unlockedRings[item.id] = true;
-    u.activeRing = item.id;
-    patchData.unlockedRings = u.unlockedRings;
-    patchData.activeRing = item.id;
+    const r = JSON.parse(localStorage.getItem('nkc_unlocked_rings') || '{}');
+    r[item.id] = true;
+    localStorage.setItem('nkc_unlocked_rings', JSON.stringify(r));
   } else {
-    if (!u.unlockedFrames) u.unlockedFrames = {};
-    u.unlockedFrames[item.id] = true;
-    u.activeFrame = item.id;
-    patchData.unlockedFrames = u.unlockedFrames;
-    patchData.activeFrame = item.id;
+    const f = JSON.parse(localStorage.getItem('nkc_unlocked_frames') || '{"lvl-1":true}');
+    f[item.id] = true;
+    localStorage.setItem('nkc_unlocked_frames', JSON.stringify(f));
   }
 
   const lCoins = document.getElementById('lobbyCoins');
@@ -229,41 +232,35 @@ window.buyFromShop = async function(itemId) {
   }
 
   updateShopHeaderUI();
-  renderFullShopGrid();
-
-  if (typeof DB_URL !== 'undefined') {
-    try {
-      await fetch(DB_URL + '/players/' + u.uid + '.json', {
-        method: 'PATCH',
-        body: JSON.stringify(patchData)
-      });
-    } catch (err) {}
-  }
+  await equipFromShop(item.id, item.tab === 'rings');
 };
-
 window.equipFromShop = async function(itemId, isRing) {
   const u = getShopUser();
   const uid = u.uid || 'boss_duki';
   const item = SHOP_CATALOG.find(i => i.id === itemId);
-  const field = isRing ? 'activeRing' : 'activeFrame';
 
-  u[field] = itemId;
-  if (!isRing && item && item.img) {
-    u.frame = item.img;
-    localStorage.setItem('nkc_frame_' + uid, item.img);
+  if (isRing) {
+    localStorage.setItem('nkc_my_active_ring', itemId);
+    u.activeRing = itemId;
+  } else {
+    localStorage.setItem('nkc_my_active_frame', itemId);
+    u.activeFrame = itemId;
+    if (item && item.img) u.frame = item.img;
   }
+
   if (typeof currentUser !== 'undefined' && currentUser) {
-    currentUser[field] = itemId;
-    if (!isRing && item && item.img) currentUser.frame = item.img;
+    if (isRing) currentUser.activeRing = itemId;
+    else {
+      currentUser.activeFrame = itemId;
+      if (item && item.img) currentUser.frame = item.img;
+    }
   }
-  localStorage.setItem(isRing ? 'nkc_active_ring_' + uid : 'nkc_active_frame_' + uid, itemId);
 
   previewShopItem(itemId);
   renderFullShopGrid();
 
   if (typeof DB_URL !== 'undefined') {
-    const patchObj = { [field]: itemId };
-    if (!isRing && item && item.img) patchObj.frame = item.img;
+    const patchObj = isRing ? { activeRing: itemId } : { activeFrame: itemId, frame: item ? item.img : '' };
     try {
       await fetch(DB_URL + '/players/' + uid + '.json', {
         method: 'PATCH',
@@ -279,13 +276,12 @@ window.equipFromShop = async function(itemId, isRing) {
   }
 };
 
-
 window.buyCoinPackage = function(packId) {
   const pack = SHOP_CATALOG.find(i => i.id === packId);
   if (!pack) return;
   alert('Odabrali ste ' + pack.name + ' (' + pack.coinsAmount + ' novčića za ' + pack.realPrice + '). Ovde povezujemo plaćanje!');
 };
-// === AUTOMATSKI PRIKAZ IZABRANOG RAMA I PRSTENA NA PROFILU I ZA STOLOM ===
+
 (function() {
   const style = document.createElement('style');
   style.textContent = `
@@ -295,37 +291,21 @@ window.buyCoinPackage = function(packId) {
       100% { transform: perspective(140px) rotateY(360deg); filter: drop-shadow(0 0 4px #a855f7); }
     }
     .nkc-live-frame {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 132%;
-      height: 132%;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 5;
-      object-fit: contain;
+      position: absolute; top: 50%; left: 50%; width: 132%; height: 132%;
+      transform: translate(-50%, -50%); pointer-events: none; z-index: 5; object-fit: contain;
     }
     .nkc-live-ring {
-      position: absolute;
-      top: -10px;
-      right: -10px;
-      width: 26px;
-      height: 26px;
-      z-index: 6;
-      pointer-events: none;
-      animation: nkcRingSpin 3.5s infinite linear;
+      position: absolute; top: -10px; right: -10px; width: 26px; height: 26px;
+      z-index: 6; pointer-events: none; animation: nkcRingSpin 3.5s infinite linear;
     }
   `;
   document.head.appendChild(style);
 
   setInterval(() => {
     const u = getShopUser();
-    if (!u || !u.uid) return;
-
     const frameItem = SHOP_CATALOG.find(i => i.id === u.activeFrame);
     const ringItem = SHOP_CATALOG.find(i => i.id === u.activeRing);
 
-    // 1. Prikaz na glavnom profilu (#lobbyAvatar)
     const lobbyAv = document.getElementById('lobbyAvatar');
     if (lobbyAv && lobbyAv.parentElement) {
       const parent = lobbyAv.parentElement;
@@ -340,9 +320,7 @@ window.buyCoinPackage = function(packId) {
           parent.appendChild(fImg);
         }
         if (!fImg.src.endsWith(frameItem.img)) fImg.src = frameItem.img;
-      } else if (fImg) {
-        fImg.remove();
-      }
+      } else if (fImg) fImg.remove();
 
       let rDiv = parent.querySelector('.nkc-lobby-ring');
       if (ringItem && ringItem.svg) {
@@ -352,37 +330,34 @@ window.buyCoinPackage = function(packId) {
           parent.appendChild(rDiv);
         }
         if (rDiv.innerHTML !== ringItem.svg) rDiv.innerHTML = ringItem.svg;
-      } else if (rDiv) {
-        rDiv.remove();
-      }
+      } else if (rDiv) rDiv.remove();
     }
 
-        // 2. Zamena starog crnog JPG rama za stolom u sobi sa flašom
-    const activeUrl = (frameItem && frameItem.img) ? frameItem.img : 'frames/boss.webp';
-    document.querySelectorAll('#screenRoom *').forEach(el => {
-      if (el.tagName === 'IMG' && el.src && (imgHasOldBoss(el.src) || el.classList.contains('seat-frame'))) {
-        if (!el.src.endsWith(activeUrl)) el.src = activeUrl;
-        el.style.background = 'transparent';
-        el.style.borderRadius = '0';
-        el.style.width = '128%';
-        el.style.height = '128%';
-        el.style.objectFit = 'contain';
+    const mySeatIdx = (window.mySeatIndex !== undefined) ? window.mySeatIndex : (u.isBoss ? 0 : -1);
+    if (mySeatIdx !== -1) {
+      const seatEl = document.querySelector('#screenRoom .seat[data-seat="' + mySeatIdx + '"]');
+      if (seatEl && seatEl.classList.contains('filled')) {
+        if (frameItem && frameItem.img) {
+          let vipImg = seatEl.querySelector('.vip-frame-img');
+          if (!vipImg) {
+            vipImg = document.createElement('img');
+            vipImg.className = 'vip-frame-img';
+            seatEl.prepend(vipImg);
+          }
+          if (!vipImg.src.endsWith(frameItem.img)) vipImg.src = frameItem.img;
+          vipImg.style.background = 'transparent';
+          vipImg.style.borderRadius = '0';
+        }
+        let seatRing = seatEl.querySelector('.nkc-seat-ring');
+        if (ringItem && ringItem.svg) {
+          if (!seatRing) {
+            seatRing = document.createElement('div');
+            seatRing.className = 'nkc-live-ring nkc-seat-ring';
+            seatEl.appendChild(seatRing);
+          }
+          if (seatRing.innerHTML !== ringItem.svg) seatRing.innerHTML = ringItem.svg;
+        } else if (seatRing) seatRing.remove();
       }
-      const bg = getComputedStyle(el).backgroundImage;
-      if (bg && bg !== 'none' && imgHasOldBoss(bg)) {
-        el.style.backgroundImage = 'url("' + activeUrl + '")';
-        el.style.backgroundColor = 'transparent';
-        el.style.backgroundSize = 'contain';
-        el.style.backgroundRepeat = 'no-repeat';
-        el.style.borderRadius = '0';
-      }
-    });
-
-    function imgHasOldBoss(str) {
-      return str.includes('ram-boss') || str.includes('boss(') || str.includes('Tvoj') || str.includes('grb');
     }
-
-      }
-    });
-  }, 600);
+  }, 500);
 })();
