@@ -52,27 +52,37 @@ let shopCurrentTab = 'shop';
 let shopUser = null;
 let shopUid = null;
 
-auth.onAuthStateChanged((user) => {
-  if (!user) return;
-  shopUid = user.uid;
+window.addEventListener('load', () => {
+  try {
+    const fbAuth = window.auth || firebase.auth();
+    const fbDb = window.db || firebase.database();
 
-  db.ref('users/' + shopUid).on('value', (snap) => {
-    shopUser = snap.val() || {};
-    const coins = shopUser.coins || 0;
-    const walletEl = document.getElementById('shop-wallet-amount');
-    if (walletEl) walletEl.textContent = coins.toLocaleString();
+    fbAuth.onAuthStateChanged((user) => {
+      if (!user) return;
+      shopUid = user.uid;
 
-    const previewAvatar = document.getElementById('shop-preview-avatar');
-    if (previewAvatar && (shopUser.photoURL || shopUser.avatar)) {
-      previewAvatar.src = shopUser.photoURL || shopUser.avatar;
-    }
+      fbDb.ref('users/' + shopUid).on('value', (snap) => {
+        shopUser = snap.val() || {};
+        const coins = shopUser.coins || 0;
+        const walletEl = document.getElementById('shop-wallet-amount');
+        if (walletEl) walletEl.textContent = coins.toLocaleString();
 
-    const modal = document.getElementById('full-shop-modal');
-    if (modal && modal.style.display === 'flex') {
-      renderFullShopGrid();
-    }
-  });
+        const previewAvatar = document.getElementById('shop-preview-avatar');
+        if (previewAvatar && (shopUser.photoURL || shopUser.avatar)) {
+          previewAvatar.src = shopUser.photoURL || shopUser.avatar;
+        }
+
+        const modal = document.getElementById('full-shop-modal');
+        if (modal && modal.style.display === 'flex') {
+          renderFullShopGrid();
+        }
+      });
+    });
+  } catch (err) {
+    console.log('Shop Firebase čekanje:', err);
+  }
 });
+
 
 window.openFullShop = function() {
   const modal = document.getElementById('full-shop-modal');
