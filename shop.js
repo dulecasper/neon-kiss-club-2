@@ -340,20 +340,30 @@ window.equipFromShop = async function(itemId, isRing) {
   `;
   document.head.appendChild(style);
   
-  const seatFixStyle = document.createElement('style');
+    const seatFixStyle = document.createElement('style');
   seatFixStyle.textContent = `
-    #screenRoom .seat.filled img:not(.nkc-live-frame):not(.vip-frame-img) {
-      width: 82% !important;
-      height: 86% !important;
+    #screenRoom .seat {
+      aspect-ratio: 1 / 1 !important;
+      width: 100% !important;
+      height: auto !important;
+      max-width: 92px !important;
+      margin: auto !important;
       border-radius: 16px !important;
+      overflow: visible !important;
+    }
+    #screenRoom .seat.filled img:not(.nkc-live-frame):not(.vip-frame-img) {
+      width: 86% !important;
+      height: 86% !important;
+      border-radius: 14px !important;
       object-fit: cover !important;
     }
     #screenRoom .seat.filled .nkc-live-frame {
-      width: 118% !important;
-      height: 118% !important;
+      width: 122% !important;
+      height: 122% !important;
     }
   `;
   document.head.appendChild(seatFixStyle);
+
   
 
   function getCleanRingSvg(svgStr) {
