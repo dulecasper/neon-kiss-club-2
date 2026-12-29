@@ -228,3 +228,39 @@ document.addEventListener("click", async function(e) {
   }
 });
 
+// === TRAJNO ČUVANJE POTROŠENIH NOVČIĆA U SOBI (DA SE NE VRAĆAJU U LOBIJU) ===
+let lastKnownRoomCoins = null;
+
+setInterval(async function() {
+  if (!currentUser || !currentUser.uid || currentUser.isBoss) return;
+  const rCoinsEl = document.getElementById("roomMyCoins");
+  const roomScreen = document.getElementById("screenRoom");
+  const isInRoom = roomScreen && roomScreen.classList.contains("active");
+
+  if (isInRoom && rCoinsEl) {
+    const displayedCoins = Number(rCoinsEl.textContent);
+    if (!isNaN(displayedCoins)) {
+      if (lastKnownRoomCoins === null) {
+        lastKnownRoomCoins = displayedCoins;
+      } else if (displayedCoins < lastKnownRoomCoins) {
+        // Igrač je upravo potrošio novčiće u sobi (npr. na povećanje šanse za poljubac)!
+        lastKnownRoomCoins = displayedCoins;
+        currentUser.coins = displayedCoins;
+        const lCoins = document.getElementById("lobbyCoins");
+        if (lCoins) lCoins.textContent = displayedCoins;
+        try {
+          await fetch(DB_URL + "/players/" + currentUser.uid + ".json", {
+            method: "PATCH",
+            body: JSON.stringify({ coins: displayedCoins })
+          });
+        } catch (err) {}
+      } else if (displayedCoins > lastKnownRoomCoins) {
+        // BOSS je poslao nove parice igraču dok je bio u sobi
+        lastKnownRoomCoins = displayedCoins;
+      }
+    }
+  } else {
+    lastKnownRoomCoins = null;
+  }
+}, 500);
+
