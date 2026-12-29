@@ -21,6 +21,36 @@
   <title>Neon Kiss Club</title>
   
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+  #screenLogin, section.screen:first-of-type {
+    background: radial-gradient(circle at top left, #63185f 0%, #36115c 50%, #1e0a3b 100%) !important;
+  }
+  .auth-card, section.screen > div {
+    background: linear-gradient(145deg, rgba(105, 28, 100, 0.92), rgba(56, 20, 102, 0.95)) !important;
+    border: 2px solid #ff52a8 !important;
+    box-shadow: 0 0 40px rgba(255, 62, 157, 0.5), inset 0 0 20px rgba(168, 85, 247, 0.3) !important;
+  }
+  #ageDay, #ageMonth, #ageYear,
+  #loginUserInput, #loginPassInput,
+  #regNameInput, #regUserInput, #regPassInput {
+    background: linear-gradient(90deg, rgba(255, 62, 157, 0.24), rgba(138, 92, 246, 0.24)) !important;
+    border: 1.5px solid #ff6ec4 !important;
+    color: #ffffff !important;
+    border-radius: 14px !important;
+  }
+  #ageDay::placeholder, #ageMonth::placeholder, #ageYear::placeholder,
+  #loginUserInput::placeholder, #loginPassInput::placeholder,
+  #regNameInput::placeholder, #regUserInput::placeholder, #regPassInput::placeholder {
+    color: #f7cde6 !important;
+  }
+  button[onclick*="toggleAuthMode('register')"] {
+    background: linear-gradient(90deg, rgba(255, 62, 157, 0.28), rgba(138, 92, 246, 0.28)) !important;
+    border: 1.5px solid #ff52a8 !important;
+    color: #ffe0f2 !important;
+    box-shadow: 0 0 18px rgba(255, 62, 157, 0.35) !important;
+  }
+</style>
+
 </head>
 <body>
 
@@ -40,19 +70,30 @@
   </section>
 
   <!-- 2. EKRAN: FACEBOOK-STIL PRIJAVA I REGISTRACIJA -->
-<section id="screenLogin" class="screen" style="background:#0d0618;">
+<section id="screenLogin" class="screen" style="background:radial-gradient(circle at top left, #63185f 0%, #36115c 50%, #1e0a3b 100%);">
+
   <div class="auth-card login-box" style="max-width:400px;width:92%;background:rgba(24,12,44,0.95);border:1px solid rgba(255,46,116,0.35);border-radius:20px;padding:22px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.65);">
     <h1 id="secretBossLogo" class="neon-title" style="margin:0 0 4px 0;font-size:26px;">💋 NEON KISS CLUB</h1>
     <p class="auth-sub" style="color:#ffd1e1;font-size:13px;margin-bottom:16px;">Upoznaj, zavrti flašu i osvoji poljupce</p>
 
     <!-- FORMA ZA PRIJAVU (LOGIN) -->
     <div id="loginFormBox">
-      <input type="text" id="loginUserInput" placeholder="E-mail ili korisničko ime" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
-      <input type="password" id="loginPassInput" placeholder="Šifra (ili BOSS šifra)" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
+      <input type="text" id="loginUserInput" placeholder="Vaš e-mail" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
+      <input type="password" id="loginPassInput" placeholder=""Vaša lozinka"" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
       <button type="button" onclick="handleCustomLogin()" class="btn-pink" style="width:100%;padding:13px;font-size:15px;font-weight:800;border-radius:12px;cursor:pointer;">Prijavi se</button>
       <p style="margin-top:10px;margin-bottom:0;"><a href="#" onclick="handleForgotPassword(); return false;" style="color:#ffd1e1;font-size:12px;text-decoration:underline;">Zaboravili ste lozinku?</a></p>
 
       <p id="loginError" class="err-msg" style="color:#ff5252;font-size:12px;margin:8px 0 0 0;min-height:16px;"></p>
+<div id="forgotBox" style="display:none; margin-top:14px; padding:16px; background:linear-gradient(135deg, rgba(255,62,157,0.32), rgba(138,92,246,0.36)); border:1.5px solid #ff6ec4; border-radius:16px; box-shadow:0 0 25px rgba(255,62,157,0.5);">
+  <p style="margin:0 0 6px 0; font-size:14px; font-weight:bold; color:#ffffff;">Resetovanje lozinke</p>
+  <p style="margin:0 0 10px 0; font-size:12px; color:#ffe0f2;">Unesite e-mail adresu sa registracije:</p>
+  <input type="email" id="forgotEmailInput" placeholder="vas.email@gmail.com" style="width:100%; box-sizing:border-box; padding:11px 14px; border-radius:12px; border:1.5px solid #ff6ec4; background:rgba(255,255,255,0.14); color:#fff; margin-bottom:12px; font-size:14px;">
+  <div style="display:flex; gap:8px;">
+    <button type="button" onclick="submitForgotPassword()" style="flex:1; padding:11px; border:none; border-radius:12px; background:linear-gradient(90deg, #ff3e9d, #8a5cf6); color:#fff; font-weight:bold; font-size:13px; cursor:pointer; box-shadow:0 4px 15px rgba(255,62,157,0.5);">Pošalji link</button>
+    <button type="button" onclick="document.getElementById('forgotBox').style.display='none'" style="padding:11px 14px; border:1px solid rgba(255,255,255,0.4); border-radius:12px; background:rgba(255,255,255,0.12); color:#fff; font-size:13px; cursor:pointer;">Otkaži</button>
+  </div>
+  <p id="forgotMsg" style="margin:10px 0 0 0; font-size:12px; font-weight:bold;"></p>
+</div>
 
       <div style="height:1px;background:rgba(255,255,255,0.12);margin:16px 0;"></div>
 
@@ -64,7 +105,7 @@
     <!-- FORMA ZA REGISTRACIJU NOVOG ČLANA -->
     <div id="registerFormBox" style="display:none;">
       <input type="text" id="regNameInput" placeholder="Tvoje ime / nadimak u igri" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:9px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
-      <input type="text" id="regUserInput" placeholder="E-mail ili korisničko ime" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:9px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
+      <input type="text" id="regUserInput" placeholder="Vaš e-mail (za oporavak lozinke)" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:9px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
       <input type="text" id="regPassInput" placeholder="Izaberi šifru" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-size:14px;" />
 
       <!-- Izbor pola pri registraciji -->
@@ -662,17 +703,34 @@ window.handleCustomLogin = async function() {
   }
 };
 
-window.handleForgotPassword = async function() {
-  const email = prompt("Unesite e-mail adresu sa kojom ste se registrovali:");
-  if (!email) return;
+window.handleForgotPassword = function() {
+  const box = document.getElementById("forgotBox");
+  box.style.display = (box.style.display === "none") ? "block" : "none";
+  document.getElementById("forgotMsg").textContent = "";
+};
 
+window.submitForgotPassword = async function() {
+  const email = document.getElementById("forgotEmailInput").value.trim().toLowerCase();
+  const msgEl = document.getElementById("forgotMsg");
+
+  if (!email || !email.includes("@")) {
+    msgEl.style.color = "#ff85b3";
+    msgEl.textContent = "Unesite ispravnu e-mail adresu!";
+    return;
+  }
+
+  msgEl.style.color = "#ffe0f2";
+  msgEl.textContent = "Slanje linka...";
   try {
-    await window.fbResetPass(window.fbAuth, email.trim().toLowerCase());
-    alert("Link za promenu lozinke je poslat na " + email + "! Proverite inbox i Spam folder.");
+    await window.fbResetPass(window.fbAuth, email);
+    msgEl.style.color = "#7dffb3";
+    msgEl.textContent = "Link je poslat! Proverite inbox i Spam folder.";
   } catch (e) {
-    alert("Greška: Proverite da li ste uneli ispravan e-mail.");
+    msgEl.style.color = "#ff85b3";
+    msgEl.textContent = "Greška: Proverite da li je e-mail tačan.";
   }
 };
+
 
 
 
