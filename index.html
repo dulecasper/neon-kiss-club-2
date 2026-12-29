@@ -1924,37 +1924,39 @@ setInterval(syncRoom, 2000);
 <script src="profile-fix.js?v=8"></script>
 <script src="casino-slot.js?v=5"></script>
 
-
 <style>
-  /* SKIDA SPOLJAŠNJI ROZE OKVIR I POZADINU OKO STOLA */
-  .game-arena,
-  .kk-grid-10 {
+  /* 1. GASIMO SVE OKVIRE, POZADINE I ::before/::after SLOJEVE OKO STOLA */
+  #screenRoom::before, #screenRoom::after,
+  .room-screen::before, .room-screen::after,
+  .game-arena, .game-arena::before, .game-arena::after,
+  .kk-grid-10, .kk-grid-10::before, .kk-grid-10::after {
     border: none !important;
     outline: none !important;
-    background: none !important;
-    background-color: transparent !important;
+    background: transparent !important;
+    background-image: none !important;
     box-shadow: none !important;
     overflow: visible !important;
   }
 
-  /* RAZVLAČI KOCKE ŠIRE I NIŽE NA TABLETIMA I KOMPJUTERIMA */
+  /* 2. RAZVLAČI KOCKE ŠIRE I NIŽE NA TABLETIMA I KOMPJUTERIMA */
   @media (min-width: 550px) {
-    .game-arena,
-    .kk-grid-10 {
+    #screenRoom .game-arena,
+    #screenRoom .kk-grid-10 {
       width: 96vw !important;
-      max-width: 860px !important;
-      margin-top: 32px !important;
-      padding: 10px 18px !important;
-      column-gap: clamp(24px, 5vw, 60px) !important;
-      row-gap: clamp(28px, 5vw, 60px) !important;
+      max-width: 880px !important;
+      margin-top: 38px !important;
+      padding: 10px 20px !important;
+      column-gap: clamp(28px, 5.5vw, 65px) !important;
+      row-gap: clamp(32px, 5.5vw, 65px) !important;
     }
 
-    .game-arena .seat,
-    .kk-grid-10 .seat {
+    #screenRoom .seat {
       overflow: visible !important;
     }
   }
 </style>
+
+
 
 
 </body>
