@@ -58,8 +58,8 @@
     const feed = document.getElementById('chatFeed');
     if (!feed) return;
 
-    feed.style.setProperty('max-height', '138px', 'important');
-    feed.style.setProperty('height', '138px', 'important');
+    feed.style.setProperty('max-height', '188px', 'important');
+    feed.style.setProperty('height', '188px', 'important');
     feed.style.setProperty('overflow-y', 'auto', 'important');
     feed.style.setProperty('display', 'flex', 'important');
     feed.style.setProperty('flex-direction', 'column', 'important');
@@ -112,25 +112,26 @@
           badgeBg = 'rgba(0, 0, 0, 0.28)';
         }
 
-        const frameHtml = m.frame
+                const frameHtml = m.frame
           ? '<img src="' + m.frame + '" alt="" style="position:absolute;top:50%;left:50%;width:124%;height:124%;transform:translate(-50%,-50%);pointer-events:none;z-index:3;object-fit:contain;" />'
           : '';
 
         const div = document.createElement('div');
-        div.style.cssText = bgStyle + 'display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;min-height:48px;color:#ffffff;position:relative;overflow:visible;';
+        div.style.cssText = bgStyle + 'display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:16px;min-height:66px;color:#ffffff;position:relative;overflow:visible;';
         div.innerHTML =
-          '<div style="position:relative;width:40px;height:40px;min-width:40px;display:flex;align-items:center;justify-content:center;overflow:visible;">' +
-            '<img src="' + (m.photo || '') + '" alt="" style="width:36px;height:36px;border-radius:10px;object-fit:cover;z-index:1;" />' +
+          '<div style="position:relative;width:54px;height:54px;min-width:54px;display:flex;align-items:center;justify-content:center;overflow:visible;">' +
+            '<img src="' + (m.photo || '') + '" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:cover;z-index:1;" />' +
             frameHtml +
           '</div>' +
           '<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;">' +
-            '<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">' +
-              '<span style="font-weight:800;font-size:12px;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (m.name || 'Igrač') + '</span>' +
-              '<span style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:' + badgeBg + ';color:#ffffff;white-space:nowrap;">' + badgeText + '</span>' +
+            '<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">' +
+              '<span style="font-weight:900;font-size:14px;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (m.name || 'Igrač') + '</span>' +
+              '<span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:7px;background:' + badgeBg + ';color:#ffffff;white-space:nowrap;">' + badgeText + '</span>' +
             '</div>' +
-            '<div style="font-size:13px;font-weight:600;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.65);line-height:1.25;word-break:break-word;">' + (m.text || '') + '</div>' +
+            '<div style="font-size:16px;font-weight:700;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.7);line-height:1.25;word-break:break-word;">' + (m.text || '') + '</div>' +
           '</div>';
         feed.appendChild(div);
+
       });
       feed.scrollTop = feed.scrollHeight;
     } catch (e) {}
