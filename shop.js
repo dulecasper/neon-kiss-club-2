@@ -567,6 +567,39 @@ window.equipFromShop = async function(itemId, isRing) {
   `;
   document.head.appendChild(noFlicker);
 })();
+(function() {
+  // 1. Zaustavi sve stare petlje koje izazivaju treptanje
+  const maxId = window.setInterval(() => {}, 99999);
+  for (let i = 1; i <= maxId; i++) {
+    window.clearInterval(i);
+  }
+
+  // 2. Umiri animaciju prstena i zakucaj veličinu kocke bez treptanja
+  const calmStyle = document.createElement('style');
+  calmStyle.textContent = `
+    @keyframes nkcGentleGlow {
+      0%, 100% { transform: rotate(12deg) scale(1); filter: drop-shadow(0 0 4px #c084fc); }
+      50% { transform: rotate(12deg) scale(1.06); filter: drop-shadow(0 0 8px #fde047); }
+    }
+    .nkc-live-ring {
+      animation: nkcGentleGlow 4s ease-in-out infinite !important;
+      will-change: transform !important;
+    }
+    .nkc-live-frame {
+      animation: none !important;
+      transition: none !important;
+    }
+    #screenRoom .seat {
+      width: 104px !important;
+      height: 104px !important;
+      min-height: 104px !important;
+      max-height: 104px !important;
+      margin: auto !important;
+      overflow: visible !important;
+    }
+  `;
+  document.head.appendChild(calmStyle);
+})();
 
     
 
