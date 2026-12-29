@@ -717,6 +717,37 @@ button:active { transform: scale(0.96); }
   }
 }
 
+/* VIP RAMOVI (krila, krune, zmajevi) IDU ŠIRE VAN KOCKI */
+.seat {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+.seat .player-pic {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 18px !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.seat .vip-frame-img {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 142% !important;   /* Ram je 42% širi od same kocke */
+  height: 142% !important;  /* Ram je 42% viši od same kocke */
+  transform: translate(-50%, -50%) !important;
+  object-fit: contain !important;
+  pointer-events: none !important;
+  z-index: 5 !important;
+}
+
+.seat .seat-label,
+.seat .seat-hearts-badge {
+  z-index: 10 !important;
+}
 
 
 
