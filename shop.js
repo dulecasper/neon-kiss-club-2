@@ -547,6 +547,26 @@ window.equipFromShop = async function(itemId, isRing) {
     });
   }, 300);
 })();
+(function() {
+  const noFlicker = document.createElement('style');
+  noFlicker.textContent = `
+    #screenRoom .seat {
+      width: 104px !important;
+      height: 104px !important;
+      min-height: 104px !important;
+      max-height: 104px !important;
+      margin: auto !important;
+      align-self: center !important;
+      justify-self: center !important;
+      overflow: visible !important;
+      transition: none !important;
+    }
+    .nkc-live-frame, .nkc-live-ring {
+      transition: none !important;
+    }
+  `;
+  document.head.appendChild(noFlicker);
+})();
 
     
 
