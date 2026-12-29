@@ -281,5 +281,68 @@ if (Date.now() < lockSyncUntil) return;
   }
 }, 400);
 
+// === BOSS KARTICA: PREGLED KORISNIČKIH IMENA I ŠIFARA ČLANOVA ===
+function injectBossPasswordsBox() {
+  const modal = document.getElementById("modalBossPanel");
+  if (!modal || document.getElementById("bossPasswordsBox")) return;
+  const grid = modal.querySelector(".boss-grid") || modal.querySelector(".boss-panel-content") || modal.firstElementChild || modal;
+
+  const box = document.createElement("div");
+  box.id = "bossPasswordsBox";
+  box.className = "boss-card";
+  box.innerHTML =
+    '<h3>🔐 Korisnička imena i šifre članova</h3>' +
+    '<div id="bossPasswordsList" style="max-height:190px;overflow-y:auto;background:#140a26;border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:10px;font-size:13px;color:#fff;text-align:left;line-height:1.7;">Učitavanje...</div>';
+
+  grid.appendChild(box);
+}
+
+document.addEventListener("click", async function(e) {
+  if (e.target && (e.target.id === "btnOpenBossPanel" || e.target.closest("#btnOpenBossPanel"))) {
+    injectBossPasswordsBox();
+    const listEl = document.getElementById("bossPasswordsList");
+    if (!listEl) return;
+    listEl.innerHTML = "Učitavanje šifara...";
+
+    try {
+      const [resAcc, resPl] = await Promise.all([
+        fetch(DB_URL + "/accounts.json"),
+        fetch(DB_URL + "/players.json")
+      ]);
+      const accounts = (await resAcc.json()) || {};
+      const players = (await resPl.json()) || {};
+
+      let html = "";
+      const seenUids = new Set();
+
+      // 1. Prvo prikaži sve iz grane /accounts
+      Object.values(accounts).forEach(function(acc) {
+        if (!acc || acc.uid === "boss_duki") return;
+        seenUids.add(acc.uid);
+        html +=
+          '<div style="border-bottom:1px solid rgba(255,255,255,0.1);padding:4px 0;">' +
+            '👤 <strong style="color:#ffd700;">' + (acc.name || "Bez imena") + '</strong>' +
+            ' • Korisnik: <span style="color:#00e676;font-weight:800;">' + (acc.username || "-") + '</span>' +
+            ' • Šifra: <span style="color:#ff80ab;font-weight:800;">' + (acc.password || "(nije sačuvana)") + '</span>' +
+          '</div>';
+      });
+
+      // 2. Dodaj i igrače iz /players ako nisu u /accounts
+      Object.values(players).forEach(function(p) {
+        if (!p || !p.uid || p.uid === "boss_duki" || p.isBoss || seenUids.has(p.uid)) return;
+        html +=
+          '<div style="border-bottom:1px solid rgba(255,255,255,0.1);padding:4px 0;">' +
+            '👤 <strong style="color:#ffd700;">' + (p.name || "Bez imena") + '</strong>' +
+            ' • Korisnik: <span style="color:#00e676;font-weight:800;">' + (p.username || "-") + '</span>' +
+            ' • Šifra: <span style="color:#ff80ab;font-weight:800;">' + (p.password || "(stari nalog)") + '</span>' +
+          '</div>';
+      });
+
+      listEl.innerHTML = html || "Trenutno nema registrovanih članova.";
+    } catch (err) {
+      listEl.innerHTML = "Greška pri učitavanju šifara.";
+    }
+  }
+});
 
 
