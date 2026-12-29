@@ -337,16 +337,31 @@ window.buyCoinPackage = function(packId) {
       }
     }
 
-    // 2. Zamena starog rama za stolom u sobi sa flašom
-    const mySeatImgs = document.querySelectorAll('#screenRoom img');
-    mySeatImgs.forEach(img => {
-      if (img.src && (img.src.includes('ram-boss') || img.src.includes('boss(') || img.classList.contains('seat-frame'))) {
-        if (frameItem && frameItem.img) {
-          if (!img.src.endsWith(frameItem.img)) img.src = frameItem.img;
-          img.style.borderRadius = '0';
-          img.style.width = '126%';
-          img.style.height = '126%';
-        }
+        // 2. Zamena starog crnog JPG rama za stolom u sobi sa flašom
+    const activeUrl = (frameItem && frameItem.img) ? frameItem.img : 'frames/boss.webp';
+    document.querySelectorAll('#screenRoom *').forEach(el => {
+      if (el.tagName === 'IMG' && el.src && (imgHasOldBoss(el.src) || el.classList.contains('seat-frame'))) {
+        if (!el.src.endsWith(activeUrl)) el.src = activeUrl;
+        el.style.background = 'transparent';
+        el.style.borderRadius = '0';
+        el.style.width = '128%';
+        el.style.height = '128%';
+        el.style.objectFit = 'contain';
+      }
+      const bg = getComputedStyle(el).backgroundImage;
+      if (bg && bg !== 'none' && imgHasOldBoss(bg)) {
+        el.style.backgroundImage = 'url("' + activeUrl + '")';
+        el.style.backgroundColor = 'transparent';
+        el.style.backgroundSize = 'contain';
+        el.style.backgroundRepeat = 'no-repeat';
+        el.style.borderRadius = '0';
+      }
+    });
+
+    function imgHasOldBoss(str) {
+      return str.includes('ram-boss') || str.includes('boss(') || str.includes('Tvoj') || str.includes('grb');
+    }
+
       }
     });
   }, 600);
