@@ -126,7 +126,8 @@ async function syncRoom() {
         return;
       }
       el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
-      const ramSlika = p.isBoss ? "ram-boss.jpg" : (p.frame || "");
+            const ramSlika = p.frame || (p.isBoss ? "frames/boss.webp" : "");
+
       el.innerHTML = `
         ${ramSlika ? `<img class="vip-frame-img" src="${ramSlika}" alt="" />` : ''}
         <img class="player-pic" src="${p.photo}" alt="${p.name}" />
