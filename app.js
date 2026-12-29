@@ -53,7 +53,8 @@ async function enterRoomHandler() {
   }
 
   if (mySeat !== -1) {
-    window.mySeatIndex = mySeat;
+        window.mySeatIndex = mySeat;
+    const izabraniRam = currentUser.frame || localStorage.getItem('nkc_frame_' + currentUser.uid) || (currentUser.isBoss ? 'frames/boss.webp' : '');
     await fetch(`${DB_URL}/room1/seats/${mySeat}.json`, {
       method: "PUT",
       body: JSON.stringify({
@@ -61,10 +62,12 @@ async function enterRoomHandler() {
         name: currentUser.name,
         photo: currentUser.photo,
         isBoss: !!currentUser.isBoss,
+        frame: izabraniRam,
         hearts: currentUser.isBoss ? "∞" : (currentUser.hearts || 0),
         lastSeen: Date.now()
       })
     });
+
   }
 
   showScreen("screenRoom");
