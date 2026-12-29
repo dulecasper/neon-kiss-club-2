@@ -600,6 +600,24 @@ window.equipFromShop = async function(itemId, isRing) {
   `;
   document.head.appendChild(calmStyle);
 })();
+(function() {
+  function fixAllSeatsOnce() {
+    document.querySelectorAll('#screenRoom .seat').forEach(s => {
+      if (s.style.width !== '104px' || s.style.height !== '104px') {
+        s.style.setProperty('width', '104px', 'important');
+        s.style.setProperty('height', '104px', 'important');
+        s.style.setProperty('min-height', '104px', 'important');
+        s.style.setProperty('max-height', '104px', 'important');
+        s.style.setProperty('margin', 'auto', 'important');
+        s.style.setProperty('align-self', 'center', 'important');
+        s.style.setProperty('justify-self', 'center', 'important');
+        s.style.setProperty('overflow', 'visible', 'important');
+      }
+    });
+  }
+  fixAllSeatsOnce();
+  setInterval(fixAllSeatsOnce, 1500);
+})();
 
     
 
