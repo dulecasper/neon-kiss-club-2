@@ -290,89 +290,135 @@ window.equipFromShop = async function(itemId, isRing) {
   }
 };
 
-
-window.buyCoinPackage = function(packId) {
-  const pack = SHOP_CATALOG.find(i => i.id === packId);
-  if (!pack) return;
-  alert('Odabrali ste ' + pack.name + ' (' + pack.coinsAmount + ' novčića za ' + pack.realPrice + '). Ovde povezujemo plaćanje!');
-};
-
 (function() {
   const style = document.createElement('style');
   style.textContent = `
     @keyframes nkcRingSpin {
-      0% { transform: perspective(140px) rotateY(0deg); filter: drop-shadow(0 0 4px #a855f7); }
-      50% { transform: perspective(140px) rotateY(180deg) scale(1.15); filter: drop-shadow(0 0 9px #38bdf8); }
-      100% { transform: perspective(140px) rotateY(360deg); filter: drop-shadow(0 0 4px #a855f7); }
+      0% { transform: perspective(140px) rotateY(0deg) rotate(12deg); filter: drop-shadow(0 0 5px #a855f7); }
+      50% { transform: perspective(140px) rotateY(180deg) rotate(12deg) scale(1.12); filter: drop-shadow(0 0 10px #fde047); }
+      100% { transform: perspective(140px) rotateY(360deg) rotate(12deg); filter: drop-shadow(0 0 5px #a855f7); }
+    }
+    .nkc-avatar-wrap {
+      position: relative !important;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      overflow: visible !important;
     }
     .nkc-live-frame {
-      position: absolute; top: 50%; left: 50%; width: 132%; height: 132%;
-      transform: translate(-50%, -50%); pointer-events: none; z-index: 5; object-fit: contain;
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 118% !important;
+      height: 118% !important;
+      max-width: none !important;
+      max-height: none !important;
+      transform: translate(-50%, -50%) !important;
+      pointer-events: none !important;
+      z-index: 15 !important;
+      object-fit: contain !important;
     }
     .nkc-live-ring {
-      position: absolute; top: -10px; right: -10px; width: 26px; height: 26px;
-      z-index: 6; pointer-events: none; animation: nkcRingSpin 3.5s infinite linear;
+      position: absolute !important;
+      top: -12px !important;
+      right: -12px !important;
+      width: 34px !important;
+      height: 34px !important;
+      z-index: 20 !important;
+      pointer-events: none !important;
+      animation: nkcRingSpin 4s infinite linear;
+    }
+    .nkc-live-ring svg {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+    #screenRoom .seat {
+      overflow: visible !important;
     }
   `;
   document.head.appendChild(style);
 
+  function getCleanRingSvg(svgStr) {
+    if (!svgStr) return '';
+    return svgStr.replace('xmlns="http://w3.org"', 'xmlns="http://w3.org"');
+  }
+
+  function ensureAvatarWrapper(imgEl, wrapClass) {
+    if (!imgEl) return null;
+    if (imgEl.parentElement && imgEl.parentElement.classList.contains(wrapClass)) {
+      return imgEl.parentElement;
+    }
+    const wrap = document.createElement('div');
+    wrap.className = 'nkc-avatar-wrap ' + wrapClass;
+    wrap.style.width = (imgEl.offsetWidth || 64) + 'px';
+    wrap.style.height = (imgEl.offsetHeight || 64) + 'px';
+    imgEl.parentNode.insertBefore(wrap, imgEl);
+    wrap.appendChild(imgEl);
+    return wrap;
+  }
+
+  function applyDecorations(targetContainer, frameSrc, ringSvg, prefix) {
+    if (!targetContainer) return;
+
+    let fImg = targetContainer.querySelector('.' + prefix + '-frame');
+    if (frameSrc) {
+      if (!fImg) {
+        fImg = document.createElement('img');
+        fImg.className = 'nkc-live-frame ' + prefix + '-frame vip-frame-img';
+        targetContainer.appendChild(fImg);
+      }
+      if (!fImg.src.endsWith(frameSrc)) fImg.src = frameSrc;
+    } else if (fImg) {
+      fImg.remove();
+    }
+
+    let rDiv = targetContainer.querySelector('.' + prefix + '-ring');
+    if (ringSvg) {
+      if (!rDiv) {
+        rDiv = document.createElement('div');
+        rDiv.className = 'nkc-live-ring ' + prefix + '-ring';
+        targetContainer.appendChild(rDiv);
+      }
+      const clean = getCleanRingSvg(ringSvg);
+      if (rDiv.innerHTML !== clean) rDiv.innerHTML = clean;
+    } else if (rDiv) {
+      rDiv.remove();
+    }
+  }
+
   setInterval(() => {
     const u = getShopUser();
-    const frameItem = SHOP_CATALOG.find(i => i.id === u.activeFrame);
-    const ringItem = SHOP_CATALOG.find(i => i.id === u.activeRing);
+    const myFrameItem = SHOP_CATALOG.find(i => i.id === u.activeFrame);
+    const myRingItem = SHOP_CATALOG.find(i => i.id === u.activeRing);
 
+    // 1. LOBI AVATAR
     const lobbyAv = document.getElementById('lobbyAvatar');
-    if (lobbyAv && lobbyAv.parentElement) {
-      const parent = lobbyAv.parentElement;
-      if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
-      parent.style.overflow = 'visible';
-
-      let fImg = parent.querySelector('.nkc-lobby-frame');
-      if (frameItem && frameItem.img) {
-        if (!fImg) {
-          fImg = document.createElement('img');
-          fImg.className = 'nkc-live-frame nkc-lobby-frame';
-          parent.appendChild(fImg);
-        }
-        if (!fImg.src.endsWith(frameItem.img)) fImg.src = frameItem.img;
-      } else if (fImg) fImg.remove();
-
-      let rDiv = parent.querySelector('.nkc-lobby-ring');
-      if (ringItem && ringItem.svg) {
-        if (!rDiv) {
-          rDiv = document.createElement('div');
-          rDiv.className = 'nkc-live-ring nkc-lobby-ring';
-          parent.appendChild(rDiv);
-        }
-        if (rDiv.innerHTML !== ringItem.svg) rDiv.innerHTML = ringItem.svg;
-      } else if (rDiv) rDiv.remove();
+    if (lobbyAv) {
+      const wrap = ensureAvatarWrapper(lobbyAv, 'nkc-lobby-wrap');
+      applyDecorations(wrap, myFrameItem ? myFrameItem.img : '', myRingItem ? myRingItem.svg : '', 'nkc-lobby');
     }
 
+    // 2. SVE STOLICE U SOBI (I VAŠA I OSTALIH IGRAČA)
     const mySeatIdx = (window.mySeatIndex !== undefined) ? window.mySeatIndex : (u.isBoss ? 0 : -1);
-    if (mySeatIdx !== -1) {
-      const seatEl = document.querySelector('#screenRoom .seat[data-seat="' + mySeatIdx + '"]');
-      if (seatEl && seatEl.classList.contains('filled')) {
-        if (frameItem && frameItem.img) {
-          let vipImg = seatEl.querySelector('.vip-frame-img');
-          if (!vipImg) {
-            vipImg = document.createElement('img');
-            vipImg.className = 'vip-frame-img';
-            seatEl.prepend(vipImg);
-          }
-          if (!vipImg.src.endsWith(frameItem.img)) vipImg.src = frameItem.img;
-          vipImg.style.background = 'transparent';
-          vipImg.style.borderRadius = '0';
-        }
-        let seatRing = seatEl.querySelector('.nkc-seat-ring');
-        if (ringItem && ringItem.svg) {
-          if (!seatRing) {
-            seatRing = document.createElement('div');
-            seatRing.className = 'nkc-live-ring nkc-seat-ring';
-            seatEl.appendChild(seatRing);
-          }
-          if (seatRing.innerHTML !== ringItem.svg) seatRing.innerHTML = ringItem.svg;
-        } else if (seatRing) seatRing.remove();
+    const seats = document.querySelectorAll('#screenRoom .seat.filled');
+
+    seats.forEach(seatEl => {
+      const seatIdx = Number(seatEl.getAttribute('data-seat'));
+      const seatAvatar = seatEl.querySelector('img:not(.nkc-live-frame):not(.vip-frame-img)');
+      const targetContainer = seatAvatar ? ensureAvatarWrapper(seatAvatar, 'nkc-seat-wrap') : seatEl;
+
+      if (seatIdx === mySeatIdx) {
+        applyDecorations(targetContainer, myFrameItem ? myFrameItem.img : '', myRingItem ? myRingItem.svg : '', 'nkc-seat');
+      } else {
+        // Za ostale igrače čita iz globalnog stanja sobe ako postoji
+        const seatData = (window.roomSeatsData && window.roomSeatsData[seatIdx]) ? window.roomSeatsData[seatIdx] : null;
+        const otherFrame = seatData && seatData.frame ? seatData.frame : '';
+        const otherRingObj = seatData && seatData.activeRing ? SHOP_CATALOG.find(i => i.id === seatData.activeRing) : null;
+        applyDecorations(targetContainer, otherFrame, otherRingObj ? otherRingObj.svg : '', 'nkc-seat');
       }
-    }
+    });
   }, 500);
 })();
+
+
