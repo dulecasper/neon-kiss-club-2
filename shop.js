@@ -524,6 +524,29 @@ window.equipFromShop = async function(itemId, isRing) {
   }
   setInterval(refreshDecorations, 1000);
 })();
+// Dodatak za dijamante i velike kocke (104x104)
+(function() {
+  const am = SHOP_CATALOG.find(i => i.id === 'ring-purple');
+  if (am) {
+    am.svg = '<svg viewBox="0 0 100 100" width="58" height="58" xmlns="http://w3.org"><ellipse cx="50" cy="74" rx="22" ry="15" fill="none" stroke="#e2e8f0" stroke-width="6"/><polygon points="28,12 72,12 90,32 10,32" fill="#c084fc" stroke="#f3e8ff" stroke-width="1.5"/><polygon points="10,32 90,32 50,64" fill="#6b21a8" stroke="#f3e8ff" stroke-width="1.5"/><polygon points="26,32 74,32 50,64" fill="#9333ea"/><polygon points="34,12 66,12 74,32 26,32" fill="#e9d5ff" opacity="0.6"/><polygon points="24,18 27,23 32,26 27,29 24,34 21,29 16,26 21,23" fill="#ffffff"/></svg>';
+  }
+  const rb = SHOP_CATALOG.find(i => i.id === 'ring-gold');
+  if (rb) {
+    rb.svg = '<svg viewBox="0 0 100 100" width="58" height="58" xmlns="http://w3.org"><ellipse cx="50" cy="74" rx="22" ry="15" fill="none" stroke="#fde047" stroke-width="6"/><polygon points="28,12 72,12 90,32 10,32" fill="#f87171" stroke="#fef08a" stroke-width="1.5"/><polygon points="10,32 90,32 50,64" fill="#991b1b" stroke="#fde047" stroke-width="1.5"/><polygon points="26,32 74,32 50,64" fill="#dc2626"/><polygon points="34,12 66,12 74,32 26,32" fill="#fecaca" opacity="0.6"/><polygon points="72,16 75,21 80,24 75,27 72,32 69,27 64,24 69,21" fill="#ffffff"/></svg>';
+  }
+
+  setInterval(() => {
+    document.querySelectorAll('#screenRoom .seat').forEach(s => {
+      s.style.setProperty('width', '104px', 'important');
+      s.style.setProperty('height', '104px', 'important');
+      s.style.setProperty('min-height', '104px', 'important');
+      s.style.setProperty('max-height', '104px', 'important');
+      s.style.setProperty('margin', 'auto', 'important');
+      s.style.setProperty('align-self', 'center', 'important');
+      s.style.setProperty('justify-self', 'center', 'important');
+    });
+  }, 300);
+})();
 
     
 
