@@ -245,7 +245,10 @@ window.equipFromShop = async function(itemId, isRing) {
   } else {
     localStorage.setItem('nkc_my_active_frame', itemId);
     u.activeFrame = itemId;
-    if (item && item.img) u.frame = item.img;
+    if (item && item.img) {
+      u.frame = item.img;
+      localStorage.setItem('nkc_frame_' + uid, item.img);
+    }
   }
 
   if (typeof currentUser !== 'undefined' && currentUser) {
@@ -255,6 +258,16 @@ window.equipFromShop = async function(itemId, isRing) {
       if (item && item.img) currentUser.frame = item.img;
     }
   }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem('nkc_saved_user') || '{}');
+    if (isRing) saved.activeRing = itemId;
+    else {
+      saved.activeFrame = itemId;
+      if (item && item.img) saved.frame = item.img;
+    }
+    localStorage.setItem('nkc_saved_user', JSON.stringify(saved));
+  } catch (e) {}
 
   previewShopItem(itemId);
   renderFullShopGrid();
@@ -266,8 +279,9 @@ window.equipFromShop = async function(itemId, isRing) {
         method: 'PATCH',
         body: JSON.stringify(patchObj)
       });
-      if (!isRing && item && item.img && window.mySeatIndex !== undefined) {
-        await fetch(DB_URL + '/room1/seats/' + window.mySeatIndex + '/frame.json', {
+      const seatIdx = (window.mySeatIndex !== undefined) ? window.mySeatIndex : (u.isBoss ? 0 : -1);
+      if (!isRing && item && item.img && seatIdx !== -1) {
+        await fetch(DB_URL + '/room1/seats/' + seatIdx + '/frame.json', {
           method: 'PUT',
           body: JSON.stringify(item.img)
         });
@@ -275,6 +289,7 @@ window.equipFromShop = async function(itemId, isRing) {
     } catch (err) {}
   }
 };
+
 
 window.buyCoinPackage = function(packId) {
   const pack = SHOP_CATALOG.find(i => i.id === packId);
