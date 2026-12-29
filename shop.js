@@ -265,3 +265,89 @@ window.buyCoinPackage = function(packId) {
   if (!pack) return;
   alert('Odabrali ste ' + pack.name + ' (' + pack.coinsAmount + ' novčića za ' + pack.realPrice + '). Ovde povezujemo plaćanje!');
 };
+// === AUTOMATSKI PRIKAZ IZABRANOG RAMA I PRSTENA NA PROFILU I ZA STOLOM ===
+(function() {
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes nkcRingSpin {
+      0% { transform: perspective(140px) rotateY(0deg); filter: drop-shadow(0 0 4px #a855f7); }
+      50% { transform: perspective(140px) rotateY(180deg) scale(1.15); filter: drop-shadow(0 0 9px #38bdf8); }
+      100% { transform: perspective(140px) rotateY(360deg); filter: drop-shadow(0 0 4px #a855f7); }
+    }
+    .nkc-live-frame {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 132%;
+      height: 132%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 5;
+      object-fit: contain;
+    }
+    .nkc-live-ring {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 26px;
+      height: 26px;
+      z-index: 6;
+      pointer-events: none;
+      animation: nkcRingSpin 3.5s infinite linear;
+    }
+  `;
+  document.head.appendChild(style);
+
+  setInterval(() => {
+    const u = getShopUser();
+    if (!u || !u.uid) return;
+
+    const frameItem = SHOP_CATALOG.find(i => i.id === u.activeFrame);
+    const ringItem = SHOP_CATALOG.find(i => i.id === u.activeRing);
+
+    // 1. Prikaz na glavnom profilu (#lobbyAvatar)
+    const lobbyAv = document.getElementById('lobbyAvatar');
+    if (lobbyAv && lobbyAv.parentElement) {
+      const parent = lobbyAv.parentElement;
+      if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+      parent.style.overflow = 'visible';
+
+      let fImg = parent.querySelector('.nkc-lobby-frame');
+      if (frameItem && frameItem.img) {
+        if (!fImg) {
+          fImg = document.createElement('img');
+          fImg.className = 'nkc-live-frame nkc-lobby-frame';
+          parent.appendChild(fImg);
+        }
+        if (!fImg.src.endsWith(frameItem.img)) fImg.src = frameItem.img;
+      } else if (fImg) {
+        fImg.remove();
+      }
+
+      let rDiv = parent.querySelector('.nkc-lobby-ring');
+      if (ringItem && ringItem.svg) {
+        if (!rDiv) {
+          rDiv = document.createElement('div');
+          rDiv.className = 'nkc-live-ring nkc-lobby-ring';
+          parent.appendChild(rDiv);
+        }
+        if (rDiv.innerHTML !== ringItem.svg) rDiv.innerHTML = ringItem.svg;
+      } else if (rDiv) {
+        rDiv.remove();
+      }
+    }
+
+    // 2. Zamena starog rama za stolom u sobi sa flašom
+    const mySeatImgs = document.querySelectorAll('#screenRoom img');
+    mySeatImgs.forEach(img => {
+      if (img.src && (img.src.includes('ram-boss') || img.src.includes('boss(') || img.classList.contains('seat-frame'))) {
+        if (frameItem && frameItem.img) {
+          if (!img.src.endsWith(frameItem.img)) img.src = frameItem.img;
+          img.style.borderRadius = '0';
+          img.style.width = '126%';
+          img.style.height = '126%';
+        }
+      }
+    });
+  }, 600);
+})();
