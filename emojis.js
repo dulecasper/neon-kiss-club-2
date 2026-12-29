@@ -40,22 +40,33 @@
     });
   }
 
-  setInterval(() => {
+  function bindEmojiButton() {
     createEmojiPanel();
     const form = document.getElementById('chatForm');
     if (!form) return;
-    form.querySelectorAll('button').forEach(btn => {
-      if ((btn.textContent.includes('😊') || btn.textContent.includes('😀') || btn.id.toLowerCase().includes('emoji')) && !btn.getAttribute('data-nkc-em')) {
-        btn.setAttribute('data-nkc-em', '1');
-        btn.addEventListener('click', function(e) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          const gp = document.getElementById('nkc-gift-panel');
-          if (gp) gp.style.display = 'none';
-          const p = document.getElementById('nkc-emoji-panel');
-          if (p) p.style.display = (p.style.display === 'none') ? 'block' : 'none';
-        }, true);
-      }
-    });
-  }, 1000);
+
+    // Pronađi dugme smajlija (prvo dugme u formi ili ono koje nije poklon/slanje/meni)
+    const btns = Array.from(form.querySelectorAll('button'));
+    const emojiBtn = btns.find(b =>
+      b.id !== 'btnQuickGift' &&
+      b.id !== 'btnToggleChat' &&
+      b.id !== 'btnOpenMenu' &&
+      !b.classList.contains('send-action') &&
+      b.type !== 'submit'
+    ) || btns[0];
+
+    if (emojiBtn && !emojiBtn.getAttribute('data-nkc-em')) {
+      emojiBtn.setAttribute('data-nkc-em', '1');
+      emojiBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const gp = document.getElementById('nkc-gift-panel');
+        if (gp) gp.style.display = 'none';
+        const p = document.getElementById('nkc-emoji-panel');
+        if (p) p.style.display = (p.style.display === 'none') ? 'block' : 'none';
+      }, true);
+    }
+  }
+
+  setInterval(bindEmojiButton, 800);
 })();
