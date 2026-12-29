@@ -290,4 +290,77 @@
       roomEl.appendChild(rBtn);
     }
   }, 1500);
+    // === KAZINO ZVUČNI EFEKTI (BEZ SPOLJNIH FAJLOVA) ===
+  function playCasinoTone(type) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      if (type === "spin") {
+        // Brzi kazino "tik-tik-tik" zvuk okretanja bubnjeva
+        for (let i = 0; i < 12; i++) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(320 + (i * 25), now + i * 0.08);
+          gain.gain.setValueAtTime(0.12, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.06);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.06);
+        }
+      } else if (type === "win") {
+        // Zlatne kazino fanfare za dobitak
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach(function(freq, idx) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.22, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.35);
+        });
+      } else if (type === "bonus") {
+        // Kraljevski fanfare zvuk za Free Spins bonus
+        const notes = [440, 554.37, 659.25, 880, 1108.73, 1318.51];
+        notes.forEach(function(freq, idx) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.24, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.4);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.4);
+        });
+      }
+    } catch (e) {}
+  }
+
+  // Poveži zvuk sa dugmetom ZAVRTI i praćenjem poruke dobitka
+  document.addEventListener("click", function(e) {
+    if (e.target && e.target.id === "btnCasinoSpin") {
+      playCasinoTone("spin");
+      setTimeout(function() {
+        const st = document.getElementById("cSlotStatus");
+        if (!st) return;
+        const txt = st.textContent || "";
+        if (txt.includes("BONUS") || txt.includes("FREE SPINS")) {
+          playCasinoTone("bonus");
+        } else if (txt.includes("DOBITAK")) {
+          playCasinoTone("win");
+        }
+      }, 1150);
+    }
+  });
+
 })();
