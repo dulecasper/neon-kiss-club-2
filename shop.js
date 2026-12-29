@@ -434,6 +434,24 @@ window.equipFromShop = async function(itemId, isRing) {
 
     seats.forEach(seatEl => {
       const seatIdx = Number(seatEl.getAttribute('data-seat'));
+            // Direktno pregazi sve stilove iz index.html i style.css
+      seatEl.style.setProperty('width', '86px', 'important');
+      seatEl.style.setProperty('height', '86px', 'important');
+      seatEl.style.setProperty('min-height', '86px', 'important');
+      seatEl.style.setProperty('max-height', '86px', 'important');
+      seatEl.style.setProperty('margin', 'auto', 'important');
+      seatEl.style.setProperty('align-self', 'center', 'important');
+      seatEl.style.setProperty('justify-self', 'center', 'important');
+      seatEl.style.setProperty('overflow', 'visible', 'important');
+
+      const avImg = seatEl.querySelector('img:not(.nkc-live-frame):not(.vip-frame-img)');
+      if (avImg) {
+        avImg.style.setProperty('width', '84%', 'important');
+        avImg.style.setProperty('height', '84%', 'important');
+        avImg.style.setProperty('border-radius', '14px', 'important');
+        avImg.style.setProperty('object-fit', 'cover', 'important');
+      }
+
       let fSrc = '';
       let rSvg = '';
       let ringKey = '';
