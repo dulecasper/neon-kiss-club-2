@@ -388,21 +388,21 @@ window.equipFromShop = async function(itemId, isRing) {
     }
   }
 
-    setInterval(() => {
+      function refreshDecorations() {
     const u = getShopUser();
     const activeF = localStorage.getItem('nkc_my_active_frame') || u.activeFrame;
     const activeR = localStorage.getItem('nkc_my_active_ring') || u.activeRing;
     const frameItem = SHOP_CATALOG.find(i => i.id === activeF);
     const ringItem = SHOP_CATALOG.find(i => i.id === activeR);
 
-    // 1. LOBI AVATAR (ostaje identično jer radi savršeno)
+    // 1. LOBI AVATAR
     const lobbyAv = document.getElementById('lobbyAvatar');
     if (lobbyAv) {
       const wrap = ensureAvatarWrapper(lobbyAv, 'nkc-lobby-wrap');
       applyDecorations(wrap, frameItem ? frameItem.img : '', ringItem ? ringItem.svg : '', 'nkc-lobby');
     }
 
-    // 2. STOLICE U SOBI (direktno na .seat BEZ pravljenja omotača da ne bi blinkalo)
+    // 2. STOLICE U SOBI
     const mySeatIdx = (window.mySeatIndex !== undefined) ? window.mySeatIndex : (u.isBoss ? 0 : -1);
     const seats = document.querySelectorAll('#screenRoom .seat.filled');
 
@@ -410,18 +410,24 @@ window.equipFromShop = async function(itemId, isRing) {
       const seatIdx = Number(seatEl.getAttribute('data-seat'));
       let fSrc = '';
       let rSvg = '';
+      let ringKey = '';
 
       if (seatIdx === mySeatIdx) {
         fSrc = frameItem ? frameItem.img : '';
         rSvg = ringItem ? ringItem.svg : '';
+        ringKey = activeR || '';
       } else {
         const seatData = (window.roomSeatsData && window.roomSeatsData[seatIdx]) ? window.roomSeatsData[seatIdx] : null;
         fSrc = seatData && seatData.frame ? seatData.frame : '';
         const otherRingObj = seatData && seatData.activeRing ? SHOP_CATALOG.find(i => i.id === seatData.activeRing) : null;
         rSvg = otherRingObj ? otherRingObj.svg : '';
+        ringKey = seatData && seatData.activeRing ? seatData.activeRing : '';
       }
 
-      // Crtamo ram direktno preko stolice bez menjanja strukture slike
+      // Sakrij eventualni dupli ram koji app.js sam ubacuje da ne bi treptali jedan preko drugog
+      const oldAppFrame = seatEl.querySelector('.vip-frame-img:not(.nkc-seat-frame)');
+      if (oldAppFrame) oldAppFrame.style.display = 'none';
+
       let vipImg = seatEl.querySelector('.nkc-seat-frame');
       if (fSrc) {
         if (!vipImg) {
@@ -444,17 +450,38 @@ window.equipFromShop = async function(itemId, isRing) {
           seatRing.className = 'nkc-live-ring nkc-seat-ring';
           seatEl.appendChild(seatRing);
         }
-        const clean = getCleanRingSvg(rSvg);
-        if (seatRing.getAttribute('data-ring') !== activeR) {
-          seatRing.innerHTML = clean;
-          seatRing.setAttribute('data-ring', activeR || 'other');
+        if (seatRing.getAttribute('data-ring') !== ringKey) {
+          seatRing.innerHTML = getCleanRingSvg(rSvg);
+          seatRing.setAttribute('data-ring', ringKey);
         }
       } else if (seatRing) {
         seatRing.remove();
       }
     });
-  }, 200);
+  }
+
+  // Trenutni posmatrač: vraća ram u 0ms čim app.js osveži sobu (nema blinkanja!)
+  const roomObserver = new MutationObserver(() => {
+    refreshDecorations();
+  });
+
+  function startObserver() {
+    const roomEl = document.getElementById('screenRoom');
+    if (roomEl) {
+      roomObserver.observe(roomEl, { childList: true, subtree: true });
+    }
+    refreshDecorations();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startObserver);
+  } else {
+    startObserver();
+  }
+  setInterval(refreshDecorations, 1000);
 })();
+
+    
 
 
 
