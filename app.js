@@ -189,27 +189,82 @@ async function syncRoom() {
       lastGiftTs = room.giftEvent.ts;
       triggerGiftAnimation(room.giftEvent.emoji || "🧁");
     }
-
     const feed = document.getElementById("chatFeed");
     if (feed) {
+      // Stilizuj sam prozor četa na tačno 2.5 vidljive poruke (138px)
+      feed.style.maxHeight = "138px";
+      feed.style.height = "138px";
+      feed.style.overflowY = "auto";
+      feed.style.display = "flex";
+      feed.style.flexDirection = "column";
+      feed.style.gap = "6px";
+      feed.style.padding = "6px 8px";
+
       const msgs = room.chat ? Object.values(room.chat).slice(-25) : [];
-      feed.innerHTML = "";
-      msgs.forEach(m => {
-        const div = document.createElement("div");
-        div.className = m.isBoss ? "chat-bubble boss-bubble" : "chat-bubble";
-        div.innerHTML =
-          '<img class="chat-ava" src="' + m.photo + '" alt="" />' +
-          '<div class="chat-content">' +
-            '<div class="chat-meta">' +
-              '<span class="chat-nick">' + (m.isBoss ? '👑 ' + m.name : m.name) + '</span>' +
-              '<span class="lvl-tag">' + (m.isBoss ? 'BOSS' : m.level + ' niv.') + '</span>' +
+      const lastKey = msgs.length ? JSON.stringify(msgs[msgs.length - 1]) : "";
+      if (feed.getAttribute("data-last-msg") !== lastKey) {
+        feed.setAttribute("data-last-msg", lastKey);
+        feed.innerHTML = "";
+        msgs.forEach(m => {
+          const rId = Number(m.rankId) || Number(m.level) || 1;
+          const isBossMsg = Boolean(m.isBoss || m.uid === "boss_duki");
+          const isModMsg = Boolean(m.isMod || m.role === "mod");
+          const isMysticMsg = (!isBossMsg && !isModMsg && (rId >= 16 || m.frame === "frames/mystic.webp"));
+          const isLegendMsg = (!isBossMsg && !isModMsg && !isMysticMsg && rId === 15);
+          const isVipMsg = (!isBossMsg && !isModMsg && !isMysticMsg && !isLegendMsg && rId >= 5);
+
+          // Određivanje podloge po rangu (BOSS > MOD > MYSTIC > LEGEND > VIP > Nivo)
+          let bgStyle = "background: rgba(24, 15, 48, 0.85); border: 1px solid rgba(168, 85, 247, 0.35);";
+          let badgeText = rId + " niv.";
+          let badgeBg = "rgba(255,255,255,0.16)";
+
+          if (isBossMsg) {
+            bgStyle = "background: linear-gradient(135deg, #78350f 0%, #b45309 50%, #d97706 100%); border: 1.5px solid #fde047; box-shadow: 0 0 10px rgba(253, 224, 71, 0.35);";
+            badgeText = "👑 BOSS";
+            badgeBg = "rgba(0, 0, 0, 0.35)";
+          } else if (isModMsg) {
+            bgStyle = "background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #2563eb 100%); border: 1.5px solid #60a5fa; box-shadow: 0 0 8px rgba(96, 165, 250, 0.35);";
+            badgeText = "🛡️ MOD";
+            badgeBg = "rgba(0, 0, 0, 0.3)";
+          } else if (isMysticMsg) {
+            bgStyle = "background: linear-gradient(135deg, #3b0764 0%, #6d28d9 48%, #0284c7 100%); border: 1.5px solid #7dd3fc; box-shadow: 0 0 12px rgba(125, 211, 252, 0.45);";
+            badgeText = "💎 MYSTIC";
+            badgeBg = "rgba(15, 23, 42, 0.45)";
+          } else if (isLegendMsg) {
+            bgStyle = "background: linear-gradient(135deg, #7c2d12 0%, #c2410c 55%, #9333ea 100%); border: 1px solid #fdba74;";
+            badgeText = "🔥 LEGEND";
+            badgeBg = "rgba(0, 0, 0, 0.3)";
+          } else if (isVipMsg) {
+            bgStyle = "background: linear-gradient(135deg, #4c1d95 0%, #7e22ce 60%, #be185d 100%); border: 1px solid #e879f9;";
+            badgeText = "⭐ VIP " + (rId - 4);
+            badgeBg = "rgba(0, 0, 0, 0.28)";
+          }
+
+          const frameHtml = m.frame
+            ? '<img src="' + m.frame + '" alt="" style="position:absolute;top:50%;left:50%;width:124%;height:124%;transform:translate(-50%,-50%);pointer-events:none;z-index:3;object-fit:contain;" />'
+            : '';
+
+          const div = document.createElement("div");
+          div.style.cssText = bgStyle + "display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;min-height:48px;color:#ffffff;position:relative;overflow:visible;";
+          div.innerHTML =
+            '<div style="position:relative;width:40px;height:40px;min-width:40px;display:flex;align-items:center;justify-content:center;overflow:visible;">' +
+              '<img src="' + (m.photo || "") + '" alt="" style="width:36px;height:36px;border-radius:10px;object-fit:cover;z-index:1;" />' +
+              frameHtml +
             '</div>' +
-            '<div class="chat-text">' + m.text + '</div>' +
-          '</div>';
-        feed.appendChild(div);
-      });
-      feed.scrollTop = feed.scrollHeight;
+            '<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;">' +
+              '<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">' +
+                '<span style="font-weight:800;font-size:12px;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (m.name || "Igrač") + '</span>' +
+                '<span style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:' + badgeBg + ';color:#ffffff;white-space:nowrap;">' + badgeText + '</span>' +
+              '</div>' +
+              '<div style="font-size:13px;font-weight:600;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.65);line-height:1.25;word-break:break-word;">' + (m.text || "") + '</div>' +
+            '</div>';
+          feed.appendChild(div);
+        });
+        feed.scrollTop = feed.scrollHeight;
+      }
     }
+
+    
   } catch (e) {}
 }
 
@@ -306,14 +361,26 @@ if (chatForm) {
     const text = input.value.trim();
     if (!text || !currentUser) return;
 
+    const activeFrameId = localStorage.getItem("nkc_my_active_frame") || currentUser.activeFrame || "";
+    let frameImg = currentUser.frame || "";
+    if (!frameImg && typeof SHOP_CATALOG !== "undefined") {
+      const fObj = SHOP_CATALOG.find(i => i.id === activeFrameId);
+      if (fObj && fObj.img) frameImg = fObj.img;
+    }
+
     input.value = "";
     await fetch(`${DB_URL}/room1/chat.json`, {
       method: "POST",
       body: JSON.stringify({
+        uid: currentUser.uid || "",
         name: currentUser.name,
         photo: currentUser.photo,
         level: currentUser.level || 1,
-        isBoss: !!currentUser.isBoss,
+        rankId: currentUser.rankId || currentUser.level || 1,
+        role: currentUser.role || "",
+        isMod: Boolean(currentUser.isMod || currentUser.role === "mod"),
+        isBoss: Boolean(currentUser.isBoss || currentUser.uid === "boss_duki"),
+        frame: frameImg,
         text: text,
         ts: Date.now()
       })
@@ -321,3 +388,4 @@ if (chatForm) {
     syncRoom();
   };
 }
+
