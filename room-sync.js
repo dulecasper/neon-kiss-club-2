@@ -1,25 +1,27 @@
 (function() {
-  const DB_BASE = 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
+  const DB_BASE = 'https://firebaseio.com';
 
-  // Osiguraj da se tvoj izabrani ram uvek čuva i upisuje u bazu
   function getMySavedFrame() {
-    let f = localStorage.getItem('nkc_my_active_frame_img') || '';
+    const me = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
+    const uid = me.uid || (document.body.innerText.includes('CARSKI BOSS') ? 'boss_duki' : '');
+    let f = (uid ? localStorage.getItem('nkc_frame_' + uid) : '') ||
+            localStorage.getItem('nkc_my_active_frame_img') ||
+            me.frame || '';
+
     if (!f) {
-      const fId = localStorage.getItem('nkc_my_active_frame');
+      const fId = localStorage.getItem('nkc_my_active_frame') || me.activeFrame || '';
       if (fId && typeof SHOP_CATALOG !== 'undefined') {
         const found = SHOP_CATALOG.find(x => x.id === fId);
-        if (found && found.img) {
-          f = found.img;
-          localStorage.setItem('nkc_my_active_frame_img', f);
-        }
+        if (found && found.img) f = found.img;
       }
     }
+    if (f && uid) localStorage.setItem('nkc_frame_' + uid, f);
     return f;
   }
 
   async function syncAllSeatsAndFrames() {
     const roomScreen = document.getElementById('screenRoom');
-    if (!roomScreen || roomScreen.style.display === 'none') return;
+    if (!roomScreen || window.getComputedStyle(roomScreen).display === 'none') return;
 
     try {
       const res = await fetch(DB_BASE + '/room1/seats.json');
@@ -28,7 +30,7 @@
 
       const me = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
       const myUid = me.uid || (document.body.innerText.includes('CARSKI BOSS') ? 'boss_duki' : '');
-      const myFrame = me.frame || getMySavedFrame();
+      const myFrame = getMySavedFrame();
 
       for (let i = 0; i < 12; i++) {
         const seatEl = document.querySelector('#screenRoom .seat[data-seat="' + i + '"]');
@@ -37,7 +39,6 @@
         const data = seatsData ? seatsData[i] : null;
 
         if (data && (data.uid || data.name)) {
-          // Ako sam to ja i u bazi mi fali ram, dopuni ga odmah
           if (myUid && data.uid === myUid && myFrame && data.frame !== myFrame) {
             data.frame = myFrame;
             fetch(DB_BASE + '/room1/seats/' + i + '/frame.json', {
@@ -72,5 +73,5 @@
     } catch (e) {}
   }
 
-  setInterval(syncAllSeatsAndFrames, 1500);
+  setInterval(syncAllSeatsAndFrames, 1200);
 })();
