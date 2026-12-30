@@ -243,3 +243,24 @@
     loadNewChatMessages();
   }, 1500);
 })();
+// === AUTOMATSKO ČIŠĆENJE BAZE (ČUVA SAMO 10 ZADNJIH PORUKA) ===
+(function() {
+  async function trimOldChatMessages() {
+    const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebasedatabase.app';
+    try {
+      const res = await fetch(dbBase + '/room1/chat.json?shallow=true');
+      const keysObj = await res.json();
+      if (!keysObj) return;
+
+      const keys = Object.keys(keysObj).sort();
+      if (keys.length > 10) {
+        const toDelete = keys.slice(0, keys.length - 10);
+        for (const k of toDelete) {
+          await fetch(dbBase + '/room1/chat/' + k + '.json', { method: 'DELETE' });
+        }
+      }
+    } catch (e) {}
+  }
+
+  setInterval(trimOldChatMessages, 4000);
+})();
