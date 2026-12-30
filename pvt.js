@@ -207,20 +207,16 @@
     }
   }
 
-  function injectPvtButton() {
-    if (document.getElementById('nkc-pvt-floating-btn')) return;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'nkc-pvt-floating-btn';
-    btn.style.cssText = 'position:fixed;top:12px;right:112px;width:44px;height:44px;border:1.5px solid #a855f7;border-radius:14px;background:rgba(28,16,54,0.92);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:9990;box-shadow:0 4px 14px rgba(0,0,0,0.6);padding:4px;';
-    btn.innerHTML =
-      '<img src="pvt-icon.png" alt="PVT" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" style="width:32px;height:32px;object-fit:contain;" />' +
-      '<span style="display:none;font-size:22px;">💌</span>' +
-      '<span id="nkc-pvt-badge" style="display:none;position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;">0</span>';
+      const loginScreen = document.getElementById('screenAuth') || document.getElementById('screenLogin');
+    const isLoggedIn = !loginScreen || loginScreen.style.display === 'none' || window.getComputedStyle(loginScreen).display === 'none';
+    const pvtBtn = document.getElementById('nkc-pvt-floating-btn');
+    if (isLoggedIn) {
+      injectPvtButton();
+      if (pvtBtn) pvtBtn.style.display = 'flex';
+    } else if (pvtBtn) {
+      pvtBtn.style.display = 'none';
+    }
 
-    btn.onclick = window.openPvtInbox;
-    document.body.appendChild(btn);
-  }
 
   setInterval(() => {
     injectPvtButton();
