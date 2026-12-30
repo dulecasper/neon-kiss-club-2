@@ -4,6 +4,16 @@
   let lastSeenTs = Date.now();
   let unreadCount = 0;
 
+  window.CURRENT_ROOM_ID = window.CURRENT_ROOM_ID || 'room1';
+
+  function getChatRoomId() {
+    return window.CURRENT_ROOM_ID || 'room1';
+  }
+
+  function getChatDbBase() {
+    return (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebaseio.com';
+  }
+
   const styleTag = document.createElement('style');
   styleTag.id = 'nkc-chat-hide-style';
   styleTag.textContent = '#chatFeed.nkc-collapsed { display: none !important; }';
@@ -55,6 +65,7 @@
       toggleBtn.style.transform = chatHidden ? 'rotate(180deg)' : 'rotate(0deg)';
     }
   }
+
   function showReplyBanner(name, text) {
     replyState = { name: name, text: text };
     chatHidden = false;
@@ -115,7 +126,8 @@
     if (!text) return;
 
     const u = getChatUser();
-    const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebasedatabase.app';
+    const dbBase = getChatDbBase();
+    const rId = getChatRoomId();
     const currentReply = replyState ? { name: replyState.name, text: replyState.text } : null;
 
     input.value = '';
@@ -124,7 +136,7 @@
     applyChatState();
 
     try {
-      await fetch(dbBase + '/room1/chat.json', {
+      await fetch(dbBase + '/' + rId + '/chat.json', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -151,28 +163,29 @@
 
     applyChatState();
 
-    const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebasedatabase.app';
+    const dbBase = getChatDbBase();
+    const rId = getChatRoomId();
 
     try {
-      const res = await fetch(dbBase + '/room1/chat.json');
+      const res = await fetch(dbBase + '/' + rId + '/chat.json');
       const data = await res.json();
       const msgs = data ? Object.values(data).slice(-25) : [];
-      const lastKey = msgs.length ? JSON.stringify(msgs[msgs.length - 1]) : 'empty';
+      const lastKey = rId + '_' + (msgs.length ? JSON.stringify(msgs[msgs.length - 1]) : 'empty');
 
       if (feed.getAttribute('data-nkc-chat') === lastKey) return;
       feed.setAttribute('data-nkc-chat', lastKey);
 
       feed.textContent = '';
       msgs.forEach(m => {
-        const rId = Number(m.rankId) || Number(m.level) || 1;
+        const rIdNum = Number(m.rankId) || Number(m.level) || 1;
         const isBossMsg = Boolean(m.isBoss || m.uid === 'boss_duki');
         const isModMsg = Boolean(m.isMod || m.role === 'mod');
-        const isMysticMsg = (!isBossMsg && !isModMsg && (rId >= 16 || m.frame === 'frames/mystic.webp'));
-        const isLegendMsg = (!isBossMsg && !isModMsg && !isMysticMsg && rId === 15);
-        const isVipMsg = (!isBossMsg && !isModMsg && !isMysticMsg && !isLegendMsg && rId >= 5);
+        const isMysticMsg = (!isBossMsg && !isModMsg && (rIdNum >= 16 || m.frame === 'frames/mystic.webp'));
+        const isLegendMsg = (!isBossMsg && !isModMsg && !isMysticMsg && rIdNum === 15);
+        const isVipMsg = (!isBossMsg && !isModMsg && !isMysticMsg && !isLegendMsg && rIdNum >= 5);
 
         let bgStyle = 'background: rgba(24, 15, 48, 0.88); border: 1px solid rgba(168, 85, 247, 0.35);';
-        let badgeText = rId + ' niv.';
+        let badgeText = rIdNum + ' niv.';
         let badgeBg = 'rgba(255,255,255,0.16)';
 
         if (isBossMsg) {
@@ -193,7 +206,7 @@
           badgeBg = 'rgba(0, 0, 0, 0.3)';
         } else if (isVipMsg) {
           bgStyle = 'background: linear-gradient(135deg, #4c1d95 0%, #7e22ce 60%, #be185d 100%); border: 1px solid #e879f9;';
-          badgeText = '⭐ VIP ' + (rId - 4);
+          badgeText = '⭐ VIP ' + (rIdNum - 4);
           badgeBg = 'rgba(0, 0, 0, 0.28)';
         }
 
@@ -281,7 +294,6 @@
       }
     } catch (e) {}
   }
-
   function initCustomChat() {
     applyChatState();
 
@@ -366,9 +378,10 @@
 
 (function() {
   async function trimOldChatMessages() {
-    const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebasedatabase.app';
+    const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebaseio.com';
+    const rId = window.CURRENT_ROOM_ID || 'room1';
     try {
-      const res = await fetch(dbBase + '/room1/chat.json?shallow=true');
+      const res = await fetch(dbBase + '/' + rId + '/chat.json?shallow=true');
       const keysObj = await res.json();
       if (!keysObj) return;
 
@@ -376,7 +389,7 @@
       if (keys.length > 10) {
         const toDelete = keys.slice(0, keys.length - 10);
         for (const k of toDelete) {
-          await fetch(dbBase + '/room1/chat/' + k + '.json', { method: 'DELETE' });
+          await fetch(dbBase + '/' + rId + '/chat/' + k + '.json', { method: 'DELETE' });
         }
       }
     } catch (e) {}
@@ -389,9 +402,9 @@ if (window.location.search === '?') {
 }
 document.addEventListener('submit', (e) => e.preventDefault(), true);
 
-  // === CRVENI BEDŽ ZA NEPROČITANE PORUKE ===
 (function() {
   let seenTs = Date.now();
+  let lastBadgeRoom = '';
 
   function updateUnreadBadge(count) {
     const btn = document.getElementById('btnToggleChat');
@@ -404,7 +417,6 @@ document.addEventListener('submit', (e) => e.preventDefault(), true);
       badge = document.createElement('span');
       badge.id = 'nkc-chat-badge';
       badge.style.cssText = 'position:absolute;bottom:-6px;left:-6px;transform:rotate(180deg);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ef4444;border:1.5px solid #ffffff;color:#ffffff;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.6);z-index:9999;pointer-events:none;';
-
       btn.appendChild(badge);
     }
 
@@ -421,8 +433,14 @@ document.addEventListener('submit', (e) => e.preventDefault(), true);
     const isClosed = !feed || feed.classList.contains('nkc-collapsed') || feed.style.display === 'none';
 
     const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebaseio.com';
+    const rId = window.CURRENT_ROOM_ID || 'room1';
+    if (lastBadgeRoom !== rId) {
+      lastBadgeRoom = rId;
+      seenTs = Date.now();
+    }
+
     try {
-      const res = await fetch(dbBase + '/room1/chat.json');
+      const res = await fetch(dbBase + '/' + rId + '/chat.json');
       const data = await res.json();
       const msgs = data ? Object.values(data) : [];
 
@@ -437,12 +455,9 @@ document.addEventListener('submit', (e) => e.preventDefault(), true);
     } catch (e) {}
   }, 1500);
 })();
-// === SAMO CENTRIRANJE ČETA NA ŠIROKIM EKRANIMA ===
+
 (function() {
   const s = document.createElement('style');
   s.textContent = '@media screen and (min-width: 700px) { .bottom-chat-wrapper { left: 0 !important; right: 0 !important; margin: 0 auto !important; max-width: 560px !important; } }';
   document.head.appendChild(s);
 })();
-
-
-
