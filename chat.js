@@ -403,7 +403,8 @@ document.addEventListener('submit', (e) => e.preventDefault(), true);
     if (!badge) {
       badge = document.createElement('span');
       badge.id = 'nkc-chat-badge';
-      badge.style.cssText = 'position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ef4444;border:1.5px solid #ffffff;color:#ffffff;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.6);z-index:9999;pointer-events:none;';
+      badge.style.cssText = 'position:absolute;bottom:-6px;left:-6px;transform:rotate(180deg);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ef4444;border:1.5px solid #ffffff;color:#ffffff;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.6);z-index:9999;pointer-events:none;';
+
       btn.appendChild(badge);
     }
 
