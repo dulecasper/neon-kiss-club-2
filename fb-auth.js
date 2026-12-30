@@ -1,0 +1,146 @@
+(function() {
+  const API_KEY = 'AIzaSyDBVQbHqSXmenr-88bMgjB10dFLBQ-zm78';
+  const DB_BASE = 'https://firebaseio.com';
+  const BOSS_EMAIL = 'dulecasper@gmail.com';
+
+  let authMode = 'login'; // 'login' ili 'register'
+
+  function getSavedAccounts() {
+    try { return JSON.parse(localStorage.getItem('nkc_fb_accounts') || '[]'); } catch (e) { return []; }
+  }
+
+  function saveAccountCard(acc) {
+    let list = getSavedAccounts().filter(x => x.email !== acc.email);
+    list.unshift(acc);
+    localStorage.setItem('nkc_fb_accounts', JSON.stringify(list.slice(0, 4)));
+  }
+
+  function buildFacebookAuthScreen() {
+    if (document.getElementById('nkc-fb-auth-overlay')) return;
+
+    // Sakrij stari ekran za prijavu ako postoji
+    const oldAuth = document.getElementById('screenAuth') || document.getElementById('screenLogin');
+    if (oldAuth) oldAuth.style.display = 'none';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'nkc-fb-auth-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:radial-gradient(circle at 50% 20%,#3b0764 0%,#16082c 55%,#090314 100%);z-index:10100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow-y:auto;';
+
+    overlay.innerHTML =
+      '<div style="width:100%;max-width:390px;text-align:center;">' +
+        '<div style="font-size:28px;font-weight:900;background:linear-gradient(90deg,#f472b6,#fde047,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;">💋 NEON KISS CLUB</div>' +
+        '<div style="font-size:12px;color:#d8b4fe;margin-bottom:16px;">Zavrti flašu, upoznaj nove ljude i osvoji srca</div>' +
+
+        // Facebook "Sačuvani profili" (1-klik prijava)
+        '<div id="nkc-fb-saved-wrap" style="display:none;margin-bottom:16px;">' +
+          '<div style="font-size:12px;font-weight:800;color:#e9d5ff;margin-bottom:8px;">Nedavne prijave (klikni na profil)</div>' +
+          '<div id="nkc-fb-saved-list" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"></div>' +
+        '</div>' +
+
+        // Glavna kartica za Email + Lozinku
+        '<div style="background:rgba(28,14,56,0.94);border:1.5px solid #9333ea;border-radius:22px;padding:18px;box-shadow:0 12px 35px rgba(0,0,0,0.85);">' +
+          '<div style="display:flex;gap:6px;margin-bottom:14px;background:#15092b;padding:4px;border-radius:12px;">' +
+            '<button type="button" id="nkc-tab-login" style="flex:1;padding:8px;border:none;border-radius:9px;background:#9333ea;color:#fff;font-weight:900;font-size:13px;cursor:pointer;">Prijavi se</button>' +
+            '<button type="button" id="nkc-tab-reg" style="flex:1;padding:8px;border:none;border-radius:9px;background:transparent;color:#c084fc;font-weight:800;font-size:13px;cursor:pointer;">Novi nalog</button>' +
+          '</div>' +
+
+          '<div id="nkc-reg-fields" style="display:none;flex-direction:column;gap:10px;margin-bottom:10px;">' +
+            '<input type="text" id="nkc-auth-name" placeholder="Tvoje ime / nadimak u igri" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #6b21a8;background:#221042;color:#fff;font-size:14px;outline:none;box-sizing:border-box;" />' +
+            '<select id="nkc-auth-gender" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #6b21a8;background:#221042;color:#fff;font-size:14px;outline:none;box-sizing:border-box;">' +
+              '<option value="male">👨 Muško</option>' +
+              '<option value="female">👩 Žensko</option>' +
+            '</select>' +
+          '</div>' +
+
+          '<div style="display:flex;flex-direction:column;gap:10px;">' +
+            '<input type="email" id="nkc-auth-email" placeholder="Tvoj e-mail (npr. ime@gmail.com)" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #6b21a8;background:#221042;color:#fff;font-size:14px;outline:none;box-sizing:border-box;" />' +
+            '<input type="password" id="nkc-auth-pass" placeholder="Lozinka (minimum 6 znakova)" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #6b21a8;background:#221042;color:#fff;font-size:14px;outline:none;box-sizing:border-box;" />' +
+            '<div id="nkc-auth-err" style="display:none;color:#fca5a5;background:rgba(153,27,27,0.45);border:1px solid #ef4444;border-radius:10px;padding:8px;font-size:12px;font-weight:700;"></div>' +
+            '<button type="button" id="nkc-auth-submit" style="width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#ec4899,#9333ea);color:#fff;font-weight:900;font-size:15px;cursor:pointer;margin-top:4px;box-shadow:0 4px 15px rgba(236,72,153,0.4);">Prijavi se u klub 💋</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+    // Prebacivanje tabova Prijava / Novi nalog
+    const tabLogin = document.getElementById('nkc-tab-login');
+    const tabReg   = document.getElementById('nkc-tab-reg');
+    const regBox   = document.getElementById('nkc-reg-fields');
+    const subBtn   = document.getElementById('nkc-auth-submit');
+
+    tabLogin.onclick = () => {
+      authMode = 'login';
+      tabLogin.style.background = '#9333ea'; tabLogin.style.color = '#fff';
+      tabReg.style.background = 'transparent'; tabReg.style.color = '#c084fc';
+      regBox.style.display = 'none';
+      subBtn.textContent = 'Prijavi se u klub 💋';
+    };
+
+    tabReg.onclick = () => {
+      authMode = 'register';
+      tabReg.style.background = '#9333ea'; tabReg.style.color = '#fff';
+      tabLogin.style.background = 'transparent'; tabLogin.style.color = '#c084fc';
+      regBox.style.display = 'flex';
+      subBtn.textContent = 'Napravi nalog (+4.000 🪙)';
+    };
+
+    // Prikaži Facebook kartice sačuvanih naloga
+    const saved = getSavedAccounts();
+    if (saved.length > 0) {
+      document.getElementById('nkc-fb-saved-wrap').style.display = 'block';
+      const listEl = document.getElementById('nkc-fb-saved-list');
+      saved.forEach(acc => {
+        const card = document.createElement('div');
+        card.style.cssText = 'width:92px;background:#241342;border:1.5px solid #a855f7;border-radius:16px;padding:8px;cursor:pointer;position:relative;text-align:center;';
+        card.innerHTML =
+          '<img src="' + (acc.photo || '') + '" style="width:56px;height:56px;border-radius:14px;object-fit:cover;background:#120724;margin-bottom:4px;" />' +
+          '<div style="font-size:11px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (acc.name || 'Igrač') + '</div>';
+        card.onclick = () => {
+          document.getElementById('nkc-auth-email').value = acc.email;
+          if (acc.pass) {
+            document.getElementById('nkc-auth-pass').value = acc.pass;
+            handleFirebaseAuth();
+          } else {
+            document.getElementById('nkc-auth-pass').focus();
+          }
+        };
+        listEl.appendChild(card);
+      });
+    }
+
+    subBtn.onclick = handleFirebaseAuth;
+  }
+
+  async function handleFirebaseAuth() {
+    const email = document.getElementById('nkc-auth-email').value.trim().toLowerCase();
+    const pass  = document.getElementById('nkc-auth-pass').value;
+    const nameInp = document.getElementById('nkc-auth-name').value.trim();
+    const gender  = document.getElementById('nkc-auth-gender').value;
+    const errBox  = document.getElementById('nkc-auth-err');
+    const subBtn  = document.getElementById('nkc-auth-submit');
+
+    errBox.style.display = 'none';
+
+    if (!email || !email.includes('@')) {
+      errBox.textContent = 'Unesi ispravnu e-mail adresu (npr. ime@gmail.com).';
+      errBox.style.display = 'block';
+      return;
+    }
+    if (!pass || pass.length  {
+    const savedRaw = localStorage.getItem('nkc_saved_user');
+    if (!savedRaw) {
+      buildFacebookAuthScreen();
+    }
+  });
+
+  // Ako se igrač odjavi, ponovo otvori Facebook ekran sa sačuvanim karticama
+  setInterval(() => {
+    const lobby = document.getElementById('screenLobby');
+    const room = document.getElementById('screenRoom');
+    const inLobby = lobby && window.getComputedStyle(lobby).display !== 'none';
+    const inRoom  = room && window.getComputedStyle(room).display !== 'none';
+    if (!inLobby && !inRoom) {
+      buildFacebookAuthScreen();
+    }
+  }, 800);
+})();
