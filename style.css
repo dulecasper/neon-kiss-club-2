@@ -750,7 +750,10 @@ button:active { transform: scale(0.96); }
 }
 /* === PRILAGOĐAVANJE ZA TABLET I POLOŽENI EKRAN (LANDSCAPE) === */
 @media screen and (orientation: landscape) and (min-width: 700px) {
-  /* Centriraj donju traku četa i prozor sa porukama na sredinu ekrana */
+  /* 1. SOBA: Centriraj ceo donji panel četa na sredinu ekrana */
+  #screenRoom .chat-bar,
+  #screenRoom .chat-dock,
+  #screenRoom .chat-container,
   #chatForm,
   #chatFeed {
     max-width: 560px !important;
@@ -762,19 +765,44 @@ button:active { transform: scale(0.96); }
     margin-right: 0 !important;
   }
 
-  /* Smanji malo visinu stola da donji red igrača ne udara u čet */
+  /* 2. SOBA: Podigni i smanji sto da stane ceo iznad četa */
   #screenRoom .table-grid,
-  #screenRoom .seats-grid {
-    max-width: 680px !important;
-    max-height: calc(100vh - 130px) !important;
-    margin: 0 auto !important;
+  #screenRoom .seats-grid,
+  #screenRoom .bottle-board {
+    max-width: 540px !important;
+    max-height: calc(100vh - 155px) !important;
+    margin: 4px auto 0 auto !important;
+    transform: scale(0.86);
+    transform-origin: top center;
   }
 
-  /* Malo kompaktnije kartice igrača na nižim položenim ekranima */
-  #screenRoom .seat {
-    transform: scale(0.92);
+  /* 3. PROFIL: Smanji visinu zaglavlja da donjih 5 kartica bude potpuno vidljivo */
+  #screenLobby {
+    overflow-y: auto !important;
+    padding-bottom: 12px !important;
+  }
+
+  #screenLobby .profile-cover,
+  #screenLobby .cover-banner {
+    height: 110px !important;
+    min-height: 110px !important;
+  }
+
+  #screenLobby .lobby-stats-grid,
+  #screenLobby .menu-grid,
+  #screenLobby .bottom-cards {
+    margin-top: 8px !important;
+    gap: 8px !important;
+  }
+
+  #screenLobby .lobby-stats-grid > div,
+  #screenLobby .menu-grid > div,
+  #screenLobby .bottom-cards > div {
+    padding: 8px 6px !important;
+    min-height: auto !important;
   }
 }
+
 
 
 
