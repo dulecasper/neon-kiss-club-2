@@ -33,11 +33,11 @@ function getSafeCurrentUser() {
 async function removeUserFromSeats(uid) {
   if (!uid) return;
   try {
-    const res = await fetch(`${DB_URL}/room1/seats.json`);
+    const res = await fetch(`${DB_URL}/${window.CURRENT_ROOM_ID || 'room1'}/seats.json`);)
     const seats = (await res.json()) || {};
     for (const idx of Object.keys(seats)) {
       if (seats[idx] && seats[idx].uid === uid) {
-        await fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "DELETE" });
+        await fetch(`${DB_URL}/${window.CURRENT_ROOM_ID || 'room1'}/seats/${idx}.json`, { method: "DELETE" });).
       }
     }
   } catch (e) {}
