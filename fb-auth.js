@@ -126,14 +126,13 @@
       errBox.style.display = 'block';
       return;
     }
-    if (!pass || pass.length  {
+        if (!pass || String(pass).length  {
     const savedRaw = localStorage.getItem('nkc_saved_user');
     if (!savedRaw) {
       buildFacebookAuthScreen();
     }
   });
 
-  // Ako se igrač odjavi, ponovo otvori Facebook ekran sa sačuvanim karticama
   setInterval(() => {
     const lobby = document.getElementById('screenLobby');
     const room = document.getElementById('screenRoom');
@@ -144,3 +143,4 @@
     }
   }, 800);
 })();
+
