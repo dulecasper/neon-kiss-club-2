@@ -1,4 +1,7 @@
 (function() {
+  let replyState = null; // { name, text }
+  let chatHidden = false;
+
   function getChatUser() {
     let u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
     if (!u.uid) {
@@ -20,6 +23,38 @@
     return u;
   }
 
+  function showReplyBanner(name, text) {
+    replyState = { name: name, text: text };
+    let banner = document.getElementById('nkc-reply-banner');
+    const form = document.getElementById('chatForm');
+    if (!form) return;
+
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'nkc-reply-banner';
+      banner.style.cssText = 'position:fixed;bottom:64px;left:12px;right:12px;max-width:450px;margin:0 auto;background:linear-gradient(90deg,#2e1065,#4c1d95);border:1.5px solid #c084fc;border-radius:12px;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:9998;box-shadow:0 4px 16px rgba(0,0,0,0.8);color:#fff;font-size:12px;';
+      document.body.appendChild(banner);
+    }
+
+    banner.style.display = 'flex';
+    banner.innerHTML =
+      '<div style="flex:1;min-width:0;border-left:3px solid #fde047;padding-left:8px;">' +
+        '<div style="font-weight:900;color:#fde047;font-size:11px;">↩ Odgovor za ' + name + '</div>' +
+        '<div style="color:#f3e8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + text + '</div>' +
+      '</div>' +
+      '<button type="button" id="nkc-cancel-reply" style="width:24px;height:24px;border:none;border-radius:6px;background:rgba(0,0,0,0.4);color:#fff;font-weight:900;cursor:pointer;">✕</button>';
+
+    document.getElementById('nkc-cancel-reply').onclick = clearReplyBanner;
+    const inp = document.getElementById('chatInput');
+    if (inp) inp.focus();
+  }
+
+  function clearReplyBanner() {
+    replyState = null;
+    const banner = document.getElementById('nkc-reply-banner');
+    if (banner) banner.style.display = 'none';
+  }
+
   async function sendNewChatMessage() {
     const input = document.getElementById('chatInput');
     if (!input) return;
@@ -28,8 +63,11 @@
 
     const u = getChatUser();
     const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebasedatabase.app';
+    const currentReply = replyState ? { name: replyState.name, text: replyState.text } : null;
 
     input.value = '';
+    clearReplyBanner();
+
     try {
       await fetch(dbBase + '/room1/chat.json', {
         method: 'POST',
@@ -44,27 +82,27 @@
           isMod: Boolean(u.isMod || u.role === 'mod'),
           isBoss: Boolean(u.isBoss || u.uid === 'boss_duki'),
           frame: u.frame || '',
+          replyTo: currentReply,
           text: text,
           ts: Date.now()
         })
       });
       loadNewChatMessages();
-    } catch (err) {
-      alert('Greška pri slanju poruke: ' + err.message);
-    }
+    } catch (err) {}
   }
-
   async function loadNewChatMessages() {
     const feed = document.getElementById('chatFeed');
     if (!feed) return;
 
-    feed.style.setProperty('max-height', '188px', 'important');
-    feed.style.setProperty('height', '188px', 'important');
-    feed.style.setProperty('overflow-y', 'auto', 'important');
-    feed.style.setProperty('display', 'flex', 'important');
-    feed.style.setProperty('flex-direction', 'column', 'important');
-    feed.style.setProperty('gap', '6px', 'important');
-    feed.style.setProperty('padding', '6px 8px', 'important');
+    if (!chatHidden) {
+      feed.style.setProperty('max-height', '188px', 'important');
+      feed.style.setProperty('height', '188px', 'important');
+      feed.style.setProperty('overflow-y', 'auto', 'important');
+      feed.style.setProperty('display', 'flex', 'important');
+      feed.style.setProperty('flex-direction', 'column', 'important');
+      feed.style.setProperty('gap', '6px', 'important');
+      feed.style.setProperty('padding', '6px 8px', 'important');
+    }
 
     const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebasedatabase.app';
 
@@ -112,26 +150,49 @@
           badgeBg = 'rgba(0, 0, 0, 0.28)';
         }
 
-                const frameHtml = m.frame
+        const frameHtml = m.frame
           ? '<img src="' + m.frame + '" alt="" style="position:absolute;top:50%;left:50%;width:124%;height:124%;transform:translate(-50%,-50%);pointer-events:none;z-index:3;object-fit:contain;" />'
+          : '';
+
+        const replyHtml = (m.replyTo && m.replyTo.text)
+          ? '<div style="background:rgba(0,0,0,0.35);border-left:3px solid #fde047;border-radius:6px;padding:3px 8px;margin-bottom:4px;font-size:11px;">' +
+              '<div style="font-weight:900;color:#fde047;">↩ ' + (m.replyTo.name || 'Igrač') + '</div>' +
+              '<div style="font-weight:700;color:#f3e8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + m.replyTo.text + '</div>' +
+            '</div>'
           : '';
 
         const div = document.createElement('div');
         div.style.cssText = bgStyle + 'display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:16px;min-height:66px;color:#ffffff;position:relative;overflow:visible;';
-        div.innerHTML =
-          '<div style="position:relative;width:54px;height:54px;min-width:54px;display:flex;align-items:center;justify-content:center;overflow:visible;">' +
-            '<img src="' + (m.photo || '') + '" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:cover;z-index:1;" />' +
-            frameHtml +
-          '</div>' +
-          '<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;">' +
-            '<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">' +
-              '<span style="font-weight:900;font-size:14px;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (m.name || 'Igrač') + '</span>' +
-              '<span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:7px;background:' + badgeBg + ';color:#ffffff;white-space:nowrap;">' + badgeText + '</span>' +
-            '</div>' +
-            '<div style="font-size:16px;font-weight:700;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.7);line-height:1.25;word-break:break-word;">' + (m.text || '') + '</div>' +
-          '</div>';
-        feed.appendChild(div);
 
+        const avBox = document.createElement('div');
+        avBox.style.cssText = 'position:relative;width:54px;height:54px;min-width:54px;display:flex;align-items:center;justify-content:center;overflow:visible;cursor:pointer;';
+        avBox.innerHTML = '<img src="' + (m.photo || '') + '" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:cover;z-index:1;" />' + frameHtml;
+        avBox.onclick = (e) => {
+          e.stopPropagation();
+          const u = getChatUser();
+          if (m.uid === u.uid || m.name === u.name) return;
+          if (typeof window.openGiftPanelFor === 'function') {
+            window.openGiftPanelFor({ uid: m.uid || '', name: m.name || 'Igrač', seatIdx: -1 });
+          }
+        };
+
+        const textBox = document.createElement('div');
+        textBox.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;cursor:pointer;';
+        textBox.innerHTML =
+          replyHtml +
+          '<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">' +
+            '<span style="font-weight:900;font-size:14px;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (m.name || 'Igrač') + '</span>' +
+            '<span style="font-size:11px;font-weight:900;padding:2px 8px;border-radius:7px;background:' + badgeBg + ';color:#ffffff;white-space:nowrap;">' + badgeText + '</span>' +
+          '</div>' +
+          '<div style="font-size:16px;font-weight:800;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.75);line-height:1.25;word-break:break-word;">' + (m.text || '') + '</div>';
+
+        textBox.onclick = () => {
+          showReplyBanner(m.name || 'Igrač', m.text || '');
+        };
+
+        div.appendChild(avBox);
+        div.appendChild(textBox);
+        feed.appendChild(div);
       });
       feed.scrollTop = feed.scrollHeight;
     } catch (e) {}
@@ -154,6 +215,25 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         sendNewChatMessage();
+      }, true);
+    }
+    const toggleBtn = document.getElementById('btnToggleChat');
+    const feed = document.getElementById('chatFeed');
+    if (toggleBtn && feed && !toggleBtn.getAttribute('data-nkc-toggle')) {
+      toggleBtn.setAttribute('data-nkc-toggle', '1');
+      toggleBtn.style.transition = 'transform 0.25s ease';
+      toggleBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        chatHidden = !chatHidden;
+        if (chatHidden) {
+          feed.style.setProperty('display', 'none', 'important');
+          toggleBtn.style.transform = 'rotate(180deg)';
+        } else {
+          feed.style.setProperty('display', 'flex', 'important');
+          feed.scrollTop = feed.scrollHeight;
+          toggleBtn.style.transform = 'rotate(0deg)';
+        }
       }, true);
     }
   }
