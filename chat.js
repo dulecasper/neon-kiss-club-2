@@ -389,4 +389,51 @@ if (window.location.search === '?') {
 }
 document.addEventListener('submit', (e) => e.preventDefault(), true);
 
-  
+  // === CRVENI BEDŽ ZA NEPROČITANE PORUKE ===
+(function() {
+  let seenTs = Date.now();
+
+  function updateUnreadBadge(count) {
+    const btn = document.getElementById('btnToggleChat');
+    if (!btn) return;
+    btn.style.position = 'relative';
+    btn.style.overflow = 'visible';
+
+    let badge = document.getElementById('nkc-chat-badge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.id = 'nkc-chat-badge';
+      badge.style.cssText = 'position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ef4444;border:1.5px solid #ffffff;color:#ffffff;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.6);z-index:9999;pointer-events:none;';
+      btn.appendChild(badge);
+    }
+
+    if (count > 0) {
+      badge.textContent = count > 9 ? '9+' : String(count);
+      badge.style.display = 'flex';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+
+  setInterval(async () => {
+    const feed = document.getElementById('chatFeed');
+    const isClosed = !feed || feed.classList.contains('nkc-collapsed') || feed.style.display === 'none';
+
+    const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebaseio.com';
+    try {
+      const res = await fetch(dbBase + '/room1/chat.json');
+      const data = await res.json();
+      const msgs = data ? Object.values(data) : [];
+
+      if (!isClosed) {
+        if (msgs.length) seenTs = Math.max(seenTs, Number(msgs[msgs.length - 1].ts) || 0);
+        updateUnreadBadge(0);
+        return;
+      }
+
+      const unread = msgs.filter(m => (Number(m.ts) || 0) > seenTs).length;
+      updateUnreadBadge(unread);
+    } catch (e) {}
+  }, 1500);
+})();
+
