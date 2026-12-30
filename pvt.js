@@ -314,3 +314,126 @@
     if (activePartner) loadThreadMessages();
   }, 1500);
 })();
+// === INDIKATOR "IME PIŠE..." U PRIVATNOM ČETU ===
+(function() {
+  let typingBound = false;
+  let lastSentTyping = 0;
+
+  function getDb() {
+    if (typeof DB_URL !== 'undefined' && DB_URL) return DB_URL;
+    return window.DB_URL || 'https://firebaseio.com';
+  }
+
+  function getMeUid() {
+    if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) return currentUser.uid;
+    try {
+      const s = JSON.parse(localStorage.getItem('nkc_saved_user') || '{}');
+      if (s.uid) return s.uid;
+    } catch (e) {}
+    return document.body.innerText.includes('CARSKI BOSS') ? 'boss_duki' : '';
+  }
+
+  setInterval(async () => {
+    const inp = document.getElementById('nkc-msg-input');
+    const sub = document.getElementById('nkc-msg-sub');
+    const titleEl = document.getElementById('nkc-msg-title');
+    const modal = document.getElementById('nkc-msg-modal');
+    const thread = document.getElementById('nkc-msg-thread');
+
+    // 1. Pošalji signal u bazu dok kucaš
+    if (inp && !typingBound) {
+      typingBound = true;
+      inp.addEventListener('input', () => {
+        const now = Date.now();
+        if (now - lastSentTyping < 2000) return;
+        lastSentTyping = now;
+        const myUid = getMeUid();
+        const partnerName = titleEl ? titleEl.textContent.trim() : '';
+        if (!myUid || !partnerName) return;
+        fetch(getDb() + '/pvt_typing/' + myUid + '.json', {
+          method: 'PUT',
+          body: JSON.stringify({ ts: now })
+        }).catch(() => {});
+      });
+    }
+
+    // 2. Proveri da li sagovornik trenutno kuca (u poslednje 3.5 sekunde)
+    if (!modal || modal.style.display === 'none' || !thread || thread.style.display === 'none' || !sub) return;
+    const myUid = getMeUid();
+    const partnerName = titleEl ? titleEl.textContent.trim() : 'Igrač';
+
+    try {
+      const inboxRes = await fetch(getDb() + '/pvt_inbox/' + myUid + '.json');
+      const inboxData = await inboxRes.json();
+      if (!inboxData) return;
+      const partner = Object.values(inboxData).find(x => x.name === partnerName);
+      if (!partner || !partner.uid) return;
+
+      const tRes = await fetch(getDb() + '/pvt_typing/' + partner.uid + '.json');
+      const tData = await tRes.json();
+      if (tData && tData.ts && (Date.now() - tData.ts < 3500)) {
+        sub.textContent = '✍️ ' + partnerName + ' piše...';
+        sub.style.color = '#fde047';
+      } else {
+        sub.textContent = '● Online • Privatni čet';
+        sub.style.color = '#4ade80';
+      }
+    } catch (e) {}
+  }, 1200);
+})();
+// === MODERAN ZVUK ZA NOVU PRIVATNU PORUKU ===
+(function() {
+  let audioCtx = null;
+  let lastSoundTs = Number(localStorage.getItem('nkc_pvt_sound_ts') || Date.now());
+
+  function playMessengerDing() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const notes = [880, 1174.66]; // Prijatan dvotonski Messenger zvuk (A5 -> D6)
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+        gain.gain.setValueAtTime(0.18, now + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.36);
+      });
+    } catch (e) {}
+  }
+
+  // Otključaj zvuk na prvi dodir ekrana (pravilo za mobilne pregledače)
+  document.addEventListener('touchstart', () => {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx && !audioCtx) audioCtx = new Ctx();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }, { once: true });
+
+  setInterval(async () => {
+    const db = (typeof DB_URL !== 'undefined' && DB_URL) ? DB_URL : (window.DB_URL || '');
+    const u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
+    const uid = u.uid || (document.body.innerText.includes('CARSKI BOSS') ? 'boss_duki' : '');
+    if (!db || !uid) return;
+
+    try {
+      const res = await fetch(db + '/pvt_inbox/' + uid + '.json');
+      const data = await res.json();
+      if (!data) return;
+      const unread = Object.values(data).filter(x => x.unread && (x.ts || 0) > lastSoundTs);
+      if (unread.length > 0) {
+        const newestTs = Math.max(...unread.map(x => x.ts || 0));
+        lastSoundTs = newestTs;
+        localStorage.setItem('nkc_pvt_sound_ts', String(lastSoundTs));
+        playMessengerDing();
+      }
+    } catch (e) {}
+  }, 1500);
+})();
