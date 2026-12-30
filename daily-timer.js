@@ -42,3 +42,20 @@
     }
   }, 1000);
 })();
+// === SAKRIJ JAVNI ČET DOK SI NA PROFILU ===
+(function() {
+  setInterval(() => {
+    const room = document.getElementById('screenRoom');
+    const inRoom = room && window.getComputedStyle(room).display !== 'none';
+    const chatSelectors = ['#chatBox', '#chatMessages', '#chatForm', '.chat-container', '.chat-wrap', '#nkc-emoji-drawer'];
+    chatSelectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => {
+        if (!inRoom) {
+          el.style.setProperty('display', 'none', 'important');
+        } else if (sel !== '#nkc-emoji-drawer') {
+          el.style.removeProperty('display');
+        }
+      });
+    });
+  }, 400);
+})();
