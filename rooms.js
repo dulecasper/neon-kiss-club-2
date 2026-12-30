@@ -19,13 +19,19 @@
     try { return JSON.parse(localStorage.getItem('nkc_saved_user') || 'null'); } catch (e) { return null; }
   }
 
-  function isVip8OrHigher(u) {
+    function isVip8OrHigher(u) {
+    const lCoins = document.getElementById('lobbyCoins');
+    const lName  = document.getElementById('lobbyName');
+    if ((lCoins && lCoins.textContent.includes('∞')) || (lName && lName.textContent.toUpperCase().includes('BOSS'))) {
+      return true;
+    }
     if (!u) return false;
     if (u.isBoss || u.uid === 'boss_duki' || (u.email && u.email.toLowerCase() === 'dulecasper@gmail.com')) return true;
     if (u.isMod || u.role === 'mod') return true;
     const rId = Number(u.rankId) || Number(u.level) || 1;
     return rId >= 12;
   }
+
 
   async function enterSelectedRoom(roomId, vipCodeLabel) {
     window.CURRENT_ROOM_ID = roomId;
