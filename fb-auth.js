@@ -301,3 +301,71 @@
     } catch (e) {}
   }, 400);
 })();
+// === DUGME "ZABORAVLJENA LOZINKA?" NA EKRANU ZA PRIJAVU ===
+(function() {
+  const RESET_API_KEY = 'AIzaSyDBVQbHqSXmenr-88bMgjB10dFLBQ-zm78';
+
+  function injectForgotPasswordLink() {
+    const subBtn = document.getElementById('nkc-auth-submit');
+    if (!subBtn || document.getElementById('nkc-forgot-pass-btn')) return;
+
+    const forgotBtn = document.createElement('button');
+    forgotBtn.type = 'button';
+    forgotBtn.id = 'nkc-forgot-pass-btn';
+    forgotBtn.style.cssText = 'background:transparent;border:none;color:#38bdf8;font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer;margin-top:8px;padding:4px;';
+    forgotBtn.textContent = '🔑 Zaboravljena lozinka?';
+
+    forgotBtn.onclick = async () => {
+      const emailInp = document.getElementById('nkc-auth-email');
+      const errBox = document.getElementById('nkc-auth-err');
+      const email = emailInp ? emailInp.value.trim().toLowerCase() : '';
+
+      if (!email || !email.includes('@')) {
+        if (errBox) {
+          errBox.style.background = 'rgba(153,27,27,0.55)';
+          errBox.style.borderColor = '#ef4444';
+          errBox.style.color = '#fca5a5';
+          errBox.textContent = 'Prvo upiši svoj e-mail u polje iznad, pa klikni na „Zaboravljena lozinka?“.';
+          errBox.style.display = 'block';
+        }
+        if (emailInp) emailInp.focus();
+        return;
+      }
+
+      forgotBtn.disabled = true;
+      forgotBtn.textContent = 'Slanje linka na e-mail...';
+
+      try {
+        const host = atob('aHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vdjEvYWNjb3VudHM6');
+        const res = await fetch(host + 'sendOobCode?key=' + RESET_API_KEY, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestType: 'PASSWORD_RESET', email: email })
+        });
+        const data = await res.json();
+
+        if (errBox) {
+          if (data.error) {
+            errBox.style.background = 'rgba(153,27,27,0.55)';
+            errBox.style.borderColor = '#ef4444';
+            errBox.style.color = '#fca5a5';
+            errBox.textContent = 'Ovaj e-mail nije pronađen u bazi registrovanih igrača.';
+          } else {
+            errBox.style.background = 'rgba(6,78,59,0.75)';
+            errBox.style.borderColor = '#10b981';
+            errBox.style.color = '#a7f3d0';
+            errBox.textContent = '✅ Link za promenu lozinke je poslat na ' + email + '! Proveri Inbox (i Spam folder).';
+          }
+          errBox.style.display = 'block';
+        }
+      } catch (e) {}
+
+      forgotBtn.disabled = false;
+      forgotBtn.textContent = '🔑 Zaboravljena lozinka?';
+    };
+
+    subBtn.parentNode.appendChild(forgotBtn);
+  }
+
+  setInterval(injectForgotPasswordLink, 600);
+})();
