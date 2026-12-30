@@ -207,15 +207,20 @@
     }
   }
 
-      const loginScreen = document.getElementById('screenAuth') || document.getElementById('screenLogin');
-    const isLoggedIn = !loginScreen || loginScreen.style.display === 'none' || window.getComputedStyle(loginScreen).display === 'none';
-    const pvtBtn = document.getElementById('nkc-pvt-floating-btn');
-    if (isLoggedIn) {
+          const lobby = document.getElementById('screenLobby');
+    const room = document.getElementById('screenRoom');
+    const inGame = (lobby && window.getComputedStyle(lobby).display !== 'none') ||
+                   (room && window.getComputedStyle(room).display !== 'none');
+
+    if (inGame) {
       injectPvtButton();
+      const pvtBtn = document.getElementById('nkc-pvt-floating-btn');
       if (pvtBtn) pvtBtn.style.display = 'flex';
-    } else if (pvtBtn) {
-      pvtBtn.style.display = 'none';
+    } else {
+      const pvtBtn = document.getElementById('nkc-pvt-floating-btn');
+      if (pvtBtn) pvtBtn.style.display = 'none';
     }
+
 
 
   setInterval(() => {
