@@ -9,6 +9,11 @@
     { id: 'room4', name: '👑 Soba 4 – Carski klub' }
   ];
 
+  // Sakrij staro roze dugme odmah i sakrij čet dok je Profil otvoren
+  const immediateStyle = document.createElement('style');
+  immediateStyle.textContent = '#btnEnterRoom { display: none !important; } body:not(:has(#screenRoom.active)) .bottom-chat-wrapper { display: none !important; }';
+  document.head.appendChild(immediateStyle);
+
   function getUserObj() {
     if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) return currentUser;
     try { return JSON.parse(localStorage.getItem('nkc_saved_user') || 'null'); } catch (e) { return null; }
@@ -19,12 +24,13 @@
     if (u.isBoss || u.uid === 'boss_duki' || (u.email && u.email.toLowerCase() === 'dulecasper@gmail.com')) return true;
     if (u.isMod || u.role === 'mod') return true;
     const rId = Number(u.rankId) || Number(u.level) || 1;
-    return rId >= 12; // VIP 8+
+    return rId >= 12;
   }
 
   async function enterSelectedRoom(roomId, vipCodeLabel) {
     window.CURRENT_ROOM_ID = roomId;
     window.lastProcessedSpinTs = 0;
+    window.isSpinningNow = false;
 
     const feed = document.getElementById('chatFeed');
     if (feed) {
@@ -42,11 +48,11 @@
         document.body.appendChild(codeBanner);
       }
       codeBanner.style.display = 'block';
-      codeBanner.textContent = '🔑 VIP Pozivnica: ' + vipCodeLabel + ' (klikni da kopiraš)';
+      codeBanner.textContent = '🔑 VIP Pozivnica: ' + vipCodeLabel + ' (kopiraj)';
       codeBanner.onclick = () => {
         if (navigator.clipboard) navigator.clipboard.writeText(vipCodeLabel);
         codeBanner.textContent = '✅ Kopirano: ' + vipCodeLabel;
-        setTimeout(() => { codeBanner.textContent = '🔑 VIP Pozivnica: ' + vipCodeLabel + ' (klikni da kopiraš)'; }, 2000);
+        setTimeout(() => { codeBanner.textContent = '🔑 VIP Pozivnica: ' + vipCodeLabel + ' (kopiraj)'; }, 2000);
       };
     } else if (codeBanner) {
       codeBanner.style.display = 'none';
@@ -55,25 +61,35 @@
     const modal = document.getElementById('nkc-vip-room-modal');
     if (modal) modal.remove();
 
+    // Odmah prebaci ekran sa Profila na Sobu
+    const lobby = document.getElementById('screenLobby');
+    const room = document.getElementById('screenRoom');
+    if (lobby) {
+      lobby.classList.remove('active');
+      lobby.style.display = 'none';
+    }
+    if (room) {
+      room.style.display = 'flex';
+      room.classList.add('active');
+    }
+
     if (typeof enterRoomHandler === 'function') {
       await enterRoomHandler();
+    } else if (typeof syncRoom === 'function') {
+      await syncRoom();
     }
   }
 
-  // Ubacuje 4 javne sobe direktno na Profil (#screenLobby) umesto jednog dugmeta
   function renderPublicRoomsOnProfile() {
     const targetWrap = document.getElementById('myProfileMainActions');
     if (!targetWrap || document.getElementById('nkc-profile-rooms-box')) return;
-
-    const oldBtn = document.getElementById('btnEnterRoom');
-    if (oldBtn) oldBtn.style.display = 'none';
 
     const container = document.createElement('div');
     container.id = 'nkc-profile-rooms-box';
     container.style.cssText = 'display:flex;flex-direction:column;gap:8px;width:100%;';
 
     const label = document.createElement('div');
-    label.style.cssText = 'font-size:12px;font-weight:900;color:#4c1d95;text-transform:uppercase;letter-spacing:0.5px;';
+    label.style.cssText = 'font-size:12px;font-weight:900;color:#fde047;text-transform:uppercase;letter-spacing:0.5px;';
     label.textContent = '🍾 Izaberi sobu za igru:';
     container.appendChild(label);
 
@@ -83,7 +99,7 @@
     PUBLIC_ROOMS.forEach(r => {
       const card = document.createElement('button');
       card.type = 'button';
-      card.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#ec4899,#7e22ce);color:#ffffff;border:none;box-shadow:0 4px 12px rgba(126,34,206,0.3);cursor:pointer;text-align:left;';
+      card.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#ec4899,#7e22ce);color:#ffffff;border:none;box-shadow:0 4px 12px rgba(126,34,206,0.35);cursor:pointer;text-align:left;';
 
       const title = document.createElement('div');
       title.style.cssText = 'font-weight:900;font-size:13px;line-height:1.2;margin-bottom:4px;';
@@ -102,7 +118,6 @@
 
     container.appendChild(grid);
 
-    // Posebno dugme ispod za Privatnu VIP sobu (VIP 8+ pravi za 1.000 novčića, ostali ulaze uz pozivnicu)
     const vipOpenBtn = document.createElement('button');
     vipOpenBtn.type = 'button';
     vipOpenBtn.style.cssText = 'width:100%;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#78350f,#b45309);border:1.5px solid #fde047;color:#ffffff;font-weight:900;font-size:13px;cursor:pointer;margin-top:2px;';
@@ -140,7 +155,6 @@
     topRow.appendChild(closeBtn);
     box.appendChild(topRow);
 
-    // Ulazak pomoću pozivnice (druga osoba ulazi isključivo sa kodom pozivnice)
     const joinLabel = document.createElement('div');
     joinLabel.style.cssText = 'font-size:12px;font-weight:800;color:#e9d5ff;margin-bottom:6px;';
     joinLabel.textContent = 'Imaš pozivnicu? Unesi kod da uđeš u privatnu sobu:';
@@ -187,7 +201,6 @@
     divider.style.cssText = 'height:1px;background:rgba(255,255,255,0.15);margin:12px 0;';
     box.appendChild(divider);
 
-    // Pravljenje nove VIP sobe (samo VIP 8+ za 1.000 novčića)
     const canCreate = isVip8OrHigher(u);
     const createBtn = document.createElement('button');
     createBtn.type = 'button';
@@ -249,9 +262,9 @@
   }
 
   async function refreshProfileRoomCounts() {
+    renderPublicRoomsOnProfile();
     const lobby = document.getElementById('screenLobby');
     if (!lobby || window.getComputedStyle(lobby).display === 'none') return;
-    renderPublicRoomsOnProfile();
 
     for (const r of PUBLIC_ROOMS) {
       try {
@@ -264,13 +277,30 @@
     }
   }
 
-  setInterval(refreshProfileRoomCounts, 2500);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderPublicRoomsOnProfile);
+  } else {
+    renderPublicRoomsOnProfile();
+  }
+  setInterval(refreshProfileRoomCounts, 2000);
 
-  const exBtn = document.getElementById('btnExitRoom');
-  if (exBtn) {
-    exBtn.addEventListener('click', () => {
+  // Povratak na Profil iz sobe
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.id === 'btnExitRoom' || btn.textContent.includes('Nazad')) {
       const codeBanner = document.getElementById('nkc-vip-code-pill');
       if (codeBanner) codeBanner.style.display = 'none';
-    });
-  }
+      const room = document.getElementById('screenRoom');
+      const lobby = document.getElementById('screenLobby');
+      if (room) {
+        room.classList.remove('active');
+        room.style.display = 'none';
+      }
+      if (lobby) {
+        lobby.style.display = 'block';
+        lobby.classList.add('active');
+      }
+    }
+  }, true);
 })();
