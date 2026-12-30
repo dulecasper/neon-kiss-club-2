@@ -1,6 +1,10 @@
 let currentBottleDeg = 0;
 let lastGiftTs = 0;
 
+function getActiveRoomId() {
+  return window.CURRENT_ROOM_ID || 'room1';
+}
+
 function getSafeCurrentUser() {
   if (typeof currentUser !== "undefined" && currentUser && currentUser.uid) {
     return currentUser;
@@ -12,7 +16,6 @@ function getSafeCurrentUser() {
       return saved;
     }
   } catch (e) {}
-  // Ako je gost bez UID-a, napravi mu jedinstven ID za ovu sesiju
   let guestId = sessionStorage.getItem("nkc_guest_uid");
   if (!guestId) {
     guestId = "guest_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
@@ -32,12 +35,13 @@ function getSafeCurrentUser() {
 
 async function removeUserFromSeats(uid) {
   if (!uid) return;
+  const rId = getActiveRoomId();
   try {
-    const res = await fetch(`${DB_URL}/${window.CURRENT_ROOM_ID || 'room1'}/seats.json`);)
+    const res = await fetch(`${DB_URL}/${rId}/seats.json`);
     const seats = (await res.json()) || {};
     for (const idx of Object.keys(seats)) {
       if (seats[idx] && seats[idx].uid === uid) {
-        await fetch(`${DB_URL}/${window.CURRENT_ROOM_ID || 'room1'}/seats/${idx}.json`, { method: "DELETE" });).
+        await fetch(`${DB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
       }
     }
   } catch (e) {}
@@ -45,6 +49,7 @@ async function removeUserFromSeats(uid) {
 
 async function enterRoomHandler() {
   const user = getSafeCurrentUser();
+  const rId = getActiveRoomId();
   await removeUserFromSeats(user.uid);
 
   const hc = document.getElementById("hudCoins");
@@ -54,13 +59,13 @@ async function enterRoomHandler() {
   if (hh) hh.textContent = user.isBoss ? "∞" : Number(user.hearts || 0).toLocaleString("sr-RS");
   if (hd) hd.textContent = user.isBoss ? "∞" : Number(user.diamonds || 0).toLocaleString("sr-RS");
 
-  const res = await fetch(`${DB_URL}/room1/seats.json`);
+  const res = await fetch(`${DB_URL}/${rId}/seats.json`);
   const seats = (await res.json()) || {};
 
   for (const idx of Object.keys(seats)) {
     if (seats[idx] && (!seats[idx].lastSeen || Date.now() - Number(seats[idx].lastSeen) > 45000)) {
       delete seats[idx];
-      await fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "DELETE" });
+      await fetch(`${DB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
     }
   }
 
@@ -77,7 +82,7 @@ async function enterRoomHandler() {
   if (mySeat !== -1) {
     window.mySeatIndex = mySeat;
     const izabraniRam = user.frame || localStorage.getItem("nkc_frame_" + user.uid) || (user.isBoss ? "frames/boss.webp" : "");
-    await fetch(`${DB_URL}/room1/seats/${mySeat}.json`, {
+    await fetch(`${DB_URL}/${rId}/seats/${mySeat}.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -118,17 +123,18 @@ async function syncRoom() {
   if (!roomScreen || !roomScreen.classList.contains("active")) return;
 
   const user = getSafeCurrentUser();
+  const rId = getActiveRoomId();
 
   try {
     if (user && window.mySeatIndex !== undefined) {
-      fetch(`${DB_URL}/room1/seats/${window.mySeatIndex}/lastSeen.json`, {
+      fetch(`${DB_URL}/${rId}/seats/${window.mySeatIndex}/lastSeen.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Date.now())
       });
     }
 
-    const res = await fetch(`${DB_URL}/room1.json`);
+    const res = await fetch(`${DB_URL}/${rId}.json`);
     const room = (await res.json()) || {};
     const seats = room.seats || {};
 
@@ -136,7 +142,7 @@ async function syncRoom() {
       const p = seats[idx];
       if (p && (!p.lastSeen || Date.now() - Number(p.lastSeen) > 45000)) {
         delete seats[idx];
-        fetch(`${DB_URL}/room1/seats/${idx}.json`, { method: "DELETE" });
+        fetch(`${DB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
       }
     }
 
@@ -242,8 +248,9 @@ const SEAT_ANGLES = {
 async function spinBottleAction(spinnerName) {
   const user = getSafeCurrentUser();
   if (!user) return;
+  const rId = getActiveRoomId();
 
-  const res = await fetch(DB_URL + "/room1.json");
+  const res = await fetch(`${DB_URL}/${rId}.json`);
   const roomData = (await res.json()) || {};
   const seatsData = roomData.seats || {};
   const lastDeg = (roomData.bottle && roomData.bottle.deg) ? Number(roomData.bottle.deg) : currentBottleDeg;
@@ -269,7 +276,7 @@ async function spinBottleAction(spinnerName) {
   const nextDeg = lastDeg + 1800 + delta;
   currentBottleDeg = nextDeg;
 
-  await fetch(DB_URL + "/room1/bottle.json", {
+  await fetch(`${DB_URL}/${rId}/bottle.json`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -303,7 +310,8 @@ if (giftBtn) {
   giftBtn.onclick = async () => {
     const user = getSafeCurrentUser();
     if (!user) return;
-    await fetch(`${DB_URL}/room1/giftEvent.json`, {
+    const rId = getActiveRoomId();
+    await fetch(`${DB_URL}/${rId}/giftEvent.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
