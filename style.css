@@ -748,41 +748,6 @@ button:active { transform: scale(0.96); }
 .seat .seat-hearts-badge {
   z-index: 10 !important;
 }
-/* === PRILAGOĐAVANJE ZA TABLET I POLOŽENI EKRAN (LANDSCAPE) === */
-@media screen and (orientation: landscape) and (min-width: 700px) {
-  /* 1. Zaključaj ekran sobe da nema skrolovanja gore-dole */
-  html, body, #screenRoom {
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    overflow: hidden !important;
-  }
-
-  /* 2. Centriraj celu donju traku četa (.bottom-chat-wrapper) na sredinu ekrana */
-  .bottom-chat-wrapper {
-    position: fixed !important;
-    bottom: 8px !important;
-    left: 50% !important;
-    right: auto !important;
-    transform: translateX(-50%) !important;
-    width: 90% !important;
-    max-width: 560px !important;
-    margin: 0 !important;
-  }
-
-  /* 3. Smanji mrežu sa 12 stolica da cela stane iznad donje trake bez sečenja */
-  #screenRoom > div:has(.seat) {
-    transform: scale(0.82) !important;
-    transform-origin: top center !important;
-    margin-top: 2px !important;
-  }
-
-  /* 4. PROFIL: Omogući skrolovanje na profilu ili smanji naslovnu da se vide donje kartice */
-  #screenLobby {
-    height: 100dvh !important;
-    overflow-y: auto !important;
-    padding-bottom: 24px !important;
-  }
-}
 
 
 
