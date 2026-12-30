@@ -1,9 +1,9 @@
 (function() {
   const API_KEY = 'AIzaSyDBVQbHqSXmenr-88bMgjB10dFLBQ-zm78';
-  const DB_BASE = 'https://firebaseio.com';
+  const DB_BASE = 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
   const BOSS_EMAIL = 'dulecasper@gmail.com';
 
-  let authMode = 'login'; // 'login' ili 'register'
+  let authMode = 'login';
 
   function getSavedAccounts() {
     try { return JSON.parse(localStorage.getItem('nkc_fb_accounts') || '[]'); } catch (e) { return []; }
@@ -17,8 +17,6 @@
 
   function buildFacebookAuthScreen() {
     if (document.getElementById('nkc-fb-auth-overlay')) return;
-
-    // Sakrij stari ekran za prijavu ako postoji
     const oldAuth = document.getElementById('screenAuth') || document.getElementById('screenLogin');
     if (oldAuth) oldAuth.style.display = 'none';
 
@@ -30,20 +28,15 @@
       '<div style="width:100%;max-width:390px;text-align:center;">' +
         '<div style="font-size:28px;font-weight:900;background:linear-gradient(90deg,#f472b6,#fde047,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;">💋 NEON KISS CLUB</div>' +
         '<div style="font-size:12px;color:#d8b4fe;margin-bottom:16px;">Zavrti flašu, upoznaj nove ljude i osvoji srca</div>' +
-
-        // Facebook "Sačuvani profili" (1-klik prijava)
         '<div id="nkc-fb-saved-wrap" style="display:none;margin-bottom:16px;">' +
           '<div style="font-size:12px;font-weight:800;color:#e9d5ff;margin-bottom:8px;">Nedavne prijave (klikni na profil)</div>' +
           '<div id="nkc-fb-saved-list" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"></div>' +
         '</div>' +
-
-        // Glavna kartica za Email + Lozinku
         '<div style="background:rgba(28,14,56,0.94);border:1.5px solid #9333ea;border-radius:22px;padding:18px;box-shadow:0 12px 35px rgba(0,0,0,0.85);">' +
           '<div style="display:flex;gap:6px;margin-bottom:14px;background:#15092b;padding:4px;border-radius:12px;">' +
             '<button type="button" id="nkc-tab-login" style="flex:1;padding:8px;border:none;border-radius:9px;background:#9333ea;color:#fff;font-weight:900;font-size:13px;cursor:pointer;">Prijavi se</button>' +
             '<button type="button" id="nkc-tab-reg" style="flex:1;padding:8px;border:none;border-radius:9px;background:transparent;color:#c084fc;font-weight:800;font-size:13px;cursor:pointer;">Novi nalog</button>' +
           '</div>' +
-
           '<div id="nkc-reg-fields" style="display:none;flex-direction:column;gap:10px;margin-bottom:10px;">' +
             '<input type="text" id="nkc-auth-name" placeholder="Tvoje ime / nadimak u igri" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #6b21a8;background:#221042;color:#fff;font-size:14px;outline:none;box-sizing:border-box;" />' +
             '<select id="nkc-auth-gender" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #6b21a8;background:#221042;color:#fff;font-size:14px;outline:none;box-sizing:border-box;">' +
@@ -51,18 +44,16 @@
               '<option value="female">👩 Žensko</option>' +
             '</select>' +
           '</div>' +
-
           '<div style="display:flex;flex-direction:column;gap:10px;">' +
             '<input type="email" id="nkc-auth-email" placeholder="Tvoj e-mail (npr. ime@gmail.com)" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #6b21a8;background:#221042;color:#fff;font-size:14px;outline:none;box-sizing:border-box;" />' +
             '<input type="password" id="nkc-auth-pass" placeholder="Lozinka (minimum 6 znakova)" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #6b21a8;background:#221042;color:#fff;font-size:14px;outline:none;box-sizing:border-box;" />' +
             '<div id="nkc-auth-err" style="display:none;color:#fca5a5;background:rgba(153,27,27,0.45);border:1px solid #ef4444;border-radius:10px;padding:8px;font-size:12px;font-weight:700;"></div>' +
-            '<button type="button" id="nkc-auth-submit" style="width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#ec4899,#9333ea);color:#fff;font-weight:900;font-size:15px;cursor:pointer;margin-top:4px;box-shadow:0 4px 15px rgba(236,72,153,0.4);">Prijavi se u klub 💋</button>' +
+            '<button type="button" id="nkc-auth-submit" style="width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#ec4899,#9333ea);color:#fff;font-weight:900;font-size:15px;cursor:pointer;margin-top:4px;">Prijavi se u klub 💋</button>' +
           '</div>' +
         '</div>' +
       '</div>';
 
     document.body.appendChild(overlay);
-    // Prebacivanje tabova Prijava / Novi nalog
     const tabLogin = document.getElementById('nkc-tab-login');
     const tabReg   = document.getElementById('nkc-tab-reg');
     const regBox   = document.getElementById('nkc-reg-fields');
@@ -84,7 +75,6 @@
       subBtn.textContent = 'Napravi nalog (+4.000 🪙)';
     };
 
-    // Prikaži Facebook kartice sačuvanih naloga
     const saved = getSavedAccounts();
     if (saved.length > 0) {
       document.getElementById('nkc-fb-saved-wrap').style.display = 'block';
@@ -112,8 +102,8 @@
   }
 
   async function handleFirebaseAuth() {
-    const email = document.getElementById('nkc-auth-email').value.trim().toLowerCase();
-    const pass  = document.getElementById('nkc-auth-pass').value;
+    const email   = document.getElementById('nkc-auth-email').value.trim().toLowerCase();
+    const pass    = document.getElementById('nkc-auth-pass').value;
     const nameInp = document.getElementById('nkc-auth-name').value.trim();
     const gender  = document.getElementById('nkc-auth-gender').value;
     const errBox  = document.getElementById('nkc-auth-err');
@@ -126,11 +116,97 @@
       errBox.style.display = 'block';
       return;
     }
-        if (!pass || String(pass).length  {
-    const savedRaw = localStorage.getItem('nkc_saved_user');
-    if (!savedRaw) {
-      buildFacebookAuthScreen();
+    if (!pass || !(String(pass).length >= 6)) {
+      errBox.textContent = 'Lozinka mora imati najmanje 6 karaktera.';
+      errBox.style.display = 'block';
+      return;
     }
+    if (authMode === 'register' && !nameInp) {
+      errBox.textContent = 'Unesi svoje ime ili nadimak u igri.';
+      errBox.style.display = 'block';
+      return;
+    }
+
+    subBtn.disabled = true;
+    subBtn.textContent = 'Povezivanje...';
+
+    const endpoint = (authMode === 'register')
+      ? 'https://googleapis.com' + API_KEY
+      : 'https://googleapis.com' + API_KEY;
+
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, password: pass, returnSecureToken: true })
+      });
+      const data = await res.json();
+
+      if (data.error) {
+        let msg = data.error.message;
+        if (msg.includes('EMAIL_EXISTS')) msg = 'Ovaj e-mail je već registrovan! Klikni na "Prijavi se".';
+        else if (msg.includes('INVALID_LOGIN_CREDENTIALS') || msg.includes('EMAIL_NOT_FOUND') || msg.includes('INVALID_PASSWORD')) msg = 'Pogrešan e-mail ili lozinka.';
+        errBox.textContent = msg;
+        errBox.style.display = 'block';
+        subBtn.disabled = false;
+        subBtn.textContent = (authMode === 'register') ? 'Napravi nalog (+4.000 🪙)' : 'Prijavi se u klub 💋';
+        return;
+      }
+
+      const isBossEmail = (email === BOSS_EMAIL);
+      const uid = isBossEmail ? 'boss_duki' : data.localId;
+
+      const pRes = await fetch(DB_BASE + '/players/' + uid + '.json');
+      let profile = await pRes.json();
+
+      if (!profile) {
+        profile = {
+          uid: uid,
+          email: email,
+          name: isBossEmail ? 'CARSKI BOSS' : (nameInp || email.split('@')[0]),
+          gender: gender || 'male',
+          photo: 'https://dicebear.com' + encodeURIComponent(uid),
+          coins: isBossEmail ? 999999 : 4000,
+          level: isBossEmail ? 17 : 1,
+          rankId: isBossEmail ? 17 : 1,
+          isBoss: isBossEmail,
+          kisses: 0
+        };
+        await fetch(DB_BASE + '/players/' + uid + '.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(profile)
+        });
+      }
+
+      if (isBossEmail) {
+        profile.isBoss = true;
+        profile.uid = 'boss_duki';
+        if (!profile.name) profile.name = 'CARSKI BOSS';
+      }
+
+      saveAccountCard({ email: email, pass: pass, name: profile.name, photo: profile.photo });
+      localStorage.setItem('nkc_saved_user', JSON.stringify(profile));
+      window.currentUser = profile;
+
+      document.getElementById('nkc-fb-auth-overlay').remove();
+      const lobby = document.getElementById('screenLobby');
+      if (lobby) lobby.style.display = 'block';
+
+      if (document.getElementById('lobbyName')) document.getElementById('lobbyName').textContent = profile.name;
+      if (document.getElementById('lobbyAvatar')) document.getElementById('lobbyAvatar').src = profile.photo;
+      if (document.getElementById('lobbyCoins')) document.getElementById('lobbyCoins').textContent = isBossEmail ? '∞' : profile.coins;
+
+    } catch (e) {
+      errBox.textContent = 'Greška pri povezivanju sa serverom.';
+      errBox.style.display = 'block';
+      subBtn.disabled = false;
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedRaw = localStorage.getItem('nkc_saved_user');
+    if (!savedRaw) buildFacebookAuthScreen();
   });
 
   setInterval(() => {
@@ -138,9 +214,6 @@
     const room = document.getElementById('screenRoom');
     const inLobby = lobby && window.getComputedStyle(lobby).display !== 'none';
     const inRoom  = room && window.getComputedStyle(room).display !== 'none';
-    if (!inLobby && !inRoom) {
-      buildFacebookAuthScreen();
-    }
+    if (!inLobby && !inRoom) buildFacebookAuthScreen();
   }, 800);
 })();
-
