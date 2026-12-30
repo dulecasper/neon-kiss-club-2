@@ -29,19 +29,25 @@
     try { inv = JSON.parse(localStorage.getItem(key)); } catch (e) {}
 
     // Početni poklon za novog člana: 4000 coinsa, 10 običnih čizmica, 5 šansi, 0 zlatnih (do 5. nivoa)
-    if (!inv) {
+        if (!inv) {
+      const startCoins = (!u.coins || Number(u.coins) <= 100) ? 4000 : Number(u.coins);
       inv = {
-        coins: (u.coins !== undefined) ? Number(u.coins) : 4000,
+        coins: startCoins,
         brownBoots: 10,
         goldBoots: 0,
         kisses: 5,
         lastDaily: ''
       };
-      if (u.coins === undefined && !u.isBoss) {
-        u.coins = 4000;
-        if (typeof currentUser !== 'undefined' && currentUser) currentUser.coins = 4000;
+      if (!u.isBoss) {
+        u.coins = startCoins;
+        if (typeof currentUser !== 'undefined' && currentUser) currentUser.coins = startCoins;
+        const lc = document.getElementById('lobbyCoins');
+        const rc = document.getElementById('roomMyCoins');
+        if (lc) lc.textContent = startCoins;
+        if (rc) rc.textContent = startCoins;
       }
     }
+
 
     // Strogo pravilo: ispod 5. nivoa nema zlatnih čizmica (osim za BOSS/MOD)
     const lvl = Number(u.rankId) || Number(u.level) || 1;
