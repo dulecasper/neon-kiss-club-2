@@ -36,7 +36,8 @@
         brownBoots: 10,
         goldBoots: 0,
         kisses: 5,
-        lastDaily: ''
+                lastDaily: new Date().toISOString().slice(0, 10)
+
       };
       if (!u.isBoss) {
         u.coins = startCoins;
