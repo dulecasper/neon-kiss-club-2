@@ -748,6 +748,24 @@ button:active { transform: scale(0.96); }
 .seat .seat-hearts-badge {
   z-index: 10 !important;
 }
+/* SAVRŠEN KVADRAT ZA TELEFON + CENTRIRAN ČET ZA TABLET */
+@media (max-width: 579px) {
+  #screenRoom .game-arena.kk-grid-10 {
+    width: min(94vw, calc(100dvh - 260px)) !important;
+    max-width: none !important;
+    aspect-ratio: 1 / 1 !important;
+    gap: 10px !important;
+  }
+}
+
+@media (min-width: 600px) {
+  .bottom-chat-wrapper {
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    max-width: 560px !important;
+  }
+}
 
 
 
