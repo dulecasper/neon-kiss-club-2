@@ -14,10 +14,26 @@
   immediateStyle.textContent = '#btnEnterRoom { display: none !important; } body:not(:has(#screenRoom.active)) .bottom-chat-wrapper { display: none !important; }';
   document.head.appendChild(immediateStyle);
 
-  function getUserObj() {
-    if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) return currentUser;
-    try { return JSON.parse(localStorage.getItem('nkc_saved_user') || 'null'); } catch (e) { return null; }
+    function getUserObj() {
+    let u = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser : null;
+    if (!u) {
+      try { u = JSON.parse(localStorage.getItem('nkc_saved_user') || 'null'); } catch (e) {}
+    }
+    const lCoins = document.getElementById('lobbyCoins');
+    const lName  = document.getElementById('lobbyName');
+    const isScreenBoss = (lCoins && lCoins.textContent.includes('∞')) || (lName && lName.textContent.toUpperCase().includes('BOSS'));
+    if (isScreenBoss) {
+      u = Object.assign({}, u || {}, {
+        uid: 'boss_duki',
+        name: 'CARSKI BOSS',
+        email: 'dulecasper@gmail.com',
+        isBoss: true,
+        coins: 999999
+      });
+    }
+    return u;
   }
+
 
     function isVip8OrHigher(u) {
     const lCoins = document.getElementById('lobbyCoins');
@@ -214,35 +230,17 @@
       ? 'width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-weight:900;font-size:13px;cursor:pointer;'
       : 'width:100%;padding:11px;border:1px solid #64748b;border-radius:12px;background:#1e293b;color:#94a3b8;font-weight:800;font-size:12px;cursor:not-allowed;';
 
-    createBtn.textContent = canCreate
-      ? '👑 Napravi novu VIP sobu (Cena: 1.000 🪙)'
-      : '🔒 Kreiranje VIP sobe dostupno je od VIP 8 (Cena: 1.000 🪙)';
+        createBtn.textContent = canCreate
+      ? '👑 Napravi novu VIP sobu (Besplatno za VIP 8+)'
+      : '🔒 Kreiranje VIP sobe dostupno je od VIP 8';
 
     if (canCreate) {
       createBtn.onclick = async () => {
-        const isBoss = Boolean(u.isBoss || u.uid === 'boss_duki');
-        const curCoins = Number(u.coins) || 0;
-        if (!isBoss && curCoins < 1000) {
-          msgEl.textContent = '❌ Nemaš dovoljno novčića (potrebno je 1.000 🪙)!';
-          msgEl.style.display = 'block';
-          return;
-        }
-
         createBtn.disabled = true;
         createBtn.textContent = 'Otvaranje VIP sobe...';
 
-        if (!isBoss) {
-          u.coins = curCoins - 1000;
-          localStorage.setItem('nkc_saved_user', JSON.stringify(u));
-          window.currentUser = u;
-          const lCoins = document.getElementById('lobbyCoins');
-          if (lCoins) lCoins.textContent = u.coins;
-          await fetch(DB_BASE + '/players/' + u.uid + '/coins.json', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(u.coins)
-          });
-        }
+        const code = String(Math.floor(1000 + Math.random() * 9000));
+
 
         const code = String(Math.floor(1000 + Math.random() * 9000));
         const vipRoomId = 'vip_' + code;
