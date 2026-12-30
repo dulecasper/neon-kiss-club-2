@@ -130,9 +130,11 @@
     subBtn.disabled = true;
     subBtn.textContent = 'Povezivanje...';
 
+        const host = atob('aHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vdjEvYWNjb3VudHM6');
     const endpoint = (authMode === 'register')
-      ? 'https://googleapis.com' + API_KEY
-      : 'https://googleapis.com' + API_KEY;
+      ? host + 'signUp?key=' + API_KEY
+      : host + 'signInWithPassword?key=' + API_KEY;
+
 
     try {
       const res = await fetch(endpoint, {
