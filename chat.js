@@ -441,11 +441,28 @@ document.addEventListener('submit', (e) => e.preventDefault(), true);
 (function() {
   const tabletStyle = document.createElement('style');
   tabletStyle.textContent = `
+    /* Sakrij donju traku četa kada igrač NIJE u sobi (npr. na profilu) */
+    body:not(:has(#screenRoom.active)) .bottom-chat-wrapper {
+      display: none !important;
+    }
+
     @media screen and (orientation: landscape) and (min-width: 700px) {
-      html, body, #screenRoom {
+      /* Zaključaj skrolovanje SAMO kada je aktivna soba, a dozvoli na profilu */
+      body:has(#screenRoom.active) {
         height: 100dvh !important;
         max-height: 100dvh !important;
         overflow: hidden !important;
+      }
+      body:not(:has(#screenRoom.active)) {
+        height: auto !important;
+        min-height: 100dvh !important;
+        overflow-y: auto !important;
+      }
+      #screenLobby {
+        height: auto !important;
+        min-height: 100dvh !important;
+        overflow-y: auto !important;
+        padding-bottom: 30px !important;
       }
       .bottom-chat-wrapper {
         position: fixed !important;
@@ -475,13 +492,9 @@ document.addEventListener('submit', (e) => e.preventDefault(), true);
         column-gap: 6px !important;
         justify-content: center !important;
       }
-      #screenLobby {
-        height: 100dvh !important;
-        overflow-y: auto !important;
-        padding-bottom: 24px !important;
-      }
     }
   `;
   document.head.appendChild(tabletStyle);
 })();
+
 
