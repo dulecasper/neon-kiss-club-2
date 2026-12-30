@@ -1,6 +1,8 @@
 (function() {
   let replyState = null;
   let chatHidden = true;
+  let lastSeenTs = Date.now();
+  let unreadCount = 0;
 
   const styleTag = document.createElement('style');
   styleTag.id = 'nkc-chat-hide-style';
