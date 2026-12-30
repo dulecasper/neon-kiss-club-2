@@ -437,64 +437,12 @@ document.addEventListener('submit', (e) => e.preventDefault(), true);
     } catch (e) {}
   }, 1500);
 })();
-// === TABLET / POLOŽENI EKRAN (LANDSCAPE) FIX ===
+// === SAMO CENTRIRANJE ČETA NA ŠIROKIM EKRANIMA ===
 (function() {
-  const tabletStyle = document.createElement('style');
-  tabletStyle.textContent = `
-    /* Sakrij donju traku četa kada igrač NIJE u sobi (npr. na profilu) */
-    body:not(:has(#screenRoom.active)) .bottom-chat-wrapper {
-      display: none !important;
-    }
-
-    @media screen and (orientation: landscape) and (min-width: 700px) {
-      /* Zaključaj skrolovanje SAMO kada je aktivna soba, a dozvoli na profilu */
-      body:has(#screenRoom.active) {
-        height: 100dvh !important;
-        max-height: 100dvh !important;
-        overflow: hidden !important;
-      }
-      body:not(:has(#screenRoom.active)) {
-        height: auto !important;
-        min-height: 100dvh !important;
-        overflow-y: auto !important;
-      }
-      #screenLobby {
-        height: auto !important;
-        min-height: 100dvh !important;
-        overflow-y: auto !important;
-        padding-bottom: 30px !important;
-      }
-      .bottom-chat-wrapper {
-        position: fixed !important;
-        bottom: 8px !important;
-        left: 0 !important;
-        right: 0 !important;
-        margin: 0 auto !important;
-        width: 92% !important;
-        max-width: 560px !important;
-        transform: none !important;
-      }
-      #chatForm {
-        width: 100% !important;
-        max-width: 100% !important;
-        display: flex !important;
-        align-items: center !important;
-      }
-      #chatForm .input-wrap {
-        flex: 1 !important;
-        min-width: 140px !important;
-      }
-      #screenRoom > div:has(.seat) {
-        transform: scale(0.78) !important;
-        transform-origin: top center !important;
-        margin: -6px auto 0 auto !important;
-        gap: 6px !important;
-        column-gap: 6px !important;
-        justify-content: center !important;
-      }
-    }
-  `;
-  document.head.appendChild(tabletStyle);
+  const s = document.createElement('style');
+  s.textContent = '@media screen and (min-width: 700px) { .bottom-chat-wrapper { left: 0 !important; right: 0 !important; margin: 0 auto !important; max-width: 560px !important; } }';
+  document.head.appendChild(s);
 })();
+
 
 
