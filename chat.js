@@ -437,4 +437,51 @@ document.addEventListener('submit', (e) => e.preventDefault(), true);
     } catch (e) {}
   }, 1500);
 })();
+// === TABLET / POLOŽENI EKRAN (LANDSCAPE) FIX ===
+(function() {
+  const tabletStyle = document.createElement('style');
+  tabletStyle.textContent = `
+    @media screen and (orientation: landscape) and (min-width: 700px) {
+      html, body, #screenRoom {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
+      }
+      .bottom-chat-wrapper {
+        position: fixed !important;
+        bottom: 8px !important;
+        left: 0 !important;
+        right: 0 !important;
+        margin: 0 auto !important;
+        width: 92% !important;
+        max-width: 560px !important;
+        transform: none !important;
+      }
+      #chatForm {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+      #chatForm .input-wrap {
+        flex: 1 !important;
+        min-width: 140px !important;
+      }
+      #screenRoom > div:has(.seat) {
+        transform: scale(0.78) !important;
+        transform-origin: top center !important;
+        margin: -6px auto 0 auto !important;
+        gap: 6px !important;
+        column-gap: 6px !important;
+        justify-content: center !important;
+      }
+      #screenLobby {
+        height: 100dvh !important;
+        overflow-y: auto !important;
+        padding-bottom: 24px !important;
+      }
+    }
+  `;
+  document.head.appendChild(tabletStyle);
+})();
 
