@@ -258,3 +258,46 @@
     }
   }, true);
 })();
+// === POTPUNO PREUZIMANJE PRIJAVE I BOSS STATUSA ===
+(function() {
+  const origAlert = window.alert;
+  window.alert = function(msg) {
+    if (String(msg).includes('Niste prijavljeni')) return;
+    return origAlert.apply(this, arguments);
+  };
+
+  setInterval(() => {
+    const raw = localStorage.getItem('nkc_saved_user');
+    if (!raw) return;
+    try {
+      const p = JSON.parse(raw);
+      if (!p || !p.email) return;
+
+      const isBoss = (p.email.toLowerCase() === 'dulecasper@gmail.com' || p.isBoss);
+      if (isBoss) {
+        p.isBoss = true;
+        p.uid = 'boss_duki';
+        p.name = 'CARSKI BOSS';
+        p.coins = 999999;
+      }
+
+      if (typeof currentUser !== 'undefined' && currentUser) {
+        Object.assign(currentUser, p);
+      }
+      window.currentUser = p;
+
+      const lCoins = document.getElementById('lobbyCoins');
+      const rCoins = document.getElementById('roomMyCoins');
+      const lName  = document.getElementById('lobbyName');
+
+      if (isBoss) {
+        if (lCoins) lCoins.textContent = '∞';
+        if (rCoins) rCoins.textContent = '∞';
+        if (lName && !lName.textContent.includes('BOSS')) lName.textContent = 'CARSKI BOSS';
+      } else {
+        if (lCoins && (lCoins.textContent === '0' || lCoins.textContent === '100')) lCoins.textContent = p.coins || 4000;
+        if (rCoins && (rCoins.textContent === '0' || rCoins.textContent === '100')) rCoins.textContent = p.coins || 4000;
+      }
+    } catch (e) {}
+  }, 400);
+})();
