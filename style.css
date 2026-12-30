@@ -748,6 +748,33 @@ button:active { transform: scale(0.96); }
 .seat .seat-hearts-badge {
   z-index: 10 !important;
 }
+/* === PRILAGOĐAVANJE ZA TABLET I POLOŽENI EKRAN (LANDSCAPE) === */
+@media screen and (orientation: landscape) and (min-width: 700px) {
+  /* Centriraj donju traku četa i prozor sa porukama na sredinu ekrana */
+  #chatForm,
+  #chatFeed {
+    max-width: 560px !important;
+    width: 90% !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  /* Smanji malo visinu stola da donji red igrača ne udara u čet */
+  #screenRoom .table-grid,
+  #screenRoom .seats-grid {
+    max-width: 680px !important;
+    max-height: calc(100vh - 130px) !important;
+    margin: 0 auto !important;
+  }
+
+  /* Malo kompaktnije kartice igrača na nižim položenim ekranima */
+  #screenRoom .seat {
+    transform: scale(0.92);
+  }
+}
 
 
 
