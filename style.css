@@ -760,14 +760,7 @@ button:active { transform: scale(0.96); }
   }
 }
 
-@media (min-width: 600px) {
-  .bottom-chat-wrapper {
-    left: 0 !important;
-    right: 0 !important;
-    margin: 0 auto !important;
-    max-width: 560px !important;
-  }
-}
+
 
 
 
