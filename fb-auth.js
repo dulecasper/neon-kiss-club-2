@@ -219,3 +219,42 @@
     if (!inLobby && !inRoom) buildFacebookAuthScreen();
   }, 800);
 })();
+// === POVEZIVANJE SA APP.JS I DUGMETOM "UĐI U SOBU SA FLAŠOM" ===
+(function() {
+  function syncToLegacyApp() {
+    const raw = localStorage.getItem('nkc_saved_user');
+    if (!raw) return;
+    try {
+      const p = JSON.parse(raw);
+      if (!p || !p.uid) return;
+      // Popuni sve moguće ključeve koje app.js može da traži
+      localStorage.setItem('currentUser', raw);
+      localStorage.setItem('nkc_user', raw);
+      localStorage.setItem('user', raw);
+      if (typeof currentUser !== 'undefined' && (!currentUser || !currentUser.uid)) {
+        Object.assign(currentUser, p);
+      }
+    } catch (e) {}
+  }
+
+  setInterval(syncToLegacyApp, 500);
+
+  // Ako stari kod izbaci "Niste prijavljeni!" pri kliku na "Uđi u sobu sa flašom", prebaci direktno u sobu
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.textContent.includes('Uđi u sobu')) {
+      const raw = localStorage.getItem('nkc_saved_user');
+      if (!raw) return;
+      syncToLegacyApp();
+      setTimeout(() => {
+        const lobby = document.getElementById('screenLobby');
+        const room = document.getElementById('screenRoom');
+        if (room && window.getComputedStyle(room).display === 'none') {
+          if (lobby) lobby.style.display = 'none';
+          room.style.display = 'block';
+        }
+      }, 150);
+    }
+  }, true);
+})();
