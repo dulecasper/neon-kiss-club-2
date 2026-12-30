@@ -275,7 +275,8 @@
       window.flyBootAnimation(mySeatIdx, toSeatIdx, isGold);
 
       if (isGold) {
-        const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebasedatabase.app';
+        const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
+
         setTimeout(async () => {
           try {
             await fetch(dbBase + '/room1/seats/' + toSeatIdx + '.json', { method: 'DELETE' });
