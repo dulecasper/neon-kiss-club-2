@@ -264,3 +264,7 @@
 
   setInterval(trimOldChatMessages, 4000);
 })();
+if (window.location.search === '?') {
+  window.history.replaceState({}, document.title, window.location.pathname);
+}
+document.addEventListener('submit', (e) => e.preventDefault(), true);
