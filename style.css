@@ -750,58 +750,40 @@ button:active { transform: scale(0.96); }
 }
 /* === PRILAGOĐAVANJE ZA TABLET I POLOŽENI EKRAN (LANDSCAPE) === */
 @media screen and (orientation: landscape) and (min-width: 700px) {
-  /* 1. SOBA: Centriraj ceo donji panel četa na sredinu ekrana */
-  #screenRoom .chat-bar,
-  #screenRoom .chat-dock,
-  #screenRoom .chat-container,
-  #chatForm,
-  #chatFeed {
-    max-width: 560px !important;
-    width: 90% !important;
+  /* 1. Zaključaj ekran sobe da nema skrolovanja gore-dole */
+  html, body, #screenRoom {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  /* 2. Centriraj celu donju traku četa (.bottom-chat-wrapper) na sredinu ekrana */
+  .bottom-chat-wrapper {
+    position: fixed !important;
+    bottom: 8px !important;
     left: 50% !important;
     right: auto !important;
     transform: translateX(-50%) !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
+    width: 90% !important;
+    max-width: 560px !important;
+    margin: 0 !important;
   }
 
-  /* 2. SOBA: Podigni i smanji sto da stane ceo iznad četa */
-  #screenRoom .table-grid,
-  #screenRoom .seats-grid,
-  #screenRoom .bottle-board {
-    max-width: 540px !important;
-    max-height: calc(100vh - 155px) !important;
-    margin: 4px auto 0 auto !important;
-    transform: scale(0.86);
-    transform-origin: top center;
+  /* 3. Smanji mrežu sa 12 stolica da cela stane iznad donje trake bez sečenja */
+  #screenRoom > div:has(.seat) {
+    transform: scale(0.82) !important;
+    transform-origin: top center !important;
+    margin-top: 2px !important;
   }
 
-  /* 3. PROFIL: Smanji visinu zaglavlja da donjih 5 kartica bude potpuno vidljivo */
+  /* 4. PROFIL: Omogući skrolovanje na profilu ili smanji naslovnu da se vide donje kartice */
   #screenLobby {
+    height: 100dvh !important;
     overflow-y: auto !important;
-    padding-bottom: 12px !important;
-  }
-
-  #screenLobby .profile-cover,
-  #screenLobby .cover-banner {
-    height: 110px !important;
-    min-height: 110px !important;
-  }
-
-  #screenLobby .lobby-stats-grid,
-  #screenLobby .menu-grid,
-  #screenLobby .bottom-cards {
-    margin-top: 8px !important;
-    gap: 8px !important;
-  }
-
-  #screenLobby .lobby-stats-grid > div,
-  #screenLobby .menu-grid > div,
-  #screenLobby .bottom-cards > div {
-    padding: 8px 6px !important;
-    min-height: auto !important;
+    padding-bottom: 24px !important;
   }
 }
+
 
 
 
