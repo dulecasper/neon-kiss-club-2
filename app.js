@@ -1,6 +1,5 @@
 var DB_URL = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
 
-
 let currentBottleDeg = 0;
 let lastGiftTs = 0;
 
@@ -51,57 +50,71 @@ async function removeUserFromSeats(uid) {
 }
 
 async function enterRoomHandler() {
-  const user = getSafeCurrentUser();
-  const rId = getActiveRoomId();
-  await removeUserFromSeats(user.uid);
+  try {
+    const user = getSafeCurrentUser();
+    const rId = getActiveRoomId();
+    await removeUserFromSeats(user.uid);
 
-  const hc = document.getElementById("hudCoins");
-  const hh = document.getElementById("hudHearts");
-  const hd = document.getElementById("hudDiamonds");
-  if (hc) hc.textContent = user.isBoss ? "∞" : Number(user.coins || 0).toLocaleString("sr-RS");
-  if (hh) hh.textContent = user.isBoss ? "∞" : Number(user.hearts || 0).toLocaleString("sr-RS");
-  if (hd) hd.textContent = user.isBoss ? "∞" : Number(user.diamonds || 0).toLocaleString("sr-RS");
+    const hc = document.getElementById("hudCoins");
+    const hh = document.getElementById("hudHearts");
+    const hd = document.getElementById("hudDiamonds");
+    if (hc) hc.textContent = user.isBoss ? "∞" : Number(user.coins || 0).toLocaleString("sr-RS");
+    if (hh) hh.textContent = user.isBoss ? "∞" : Number(user.hearts || 0).toLocaleString("sr-RS");
+    if (hd) hd.textContent = user.isBoss ? "∞" : Number(user.diamonds || 0).toLocaleString("sr-RS");
 
-  const res = await fetch(`${DB_URL}/${rId}/seats.json`);
-  const seats = (await res.json()) || {};
+    const res = await fetch(`${DB_URL}/${rId}/seats.json`);
+    const seats = (await res.json()) || {};
 
-  for (const idx of Object.keys(seats)) {
-    if (seats[idx] && (!seats[idx].lastSeen || Date.now() - Number(seats[idx].lastSeen) > 45000)) {
-      delete seats[idx];
-      await fetch(`${DB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
-    }
-  }
-
-  let mySeat = user.isBoss ? 0 : -1;
-  if (mySeat === -1) {
-    for (let i = 1; i < 12; i++) {
-      if (!seats[i]) {
-        mySeat = i;
-        break;
+    for (const idx of Object.keys(seats)) {
+      if (seats[idx] && (!seats[idx].lastSeen || Date.now() - Number(seats[idx].lastSeen) > 45000)) {
+        delete seats[idx];
+        await fetch(`${DB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
       }
     }
-  }
 
-  if (mySeat !== -1) {
-    window.mySeatIndex = mySeat;
-    const izabraniRam = user.frame || localStorage.getItem("nkc_frame_" + user.uid) || (user.isBoss ? "frames/boss.webp" : "");
-    await fetch(`${DB_URL}/${rId}/seats/${mySeat}.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        uid: user.uid,
-        name: user.name || "Igrač",
-        photo: user.photo || "",
-        isBoss: !!user.isBoss,
-        frame: izabraniRam,
-        hearts: user.isBoss ? "∞" : (user.hearts || 0),
-        lastSeen: Date.now()
-      })
-    });
-  }
+    let mySeat = user.isBoss ? 0 : -1;
+    if (mySeat === -1) {
+      for (let i = 1; i < 12; i++) {
+        if (!seats[i]) {
+          mySeat = i;
+          break;
+        }
+      }
+    }
 
-  showScreen("screenRoom");
-  syncRoom();
+    if (mySeat !== -1) {
+      window.mySeatIndex = mySeat;
+      const izabraniRam = user.frame || localStorage.getItem("nkc_frame_" + user.uid) || (user.isBoss ? "frames/boss.webp" : "");
+      const putRes = await fetch(`${DB_URL}/${rId}/seats/${mySeat}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          uid: user.uid,
+          name: user.name || "Igrač",
+          photo: user.photo || "",
+          isBoss: !!user.isBoss,
+          frame: izabraniRam,
+          hearts: user.isBoss ? "∞" : (user.hearts || 0),
+          lastSeen: Date.now()
+        })
+      });
+      const putData = await putRes.json();
+      if (!putRes.ok || (putData && putData.error)) {
+        alert("GREŠKA BAZE: " + JSON.stringify(putData));
+      } else {
+        alert("USPEŠNO UPISAN U: " + rId + " na mesto " + mySeat + " (" + (user.name || "Igrač") + ")");
+      }
+    } else {
+      alert("NEMA SLOBODNOG MESTA (mySeat = -1)");
+    }
+
+    if (typeof showScreen === "function") {
+      showScreen("screenRoom");
+    }
+    syncRoom();
+  } catch (err) {
+    alert("GREŠKA U KODU: " + err.message);
+  }
 }
 
 document.querySelectorAll("button").forEach(btn => {
@@ -118,7 +131,9 @@ if (exitBtn) {
       await removeUserFromSeats(user.uid);
     }
     window.mySeatIndex = undefined;
-    showScreen("screenLobby");
+    if (typeof showScreen === "function") {
+      showScreen("screenLobby");
+    }
   };
 }
 async function syncRoom() {
