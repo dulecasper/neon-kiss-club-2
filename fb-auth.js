@@ -382,7 +382,7 @@ document.addEventListener('click', function(e) {
   const btn = e.target.closest('button');
   if (!btn) return;
   const txt = (btn.textContent || '').trim();
-  if (btn.id === 'btnLogout' || (txt.length <= 20 && (txt === 'Odjavi se' || txt === 'Odjava' || txt.includes('Odjavi se')))) {
+  if (btn.id === 'btnLogout' || txt === 'Odjavi se' || txt === 'Odjava') {
     e.preventDefault();
     e.stopImmediatePropagation();
     try {
