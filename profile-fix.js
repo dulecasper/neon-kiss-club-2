@@ -1,11 +1,10 @@
 // Čuvanje profila, sinhronizacija novčića u sobi i prijem novčića od BOSS-a
 setInterval(async () => {
   try {
-    const isBoss = (typeof currentUser !== 'undefined' && currentUser && (currentUser.isBoss || currentUser.uid === 'boss_duki')) ||
-                   document.body.innerText.includes('CARSKI BOSS');
+    const isBoss = (typeof currentUser !== 'undefined' && currentUser && currentUser.email && currentUser.email.toLowerCase() === 'dulecasper@gmail.com');
 
     if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid && !isBoss) {
-      const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebaseio.com';
+      const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
       const res = await fetch(dbBase + '/players/' + currentUser.uid + '/coins.json');
       const dbCoins = await res.json();
       if (dbCoins !== null && dbCoins !== undefined && Number(dbCoins) !== Number(currentUser.coins)) {
