@@ -524,7 +524,7 @@
     btnEl.textContent = oldTxt;
   }
 
-    function injectSwitchRoomButton() {
+      function injectSwitchRoomButton() {
     const oldTopBtn = document.getElementById('btnSwitchRoomTop');
     if (oldTopBtn) oldTopBtn.remove();
 
@@ -535,7 +535,6 @@
     const albumSpan = albumBar ? albumBar.querySelector('span') : null;
     if (!albumBar || !albumSpan) return;
 
-    // Ukloni dugačku plavu pozadinu sa cele srednje trake
     albumBar.style.background = 'transparent';
     albumBar.style.boxShadow = 'none';
     albumBar.style.border = 'none';
@@ -547,7 +546,7 @@
       compactBtn = document.createElement('button');
       compactBtn.id = 'btnSwitchRoomCompact';
       compactBtn.type = 'button';
-      compactBtn.style.cssText = 'padding:5px 10px;border-radius:999px;border:1.5px solid #fde047;background:linear-gradient(135deg,#6d28d9,#be185d);color:#ffffff;font-weight:900;font-size:11px;line-height:1.1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.5);white-space:nowrap;max-width:115px;overflow:hidden;text-overflow:ellipsis;';
+      compactBtn.style.cssText = 'padding:5px 10px;border-radius:999px;border:1.5px solid #fde047;background:linear-gradient(135deg,#6d28d9,#be185d);color:#ffffff;font-weight:900;font-size:11px;line-height:1.1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.5);white-space:nowrap;max-width:135px;overflow:hidden;text-overflow:ellipsis;';
       compactBtn.onclick = function() {
         switchToNextAvailableRoom(compactBtn);
       };
@@ -555,10 +554,10 @@
       albumSpan.parentNode.insertBefore(compactBtn, albumSpan.nextSibling);
     }
 
-     if (!compactBtn.disabled) {
-   compactBtn.textContent = '🔄 Promeni sobu';
- }
-
+    if (!compactBtn.disabled) {
+      compactBtn.textContent = '🔄 Promeni sobu';
+    }
+  }
 
   setInterval(injectSwitchRoomButton, 800);
 })();
