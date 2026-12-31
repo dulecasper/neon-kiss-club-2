@@ -376,12 +376,12 @@
 
   setInterval(injectForgotPasswordLink, 600);
 })();
-// === ČISTO ODJAVLJIVANJE BEZ MEŠANJA NALOGA (TELEFON + TABLET) ===
+// === SIGURNO ODJAVLJIVANJE (SAMO KLIK NA DUGME ODJAVA) ===
 document.addEventListener('click', function(e) {
-  const btn = e.target.closest('button, a, div');
+  const btn = e.target.closest('button');
   if (!btn) return;
   const txt = (btn.textContent || '').trim();
-  if (btn.id === 'btnLogout' || txt === 'Odjavi se' || txt === 'Odjava' || txt.includes('Odjavi')) {
+  if (btn.id === 'btnLogout' || (txt.length <= 20 && (txt === 'Odjavi se' || txt === 'Odjava' || txt.includes('Odjavi se')))) {
     e.preventDefault();
     e.stopImmediatePropagation();
     try {
@@ -395,4 +395,5 @@ document.addEventListener('click', function(e) {
     window.location.href = window.location.pathname + '?logout=' + Date.now();
   }
 }, true);
+
 
