@@ -152,41 +152,17 @@ async function syncRoom() {
       }
     }
 
-    document.querySelectorAll(".seat").forEach(el => {
-      const idx = el.getAttribute("data-seat");
+        for (const idx of Object.keys(seats)) {
       const p = seats[idx];
-      if (!p) {
-        el.className = "seat";
-        el.textContent = "";
-        return;
+      if (p && (!p.lastSeen || Date.now() - Number(p.lastSeen) > 45000)) {
+        delete seats[idx];
+        fetch(`${FIREBASE_RTDB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
       }
-      el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
-      const ramSlika = p.frame || (p.isBoss ? "frames/boss.webp" : "");
+    }
 
-      el.textContent = "";
-      if (ramSlika) {
-        const fImg = document.createElement("img");
-        fImg.className = "vip-frame-img";
-        fImg.src = ramSlika;
-        fImg.alt = "";
-        el.appendChild(fImg);
-      }
-      const pImg = document.createElement("img");
-      pImg.className = "player-pic";
-      pImg.src = p.photo || "";
-      pImg.alt = p.name || "";
-      el.appendChild(pImg);
+    const activePlayers = Object.values(seats).filter(p => p && p.name);
+    const statusEl = document.getElementById("tableStatusText");
 
-      const lbl = document.createElement("span");
-      lbl.className = "seat-label";
-      lbl.textContent = p.name || "Igrač";
-      el.appendChild(lbl);
-
-      const hBadge = document.createElement("span");
-      hBadge.className = "seat-hearts-badge";
-      hBadge.textContent = "💋 " + (p.hearts ?? 0);
-      el.appendChild(hBadge);
-    });
 
     const activePlayers = Object.values(seats).filter(p => p && p.name);
     const statusEl = document.getElementById("tableStatusText");
