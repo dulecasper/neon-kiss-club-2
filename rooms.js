@@ -1,5 +1,5 @@
 (function() {
-  const DB_BASE = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebaseio.com';
+  const DB_BASE = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
   window.CURRENT_ROOM_ID = window.CURRENT_ROOM_ID || 'room1';
 
   const PUBLIC_ROOMS = [
@@ -7,7 +7,7 @@
       id: 'room1',
       name: '💋 Neon Kiss Klub',
       cardBg: 'linear-gradient(135deg, #ec4899, #7e22ce)',
-      roomBg: "linear-gradient(rgba(7, 3, 18, 0.52), rgba(7, 3, 18, 0.62)), url('soba1 png,png') center / cover no-repeat"
+      roomBg: "linear-gradient(rgba(7, 3, 18, 0.52), rgba(7, 3, 18, 0.62)), url('soba1 png.png') center / cover no-repeat"
     },
     {
       id: 'room2',
