@@ -216,6 +216,8 @@
   });
 
   setInterval(() => {
+        if (localStorage.getItem('nkc_saved_user')) return;
+
     const lobby = document.getElementById('screenLobby');
     const room = document.getElementById('screenRoom');
     const inLobby = lobby && window.getComputedStyle(lobby).display !== 'none';
