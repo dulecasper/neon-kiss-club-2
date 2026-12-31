@@ -751,20 +751,30 @@ if (typeof renderProfileView === "function") renderProfileView(user);
       showScreen("screenLobby");
     }
 
-    document.getElementById("btnLogout").onclick = function() {
-      currentUser = null;
-      localStorage.removeItem("nkc_saved_user");
+      document.getElementById("btnLogout").onclick = function() {
+    currentUser = null;
+    localStorage.removeItem("nkc_saved_user");
+    localStorage.removeItem("currentUser");
+    localStorage.removeItem("nkc_user");
+    localStorage.removeItem("user");
+    sessionStorage.clear();
+    window.location.href = window.location.pathname + "?logout=" + Date.now();
+  };
 
-      
-      
-      showScreen("screenLogin");
-    };
+  const savedUser = localStorage.getItem("nkc_saved_user");
+  if (savedUser) {
+    try {
+      const parsedU = JSON.parse(savedUser);
+      currentUser = parsedU;
+      const lobbyEl = document.getElementById("screenLobby");
+      if (lobbyEl) {
+        lobbyEl.classList.add("active");
+        lobbyEl.style.display = "block";
+      }
+      enterLobby(parsedU);
+    } catch (e) {}
+  }
 
-    
-            const savedUser = localStorage.getItem("nkc_saved_user");
-    if (savedUser) {
-      enterLobby(JSON.parse(savedUser));
-    }
     // === MENI I CARSKI BOSS PANEL ===
     let myPublicIp = "";
     fetch("https://ipify.org").then(r => r.json()).then(d => { myPublicIp = d.ip || ""; }).catch(() => {});
