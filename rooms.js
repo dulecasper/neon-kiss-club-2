@@ -342,3 +342,205 @@
     }
   }, true);
 })();
+// === DUGME "PROMENI SOBU" + AUTOMATSKI RED ČEKANJA KADA JE SOBA PUNA (12/12) ===
+(function() {
+  const DB_BASE = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
+  const ROOM_ORDER = ['room1', 'room2', 'room3', 'room4'];
+  const ROOM_NAMES = {
+    room1: '💋 Neon Kiss Klub',
+    room2: '🔥 Vatrena Noć',
+    room3: '💎 Plavi Dijamant',
+    room4: '👑 Carski Zlatni Salon'
+  };
+  const ROOM_BACKGROUNDS = {
+    room1: "linear-gradient(rgba(7, 3, 18, 0.15), rgba(7, 3, 18, 0.22)), url('soba1 png.png') center / cover no-repeat",
+    room2: 'radial-gradient(circle at 50% 32%, rgba(239, 68, 68, 0.34) 0%, rgba(124, 45, 18, 0.52) 48%, #0d0305 100%)',
+    room3: 'radial-gradient(circle at 50% 32%, rgba(6, 182, 212, 0.32) 0%, rgba(30, 58, 138, 0.52) 48%, #020817 100%)',
+    room4: 'radial-gradient(circle at 50% 32%, rgba(251, 191, 36, 0.32) 0%, rgba(120, 53, 15, 0.52) 48%, #0a0602 100%)'
+  };
+
+  let waitingRoomId = null;
+  let waitInterval = null;
+
+  function showRoomSwitchToast(text, isError) {
+    let toast = document.getElementById('nkc-room-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'nkc-room-toast';
+      toast.style.cssText = 'position:fixed;top:92px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:14px;font-size:13px;font-weight:900;color:#ffffff;z-index:99999;text-align:center;max-width:88vw;box-shadow:0 8px 24px rgba(0,0,0,0.85);pointer-events:none;transition:opacity 0.25s ease;';
+      document.body.appendChild(toast);
+    }
+    toast.style.background = isError
+      ? 'linear-gradient(135deg, #b91c1c, #7f1d1d)'
+      : 'linear-gradient(135deg, #6d28d9, #be185d)';
+    toast.style.border = isError ? '1.5px solid #fca5a5' : '1.5px solid #fde047';
+    toast.textContent = text;
+    toast.style.opacity = '1';
+    clearTimeout(window._nkcToastTimer);
+    window._nkcToastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 3200);
+  }
+
+  function stopAutoJoinQueue() {
+    waitingRoomId = null;
+    if (waitInterval) {
+      clearInterval(waitInterval);
+      waitInterval = null;
+    }
+    const bar = document.getElementById('nkc-wait-queue-bar');
+    if (bar) bar.remove();
+  }
+
+  async function isRoomFull(rId) {
+    try {
+      const res = await fetch(DB_BASE + '/' + rId + '/seats.json');
+      const seats = (await res.json()) || {};
+      const activeCount = Object.values(seats).filter(s => s && s.name && s.lastSeen && (Date.now() - Number(s.lastSeen) <= 45000)).length;
+      return activeCount >= 12;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function movePlayerIntoRoom(targetRoomId) {
+    stopAutoJoinQueue();
+
+    const u = (typeof getSafeCurrentUser === 'function') ? getSafeCurrentUser() : window.currentUser;
+    if (u && u.uid && typeof removeUserFromSeats === 'function') {
+      await removeUserFromSeats(u.uid);
+    }
+    window.mySeatIndex = undefined;
+    window.CURRENT_ROOM_ID = targetRoomId;
+    window.lastProcessedSpinTs = 0;
+    window.isSpinningNow = false;
+
+    const feed = document.getElementById('chatFeed');
+    if (feed) {
+      feed.removeAttribute('data-nkc-chat');
+      feed.textContent = '';
+    }
+    const vipPill = document.getElementById('nkc-vip-code-pill');
+    if (vipPill) vipPill.style.display = 'none';
+
+    const lobby = document.getElementById('screenLobby');
+    const roomEl = document.getElementById('screenRoom');
+    if (lobby) {
+      lobby.classList.remove('active');
+      lobby.style.display = 'none';
+    }
+    if (roomEl) {
+      roomEl.style.display = 'flex';
+      roomEl.classList.add('active');
+      roomEl.style.setProperty('background', ROOM_BACKGROUNDS[targetRoomId] || ROOM_BACKGROUNDS.room1, 'important');
+      const albumBar = roomEl.querySelector('.album-bar span');
+      if (albumBar) albumBar.textContent = ROOM_NAMES[targetRoomId] || '💋 Neon Kiss Klub';
+    }
+
+    if (typeof enterRoomHandler === 'function') {
+      await enterRoomHandler();
+    }
+    showRoomSwitchToast('✅ Ušli ste u: ' + (ROOM_NAMES[targetRoomId] || targetRoomId), false);
+  }
+  function startAutoJoinQueue(targetRoomId) {
+    stopAutoJoinQueue();
+    waitingRoomId = targetRoomId;
+
+    const rName = ROOM_NAMES[targetRoomId] || targetRoomId;
+    const bar = document.createElement('div');
+    bar.id = 'nkc-wait-queue-bar';
+    bar.style.cssText = 'position:fixed;bottom:76px;left:50%;transform:translateX(-50%);width:92%;max-width:440px;background:linear-gradient(135deg,#78350f,#b45309);border:2px solid #fde047;border-radius:16px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:99999;color:#ffffff;box-shadow:0 10px 28px rgba(0,0,0,0.85);';
+
+    const txt = document.createElement('div');
+    txt.style.cssText = 'font-size:12px;font-weight:900;line-height:1.3;';
+    txt.textContent = '⏳ ' + rName + ' je puna (12/12). Ulazite automatski čim se oslobodi mesto...';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.textContent = 'Otkaži';
+    cancelBtn.style.cssText = 'padding:6px 10px;border:none;border-radius:10px;background:#dc2626;color:#fff;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;';
+    cancelBtn.onclick = stopAutoJoinQueue;
+
+    bar.appendChild(txt);
+    bar.appendChild(cancelBtn);
+    document.body.appendChild(bar);
+
+    waitInterval = setInterval(async () => {
+      if (!waitingRoomId) return;
+      const full = await isRoomFull(waitingRoomId);
+      if (!full) {
+        const readyRoom = waitingRoomId;
+        await movePlayerIntoRoom(readyRoom);
+      }
+    }, 2000);
+  }
+
+  // Presretni klik na bilo koju od 4 sobe na Profilu: ako je puna (12/12), stavlja igrača u automatski red čekanja!
+  document.addEventListener('click', async function(e) {
+    const cntSpan = e.target.closest('button')?.querySelector('[id^="nkc-prof-cnt-"]');
+    if (!cntSpan) return;
+    const roomId = cntSpan.id.replace('nkc-prof-cnt-', '');
+    if (!roomId) return;
+
+    const full = await isRoomFull(roomId);
+    if (full) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      startAutoJoinQueue(roomId);
+    }
+  }, true);
+
+  async function switchToNextAvailableRoom(btnEl) {
+    if (btnEl.disabled) return;
+    btnEl.disabled = true;
+    const oldTxt = btnEl.textContent;
+    btnEl.textContent = '⏳...';
+
+    const curId = window.CURRENT_ROOM_ID || 'room1';
+    const startIdx = ROOM_ORDER.indexOf(curId);
+    const candidates = [];
+    for (let i = 1; i <= ROOM_ORDER.length; i++) {
+      const nextId = ROOM_ORDER[(startIdx + i) % ROOM_ORDER.length];
+      if (nextId !== curId) candidates.push(nextId);
+    }
+
+    let chosenRoom = null;
+    for (const rId of candidates) {
+      const full = await isRoomFull(rId);
+      if (!full) {
+        chosenRoom = rId;
+        break;
+      }
+    }
+
+    if (!chosenRoom) {
+      const nextFallback = candidates[0] || 'room1';
+      startAutoJoinQueue(nextFallback);
+      btnEl.disabled = false;
+      btnEl.textContent = oldTxt;
+      return;
+    }
+
+    await movePlayerIntoRoom(chosenRoom);
+    btnEl.disabled = false;
+    btnEl.textContent = oldTxt;
+  }
+
+  function injectSwitchRoomButton() {
+    const roomEl = document.getElementById('screenRoom');
+    const exitBtn = document.getElementById('btnExitRoom');
+    if (!roomEl || !exitBtn || document.getElementById('btnSwitchRoomTop')) return;
+
+    const swBtn = document.createElement('button');
+    swBtn.id = 'btnSwitchRoomTop';
+    swBtn.type = 'button';
+    swBtn.textContent = '🔄 Soba';
+    swBtn.title = 'Pređi u sledeću slobodnu sobu';
+    swBtn.style.cssText = 'padding:5px 10px;border-radius:10px;border:1.5px solid #fde047;background:linear-gradient(135deg,#6d28d9,#be185d);color:#ffffff;font-weight:900;font-size:12px;cursor:pointer;margin-left:6px;box-shadow:0 2px 8px rgba(0,0,0,0.45);';
+    swBtn.onclick = function() {
+      switchToNextAvailableRoom(swBtn);
+    };
+
+    exitBtn.parentNode.insertBefore(swBtn, exitBtn.nextSibling);
+  }
+
+  setInterval(injectSwitchRoomButton, 800);
+})();
