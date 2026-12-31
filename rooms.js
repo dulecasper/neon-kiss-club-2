@@ -84,7 +84,7 @@
     }
   }
 
-  async function enterSelectedRoom(roomId, vipCodeLabel) {
+    async function enterSelectedRoom(roomId, vipCodeLabel) {
     window.CURRENT_ROOM_ID = roomId;
     window.lastProcessedSpinTs = 0;
     window.isSpinningNow = false;
@@ -131,12 +131,50 @@
 
     applyRoomTheme(roomId);
 
-    if (typeof enterRoomHandler === 'function') {
-      await enterRoomHandler();
-    } else if (typeof syncRoom === 'function') {
+    // DIREKTAN UPIS IGRAČA ZA STO IZ ROOMS.JS
+    try {
+      const u = getUserObj() || { uid: 'guest_' + Date.now(), name: 'Igrač', photo: '', isBoss: false };
+      const res = await fetch(DB_BASE + '/' + roomId + '/seats.json');
+      const seats = (await res.json()) || {};
+
+      for (const idx of Object.keys(seats)) {
+        if (seats[idx] && (seats[idx].uid === u.uid || !seats[idx].lastSeen || Date.now() - Number(seats[idx].lastSeen) > 45000)) {
+          delete seats[idx];
+          await fetch(DB_BASE + '/' + roomId + '/seats/' + idx + '.json', { method: 'DELETE' });
+        }
+      }
+
+      let mySeat = u.isBoss ? 0 : -1;
+      if (mySeat === -1) {
+        for (let i = 1; i < 12; i++) {
+          if (!seats[i]) { mySeat = i; break; }
+        }
+      }
+
+      if (mySeat !== -1) {
+        window.mySeatIndex = mySeat;
+        const ram = u.frame || localStorage.getItem('nkc_frame_' + u.uid) || (u.isBoss ? 'frames/boss.webp' : '');
+        await fetch(DB_BASE + '/' + roomId + '/seats/' + mySeat + '.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            uid: u.uid,
+            name: u.name || 'Igrač',
+            photo: u.photo || '',
+            isBoss: !!u.isBoss,
+            frame: ram,
+            hearts: u.isBoss ? '∞' : (u.hearts || 0),
+            lastSeen: Date.now()
+          })
+        });
+      }
+    } catch (e) {}
+
+    if (typeof syncRoom === 'function') {
       await syncRoom();
     }
   }
+
 
   function renderPublicRoomsOnProfile() {
     const targetWrap = document.getElementById('myProfileMainActions');
