@@ -791,6 +791,15 @@ button:active { transform: scale(0.96); }
   font-size: 13px !important;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85) !important;
 }
+#screenRoom .seat .vip-frame-img {
+  display: none !important;
+}
+
+#screenRoom .seat .nkc-live-frame {
+  animation: none !important;
+  transition: none !important;
+  will-change: transform;
+}
 
 
 
