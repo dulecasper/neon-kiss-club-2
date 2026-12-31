@@ -1,3 +1,4 @@
+alert("APP.JS JE UČITAN!");
 
 
 let currentBottleDeg = 0;
