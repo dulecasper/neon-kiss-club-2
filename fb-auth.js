@@ -1,6 +1,6 @@
 (function() {
   const API_KEY = 'AIzaSyDBVQbHqSXmenr-88bMgjB10dFLBQ-zm78';
-  const DB_BASE = 'https://firebaseio.com';
+  const DB_BASE = 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
   const BOSS_EMAIL = 'dulecasper@gmail.com';
   let authMode = 'login';
 
