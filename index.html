@@ -185,85 +185,73 @@ body .kk-grid-10,
   </div>
 </section>
 
-<!-- 3. EKRAN: FACEBOOK-STIL LOBI / PROFIL (IDENTIČAN DIZAJN) -->
+  <!-- 3. EKRAN: MODERNI CENTRIRANI PROFIL -->
   <style>
-  #screenLobby.active { display: block !important; text-align: left !important; padding: 0 !important; }
-  #screenLobby * { box-sizing: border-box; }
-</style>
+    #screenLobby.active { display: block !important; text-align: center !important; padding: 0 !important; background: radial-gradient(circle at 50% 18%, #6d28d9 0%, #2e1065 42%, #0f0524 100%) !important; color: #ffffff !important; overflow-y: auto !important; }
+    #screenLobby * { box-sizing: border-box; }
+    #screenLobby .stat-big-row span { font-size: 15px !important; font-weight: 800 !important; color: #ffffff !important; display: inline-flex; align-items: center; gap: 4px; }
+    #screenLobby .stat-big-row .stat-ico { font-size: 21px !important; line-height: 1; }
+  </style>
 
-<section id="screenLobby" class="screen" style="position:fixed;inset:0;width:100vw;height:100vh;background:#f0f2f5;color:#1c1e21;padding:0;margin:0;overflow-y:auto;z-index:20;">
-  <!-- Gornja bela traka (kao na slici) -->
-  <div style="width:100%;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#ffffff;border-bottom:1px solid #dddfe2;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
-    <span id="lobbyTopTitle" style="font-weight:900;font-size:17px;color:#1c1e21;display:flex;align-items:center;gap:6px;">💋 Profil člana</span>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <button id="btnBackToMyProfile" type="button" onclick="returnToMyProfile()" style="display:none;background:#e4e6eb;color:#050505;border:none;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;">← Nazad na moj profil</button>
-      <button id="btnLogout" style="background:#ffeef3;color:#e91e63;border:1px solid #ffc1d3;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;">Odjavi se</button>
-    </div>
-  </div>
-
-        <!-- Veliki Cover baner preko cele širine (pravi IMG element da nikad ne nestane) -->
-  <div id="profileCoverBox" style="width:100%;height:185px;background:linear-gradient(135deg,#3b1d8f 0%,#9c1c6b 55%,#e91e63 100%);position:relative;z-index:2;overflow:hidden;">
-    <img id="profileCoverImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:1;" />
-    <label id="btnChangeCoverLabel" style="position:absolute;top:12px;right:14px;z-index:50;background:rgba(255,255,255,0.95);color:#1c1e21;padding:8px 13px;border-radius:8px;font-size:12px;font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,0.35);cursor:pointer;display:inline-block;">
-      📷 Promeni naslovnu
-      <input type="file" id="coverFileInput" accept="image/*" onchange="changeProfileImage(this, 'cover')" style="display:none;" />
-    </label>
-  </div>
-
-
-
-
-  <!-- Bela Facebook profilna sekcija -->
-  <div style="background:#ffffff;border-bottom:1px solid #dddfe2;padding-bottom:16px;">
-    <div style="width:100%;padding:0 16px;box-sizing:border-box;position:relative;">
-      <!-- Okrugla profilna slika + lampica + dugme za promenu profilne -->
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-64px;margin-bottom:10px;position:relative;z-index:15;">
-
-        <div style="position:relative;display:inline-block;">
-          <div id="lobbyFrame" class="avatar-ring" style="width:124px;height:124px;border-radius:50%;border:5px solid #ffffff;overflow:hidden;background:#1d1136;box-shadow:0 4px 14px rgba(0,0,0,0.18);">
-            <img id="lobbyAvatar" src="badges/boss(Tvoj carski BOSS grb).jpg" alt="Avatar" style="width:100%;height:100%;object-fit:cover;" />
-          </div>
-          <!-- Zelena / Crvena lampica -->
-          <span id="profileOnlineDot" style="position:absolute;bottom:8px;right:8px;width:20px;height:20px;border-radius:50%;background:#00c853;border:3px solid #ffffff;box-shadow:0 0 8px rgba(0,200,83,0.7);"></span>
-          <!-- Ikonica kamere za promenu profilne slike -->
-          <label id="btnChangeAvatarLabel" title="Promeni profilnu sliku" style="position:absolute;bottom:4px;left:4px;background:#e4e6eb;color:#1c1e21;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.2);">
-            📷
-            <input type="file" accept="image/*" style="display:none;" onchange="changeProfileImage(this, 'avatar')" />
-          </label>
-        </div>
-
-        <!-- Dugmići za izbor pola (samo vlasniku) -->
-        <div id="genderSelectBox" style="display:flex;gap:6px;margin-bottom:6px;">
-          <button type="button" id="btnGenderM" onclick="setPlayerGender('M')" style="padding:7px 12px;border-radius:10px;border:1px solid #1877f2;background:#e7f3ff;color:#1877f2;font-weight:800;font-size:12px;cursor:pointer;">👨 Muško</button>
-          <button type="button" id="btnGenderZ" onclick="setPlayerGender('Z')" style="padding:7px 12px;border-radius:10px;border:1px solid #e91e63;background:#ffeef3;color:#e91e63;font-weight:800;font-size:12px;cursor:pointer;">👩 Žensko</button>
-        </div>
-      </div>
-
-      <!-- Ime, status i rang (crni tekst kao na slici) -->
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <h2 id="lobbyName" style="margin:0;font-size:25px;font-weight:900;color:#050505;">BOSS</h2>
-        <span id="profileStatusLabel" style="font-size:12px;font-weight:700;color:#00a844;">● Online</span>
-      </div>
-      <div id="lobbyRank" style="display:inline-block;margin-top:3px;font-size:12px;font-weight:700;color:#65676b;">Početnik</div>
-
-      <!-- Statistika u jednom redu (identično kao na slici: poeni • pokloni • prijatelji) -->
-      <div style="display:flex;align-items:center;gap:10px;margin:10px 0 14px 0;font-size:13px;color:#65676b;flex-wrap:wrap;">
-        <span>⭐ <strong id="lobbyHearts" style="color:#050505;">0</strong> poena</span>
-        <span>•</span>
-        <span>🎁 <strong id="lobbyDiamonds" style="color:#050505;">0</strong> poklona</span>
-        <span>•</span>
-        <span>👥 <strong id="lobbyFriendsCount" style="color:#050505;">0</strong> prijatelja</span>
-      </div>
-
-      <!-- Glavno gradient dugme (kao "Pošalji privatnu poruku" na slici) -->
-      <div id="myProfileMainActions">
-        <button id="btnEnterRoom" style="width:100%;padding:13px;font-size:16px;font-weight:800;border-radius:10px;border:none;background:linear-gradient(90deg,#e91e63,#7b2cbf);color:#fff;cursor:pointer;box-shadow:0 3px 12px rgba(233,30,99,0.35);">🍾 Uđi u sobu sa flašom</button>
-      </div>
-      <div id="otherProfileMainActions" style="display:none;">
-        <button type="button" onclick="openPrivateChatWithViewed()" style="width:100%;padding:13px;font-size:15px;font-weight:800;border-radius:10px;border:none;background:linear-gradient(90deg,#e91e63,#7b2cbf);color:#fff;cursor:pointer;">💬 Pošalji privatnu poruku</button>
+  <section id="screenLobby" class="screen" style="position:fixed;inset:0;width:100vw;height:100vh;overflow-y:auto;overflow-x:hidden;z-index:20;">
+    <!-- Gornja providna traka -->
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(15,5,36,0.55);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,0.12);">
+      <span id="lobbyTopTitle" style="font-weight:900;font-size:17px;color:#ffffff;display:flex;align-items:center;gap:6px;text-shadow:0 1px 4px rgba(0,0,0,0.7);">💋 Profil člana</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="btnBackToMyProfile" type="button" onclick="returnToMyProfile()" style="display:none;background:#4c1d95;color:#ffffff;border:1px solid #c084fc;border-radius:10px;padding:6px 12px;font-weight:800;font-size:12px;cursor:pointer;">← Moj profil</button>
+        <button id="btnLogout" type="button" style="background:rgba(225,29,72,0.25);color:#ffffff;border:1px solid #fb7185;border-radius:10px;padding:6px 12px;font-weight:800;font-size:12px;cursor:pointer;">Odjavi se</button>
       </div>
     </div>
-  </div>
+
+    <!-- Centrirani gornji deo profila sa velikim avatarom i VIP okvirom (bez naslovne slike) -->
+    <div style="width:100%;padding:22px 16px 14px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;">
+      <div style="position:relative;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">
+        <div id="lobbyFrame" class="avatar-ring" style="width:168px;height:168px;border-radius:28px;border:3px solid #fde047;box-shadow:0 0 32px rgba(236,72,153,0.65);overflow:visible;background:#1e1b4b;position:relative;display:flex;align-items:center;justify-content:center;">
+          <img id="lobbyAvatar" src="badges/boss(Tvoj carski BOSS grb).jpg" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:25px;">
+        </div>
+        <!-- Zelena / Crvena lampica -->
+        <span id="profileOnlineDot" style="position:absolute;bottom:6px;left:6px;width:18px;height:18px;border-radius:50%;background:#22c55e;border:3px solid #1e1b4b;box-shadow:0 0 8px #22c55e;z-index:12;"></span>
+        <!-- Ljubičasta ikonica kamere u donjem desnom uglu slike -->
+        <label id="btnChangeAvatarLabel" title="Promeni profilnu sliku" style="position:absolute;bottom:-6px;right:-6px;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#9333ea,#6d28d9);color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.6);border:2.5px solid #ffffff;z-index:12;">
+          📷
+          <input type="file" accept="image/*" style="display:none;" onchange="changeProfilePhoto(this)">
+        </label>
+      </div>
+      <!-- Zaključani pol u sredini -->
+      <div id="genderSelectBox" style="display:flex;justify-content:center;gap:6px;margin-bottom:8px;">
+        <button type="button" id="btnGenderM" onclick="setPlayerGender('M')" style="padding:5px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:12px;font-weight:800;cursor:pointer;">👨 Muško</button>
+        <button type="button" id="btnGenderZ" onclick="setPlayerGender('Z')" style="padding:5px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:12px;font-weight:800;cursor:pointer;">👩 Žensko</button>
+      </div>
+
+      <!-- Ime u beloj boji + Online status u centru -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <h2 id="lobbyName" style="margin:0;font-size:26px;font-weight:900;color:#ffffff !important;letter-spacing:0.4px;text-shadow:0 2px 8px rgba(0,0,0,0.8);">Igrač</h2>
+        <span id="profileStatusLabel" style="font-size:12px;font-weight:800;color:#4ade80;background:rgba(0,0,0,0.35);padding:2px 8px;border-radius:8px;">● Online</span>
+      </div>
+
+      <!-- Bedž ranga u sredini -->
+      <div id="lobbyRank" style="display:inline-block;margin:2px auto 10px auto;padding:5px 14px;border-radius:12px;background:rgba(0,0,0,0.42);border:1.5px solid #fde047;font-size:13px;font-weight:900;color:#fde047 !important;box-shadow:0 2px 10px rgba(0,0,0,0.4);">👑 Nivo 1</div>
+
+      <!-- Statistika u jednom redu: bela slova + veće ikonice (zvezda, pokloni, prijatelji) -->
+      <div class="stat-big-row" style="display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 14px 0;flex-wrap:wrap;">
+        <span><span class="stat-ico">⭐</span> <strong id="lobbyHearts" style="color:#ffffff !important;font-size:16px;">0</strong> poena</span>
+        <span style="opacity:0.45;">•</span>
+        <span><span class="stat-ico">🎁</span> <strong id="lobbyDiamonds" style="color:#ffffff !important;font-size:16px;">0</strong> poklona</span>
+        <span style="opacity:0.45;">•</span>
+        <span><span class="stat-ico">👥</span> <strong id="lobbyFriendsCount" style="color:#ffffff !important;font-size:16px;">0</strong> prijatelja</span>
+      </div>
+
+      <!-- Sobe i Mini-igre (ostaju netaknute ispod!) -->
+      <div style="width:100%;max-width:560px;margin:0 auto;text-align:left;">
+        <div id="myProfileMainActions">
+          <button id="btnEnterRoom" style="width:100%;padding:13px;font-size:16px;font-weight:900;border:none;border-radius:12px;background:linear-gradient(135deg,#ec4899,#9333ea);color:#fff;cursor:pointer;">🍾 Uđi u sobu sa flašom</button>
+        </div>
+        <div id="otherProfileMainActions" style="display:none;">
+          <button type="button" onclick="openPrivateChatWithViewed()" style="width:100%;padding:13px;font-size:15px;font-weight:900;border:none;border-radius:12px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;cursor:pointer;">💬 Pošalji privatnu poruku</button>
+        </div>
+      </div>
+    </div>
+
 
   <!-- Donji deo sa belim karticama (Tvoja traka sa 5 dugmića + Prijatelji/Tabovi + Galerija) -->
   <div style="width:100%;padding:12px 16px 36px 16px;box-sizing:border-box;">
