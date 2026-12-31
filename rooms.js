@@ -555,21 +555,10 @@
       albumSpan.parentNode.insertBefore(compactBtn, albumSpan.nextSibling);
     }
 
-    const curId = window.CURRENT_ROOM_ID || 'room1';
-    const shortNames = {
-      room1: '💋 Klub 1',
-      room2: '🔥 Klub 2',
-      room3: '💎 Klub 3',
-      room4: '👑 Klub 4'
-    };
-    const labelName = curId.startsWith('vip_')
-      ? '👑 VIP'
-      : (shortNames[curId] || '💋 Klub 1');
+     if (!compactBtn.disabled) {
+   compactBtn.textContent = '🔄 Promeni sobu';
+ }
 
-    if (!compactBtn.disabled) {
-      compactBtn.textContent = labelName + ' 🔄';
-    }
-  }
 
   setInterval(injectSwitchRoomButton, 800);
 })();
