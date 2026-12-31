@@ -1,3 +1,4 @@
+var DB_URL = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
 
 
 let currentBottleDeg = 0;
