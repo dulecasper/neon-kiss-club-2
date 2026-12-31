@@ -273,9 +273,10 @@
       const p = JSON.parse(raw);
       if (!p || !p.email) return;
 
-      const isBoss = (p.email.toLowerCase() === 'dulecasper@gmail.com' || p.isBoss);
+      const isBoss = (p.email.toLowerCase() === 'dulecasper@gmail.com');
+      p.isBoss = isBoss;
+
       if (isBoss) {
-        p.isBoss = true;
         p.uid = 'boss_duki';
         p.name = 'CARSKI BOSS';
         p.coins = 999999;
@@ -293,14 +294,16 @@
       if (isBoss) {
         if (lCoins) lCoins.textContent = '∞';
         if (rCoins) rCoins.textContent = '∞';
-        if (lName && !lName.textContent.includes('BOSS')) lName.textContent = 'CARSKI BOSS';
+        if (lName && lName.textContent !== 'CARSKI BOSS') lName.textContent = 'CARSKI BOSS';
       } else {
-        if (lCoins && (lCoins.textContent === '0' || lCoins.textContent === '100')) lCoins.textContent = p.coins || 4000;
-        if (rCoins && (rCoins.textContent === '0' || rCoins.textContent === '100')) rCoins.textContent = p.coins || 4000;
+        if (lName && p.name && lName.textContent !== p.name) lName.textContent = p.name;
+        if (lCoins && p.coins !== undefined) lCoins.textContent = p.coins;
+        if (rCoins && p.coins !== undefined) rCoins.textContent = p.coins;
       }
     } catch (e) {}
   }, 400);
 })();
+
 // === DUGME "ZABORAVLJENA LOZINKA?" NA EKRANU ZA PRIJAVU ===
 (function() {
   const RESET_API_KEY = 'AIzaSyDBVQbHqSXmenr-88bMgjB10dFLBQ-zm78';
