@@ -43,7 +43,7 @@
     }
     const lCoins = document.getElementById('lobbyCoins');
     const lName  = document.getElementById('lobbyName');
-    const isScreenBoss = (lCoins && lCoins.textContent.includes('∞')) || (lName && lName.textContent.toUpperCase().includes('BOSS'));
+        const isScreenBoss = Boolean(u && u.email && u.email.toLowerCase() === 'dulecasper@gmail.com');
     if (isScreenBoss) {
       u = Object.assign({}, u || {}, {
         uid: 'boss_duki',
@@ -59,7 +59,8 @@
   function isVip8OrHigher(u) {
     const lCoins = document.getElementById('lobbyCoins');
     const lName  = document.getElementById('lobbyName');
-    if ((lCoins && lCoins.textContent.includes('∞')) || (lName && lName.textContent.toUpperCase().includes('BOSS'))) {
+        if (u && u.email && u.email.toLowerCase() === 'dulecasper@gmail.com') {
+
       return true;
     }
     if (!u) return false;
