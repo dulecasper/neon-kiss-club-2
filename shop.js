@@ -24,17 +24,17 @@ let weddingTargetUser = null;
 
 function getShopUser() {
   let u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
-  if (!u.uid) {
+  if (!u.uid || !u.email) {
     try { u = Object.assign({}, JSON.parse(localStorage.getItem('nkc_saved_user') || '{}'), u); } catch (e) {}
   }
-  const lCoins = document.getElementById('lobbyCoins');
-  const pageText = document.body.innerText || '';
-  if ((lCoins && lCoins.textContent.includes('∞')) || pageText.includes('CARSKI BOSS') || u.uid === 'boss_duki') {
-    u.isBoss = true;
-    if (!u.uid) u.uid = 'boss_duki';
+  const isBoss = Boolean(u.email && u.email.toLowerCase() === 'dulecasper@gmail.com');
+  u.isBoss = isBoss;
+  if (isBoss) {
+    u.uid = 'boss_duki';
   }
   return u;
 }
+
 
 function updateShopHeaderUI() {
   const u = getShopUser();
