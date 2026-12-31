@@ -1,5 +1,4 @@
-alert("APP.JS JE UČITAN!");
-
+const FIREBASE_RTDB_URL = 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
 
 let currentBottleDeg = 0;
 let lastGiftTs = 0;
@@ -40,82 +39,70 @@ async function removeUserFromSeats(uid) {
   if (!uid) return;
   const rId = getActiveRoomId();
   try {
-    const res = await fetch(`${DB_URL}/${rId}/seats.json`);
+    const res = await fetch(`${FIREBASE_RTDB_URL}/${rId}/seats.json`);
     const seats = (await res.json()) || {};
     for (const idx of Object.keys(seats)) {
       if (seats[idx] && seats[idx].uid === uid) {
-        await fetch(`${DB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
+        await fetch(`${FIREBASE_RTDB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
       }
     }
   } catch (e) {}
 }
 
 async function enterRoomHandler() {
-  try {
-    const user = getSafeCurrentUser();
-    const rId = getActiveRoomId();
-    await removeUserFromSeats(user.uid);
+  const user = getSafeCurrentUser();
+  const rId = getActiveRoomId();
+  await removeUserFromSeats(user.uid);
 
-    const hc = document.getElementById("hudCoins");
-    const hh = document.getElementById("hudHearts");
-    const hd = document.getElementById("hudDiamonds");
-    if (hc) hc.textContent = user.isBoss ? "∞" : Number(user.coins || 0).toLocaleString("sr-RS");
-    if (hh) hh.textContent = user.isBoss ? "∞" : Number(user.hearts || 0).toLocaleString("sr-RS");
-    if (hd) hd.textContent = user.isBoss ? "∞" : Number(user.diamonds || 0).toLocaleString("sr-RS");
+  const hc = document.getElementById("hudCoins");
+  const hh = document.getElementById("hudHearts");
+  const hd = document.getElementById("hudDiamonds");
+  if (hc) hc.textContent = user.isBoss ? "∞" : Number(user.coins || 0).toLocaleString("sr-RS");
+  if (hh) hh.textContent = user.isBoss ? "∞" : Number(user.hearts || 0).toLocaleString("sr-RS");
+  if (hd) hd.textContent = user.isBoss ? "∞" : Number(user.diamonds || 0).toLocaleString("sr-RS");
 
-    const res = await fetch(`${DB_URL}/${rId}/seats.json`);
-    const seats = (await res.json()) || {};
+  const res = await fetch(`${FIREBASE_RTDB_URL}/${rId}/seats.json`);
+  const seats = (await res.json()) || {};
 
-    for (const idx of Object.keys(seats)) {
-      if (seats[idx] && (!seats[idx].lastSeen || Date.now() - Number(seats[idx].lastSeen) > 45000)) {
-        delete seats[idx];
-        await fetch(`${DB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
-      }
+  for (const idx of Object.keys(seats)) {
+    if (seats[idx] && (!seats[idx].lastSeen || Date.now() - Number(seats[idx].lastSeen) > 45000)) {
+      delete seats[idx];
+      await fetch(`${FIREBASE_RTDB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
     }
-
-    let mySeat = user.isBoss ? 0 : -1;
-    if (mySeat === -1) {
-      for (let i = 1; i < 12; i++) {
-        if (!seats[i]) {
-          mySeat = i;
-          break;
-        }
-      }
-    }
-
-    if (mySeat !== -1) {
-      window.mySeatIndex = mySeat;
-      const izabraniRam = user.frame || localStorage.getItem("nkc_frame_" + user.uid) || (user.isBoss ? "frames/boss.webp" : "");
-      const putRes = await fetch(`${DB_URL}/${rId}/seats/${mySeat}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          uid: user.uid,
-          name: user.name || "Igrač",
-          photo: user.photo || "",
-          isBoss: !!user.isBoss,
-          frame: izabraniRam,
-          hearts: user.isBoss ? "∞" : (user.hearts || 0),
-          lastSeen: Date.now()
-        })
-      });
-      const putData = await putRes.json();
-      if (!putRes.ok || (putData && putData.error)) {
-        alert("GREŠKA BAZE: " + JSON.stringify(putData));
-      } else {
-        alert("USPEŠNO UPISAN U: " + rId + " na mesto " + mySeat + " (" + (user.name || "Igrač") + ")");
-      }
-    } else {
-      alert("NEMA SLOBODNOG MESTA (mySeat = -1)");
-    }
-
-    if (typeof showScreen === "function") {
-      showScreen("screenRoom");
-    }
-    syncRoom();
-  } catch (err) {
-    alert("GREŠKA U KODU: " + err.message);
   }
+
+  let mySeat = user.isBoss ? 0 : -1;
+  if (mySeat === -1) {
+    for (let i = 1; i < 12; i++) {
+      if (!seats[i]) {
+        mySeat = i;
+        break;
+      }
+    }
+  }
+
+  if (mySeat !== -1) {
+    window.mySeatIndex = mySeat;
+    const izabraniRam = user.frame || localStorage.getItem("nkc_frame_" + user.uid) || (user.isBoss ? "frames/boss.webp" : "");
+    await fetch(`${FIREBASE_RTDB_URL}/${rId}/seats/${mySeat}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        uid: user.uid,
+        name: user.name || "Igrač",
+        photo: user.photo || "",
+        isBoss: !!user.isBoss,
+        frame: izabraniRam,
+        hearts: user.isBoss ? "∞" : (user.hearts || 0),
+        lastSeen: Date.now()
+      })
+    });
+  }
+
+  if (typeof showScreen === "function") {
+    showScreen("screenRoom");
+  }
+  syncRoom();
 }
 
 document.querySelectorAll("button").forEach(btn => {
@@ -146,14 +133,14 @@ async function syncRoom() {
 
   try {
     if (user && window.mySeatIndex !== undefined) {
-      fetch(`${DB_URL}/${rId}/seats/${window.mySeatIndex}/lastSeen.json`, {
+      fetch(`${FIREBASE_RTDB_URL}/${rId}/seats/${window.mySeatIndex}/lastSeen.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Date.now())
       });
     }
 
-    const res = await fetch(`${DB_URL}/${rId}.json`);
+    const res = await fetch(`${FIREBASE_RTDB_URL}/${rId}.json`);
     const room = (await res.json()) || {};
     const seats = room.seats || {};
 
@@ -161,7 +148,7 @@ async function syncRoom() {
       const p = seats[idx];
       if (p && (!p.lastSeen || Date.now() - Number(p.lastSeen) > 45000)) {
         delete seats[idx];
-        fetch(`${DB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
+        fetch(`${FIREBASE_RTDB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
       }
     }
 
@@ -269,7 +256,7 @@ async function spinBottleAction(spinnerName) {
   if (!user) return;
   const rId = getActiveRoomId();
 
-  const res = await fetch(`${DB_URL}/${rId}.json`);
+  const res = await fetch(`${FIREBASE_RTDB_URL}/${rId}.json`);
   const roomData = (await res.json()) || {};
   const seatsData = roomData.seats || {};
   const lastDeg = (roomData.bottle && roomData.bottle.deg) ? Number(roomData.bottle.deg) : currentBottleDeg;
@@ -295,7 +282,7 @@ async function spinBottleAction(spinnerName) {
   const nextDeg = lastDeg + 1800 + delta;
   currentBottleDeg = nextDeg;
 
-  await fetch(`${DB_URL}/${rId}/bottle.json`, {
+  await fetch(`${FIREBASE_RTDB_URL}/${rId}/bottle.json`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -330,7 +317,7 @@ if (giftBtn) {
     const user = getSafeCurrentUser();
     if (!user) return;
     const rId = getActiveRoomId();
-    await fetch(`${DB_URL}/${rId}/giftEvent.json`, {
+    await fetch(`${FIREBASE_RTDB_URL}/${rId}/giftEvent.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
