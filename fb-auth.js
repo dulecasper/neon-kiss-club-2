@@ -210,20 +210,19 @@
     }
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    const savedRaw = localStorage.getItem('nkc_saved_user');
-    if (!savedRaw) buildFacebookAuthScreen();
-  });
+    if (!localStorage.getItem('nkc_saved_user')) {
+    buildFacebookAuthScreen();
+  }
 
   setInterval(() => {
-        if (localStorage.getItem('nkc_saved_user')) return;
-
+    if (localStorage.getItem('nkc_saved_user')) return;
     const lobby = document.getElementById('screenLobby');
     const room = document.getElementById('screenRoom');
     const inLobby = lobby && window.getComputedStyle(lobby).display !== 'none';
     const inRoom  = room && window.getComputedStyle(room).display !== 'none';
     if (!inLobby && !inRoom) buildFacebookAuthScreen();
-  }, 800);
+  }, 400);
+
 })();
 // === POVEZIVANJE SA APP.JS I DUGMETOM "UĐI U SOBU SA FLAŠOM" ===
 (function() {
