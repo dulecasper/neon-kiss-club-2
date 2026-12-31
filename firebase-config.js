@@ -11,4 +11,4 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.database();
-const DB_URL = "https://firebaseio.com";
+const DB_URL = "https://neon-kiss-club-2-default-rtdb.firebaseio.com",
