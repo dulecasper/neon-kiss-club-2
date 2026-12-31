@@ -868,39 +868,73 @@ if (typeof renderProfileView === "function") renderProfileView(user);
       document.getElementById("modalMenu").classList.remove("hidden");
     };
 
-    // Čuvanje profila, sinhronizacija novčića u sobi i prijem novčića od BOSS-a
-setInterval(async () => {
-  try {
-    const isBoss = (typeof currentUser !== 'undefined' && currentUser && (currentUser.isBoss || currentUser.uid === 'boss_duki')) ||
-                   document.body.innerText.includes('CARSKI BOSS');
+      // Otvaranje BOSS Panela i učitavanje liste svih igrača
+  async function loadBossPlayersList() {
+    const res = await fetch(DB_URL + "/players.json");
+    const players = (await res.json()) || {};
+    const selCoins = document.getElementById("bossCoinsPlayer");
+    const selRank  = document.getElementById("bossRankPlayer");
+    const selBan   = document.getElementById("bossBanPlayer");
+    const selWarn  = document.getElementById("bossWarnPlayer");
 
-    if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid && !isBoss) {
-      const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebaseio.com';
-      const res = await fetch(dbBase + '/players/' + currentUser.uid + '/coins.json');
-      const dbCoins = await res.json();
-      if (dbCoins !== null && dbCoins !== undefined && Number(dbCoins) !== Number(currentUser.coins)) {
-        currentUser.coins = Number(dbCoins);
-        const invKey = 'nkc_inv_' + currentUser.uid;
-        try {
-          const inv = JSON.parse(localStorage.getItem(invKey) || 'null');
-          if (inv) { inv.coins = Number(dbCoins); localStorage.setItem(invKey, JSON.stringify(inv)); }
-        } catch (e) {}
-      }
-      const saved = JSON.parse(localStorage.getItem('nkc_saved_user') || '{}');
-      localStorage.setItem('nkc_saved_user', JSON.stringify(Object.assign({}, saved, currentUser)));
+    selWarn.innerHTML  = '<option value="">Izaberi igrača...</option>';
+    selCoins.innerHTML = '<option value="">Izaberi igrača...</option>';
+    selRank.innerHTML  = '<option value="">Izaberi igrača...</option>';
+    selBan.innerHTML   = '<option value="">Izaberi igrača...</option>';
+
+    Object.entries(players).forEach(([keyUid, p]) => {
+      if (!p || typeof p !== "object") return;
+      const uid = p.uid || keyUid;
+      const pName = p.name || p.email || ("Igrač " + uid.slice(0, 5));
+      const pCoins = Number(p.coins) || 0;
+      const pRank = p.rankId || 1;
+
+      const label = pName + " (🪙 " + pCoins + " | Rang " + pRank + ")";
+      selCoins.innerHTML += '<option value="' + uid + '">' + label + '</option>';
+      selRank.innerHTML  += '<option value="' + uid + '">' + pName + ' (trenutno: ' + pRank + ')</option>';
+      selBan.innerHTML   += '<option value="' + (p.ip || "") + '">' + pName + ' (' + (p.ip || "nema IP") + ')</option>';
+      const w = Number(p.warnings) || 0;
+      selWarn.innerHTML  += '<option value="' + uid + '">' + pName + ' (' + w + '/3 opomena)</option>';
+    });
+  }
+
+  document.getElementById("btnOpenBossPanel").onclick = async function() {
+    const isBoss = (currentUser && currentUser.isBoss) || document.body.innerText.includes("CARSKI BOSS");
+    if (!isBoss) return;
+    document.getElementById("modalMenu").classList.add("hidden");
+    document.getElementById("modalBossPanel").classList.remove("hidden");
+    await loadBossPlayersList();
+  };
+
+  // Slanje i skidanje parica
+  async function updatePlayerCoins(isAdd) {
+    const uid = document.getElementById("bossCoinsPlayer").value;
+    const amt = parseInt(document.getElementById("bossCoinsAmount").value, 10);
+    const msg = document.getElementById("bossCoinsMsg");
+    if (!uid || !amt || amt <= 0) {
+      msg.style.color = "#f87171";
+      msg.textContent = "Izaberi igrača i unesi iznos!";
+      return;
     }
 
-    const lc = document.getElementById('lobbyCoins');
-    const hc = document.getElementById('hudCoins');
-    if (isBoss) {
-      if (hc) hc.textContent = '∞';
-    } else if (typeof currentUser !== 'undefined' && currentUser && currentUser.coins !== undefined) {
-      const fmt = Number(currentUser.coins).toLocaleString('sr-RS');
-      if (lc) lc.textContent = fmt;
-      if (hc) hc.textContent = fmt;
-    }
-  } catch (e) {}
-}, 2500);
+    const res = await fetch(DB_URL + "/players/" + uid + ".json");
+    const p = (await res.json()) || {};
+    const newCoins = Math.max(0, (Number(p.coins) || 0) + (isAdd ? amt : -amt));
+
+    await fetch(DB_URL + "/players/" + uid + ".json", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ uid: uid, coins: newCoins })
+    });
+
+    msg.style.color = "#4ade80";
+    msg.textContent = (isAdd ? "✅ Poslato +" : "✅ Skinuto -") + amt + " novčića! (Novo stanje: " + newCoins + ")";
+    document.getElementById("bossCoinsAmount").value = "";
+    await loadBossPlayersList();
+  }
+  document.getElementById("btnGiveCoins").onclick = () => updatePlayerCoins(true);
+  document.getElementById("btnTakeCoins").onclick = () => updatePlayerCoins(false);
+
 
 
     // Dodela ranga po imenu
