@@ -278,7 +278,7 @@
         const code = String(Math.floor(1000 + Math.random() * 9000));
 
 
-        const code = String(Math.floor(1000 + Math.random() * 9000));
+        
         const vipRoomId = 'vip_' + code;
 
         await fetch(DB_BASE + '/vipInvites/' + code + '.json', {
