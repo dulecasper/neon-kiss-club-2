@@ -17,8 +17,10 @@
 
   function buildFacebookAuthScreen() {
     if (document.getElementById('nkc-fb-auth-overlay')) return;
-    const oldAuth = document.getElementById('screenAuth') || document.getElementById('screenLogin');
-    if (oldAuth) oldAuth.style.display = 'none';
+        const oldAuth = document.getElementById('screenAuth') || document.getElementById('screenLogin');
+    if (oldAuth) oldAuth.remove();
+
+    
 
     const overlay = document.createElement('div');
     overlay.id = 'nkc-fb-auth-overlay';
@@ -167,7 +169,8 @@
           email: email,
           name: isBossEmail ? 'CARSKI BOSS' : (nameInp || email.split('@')[0]),
           gender: gender || 'male',
-                    photo: atob('aHR0cHM6Ly9hcGkuZGljZWJlYXIuY29tLzkueC9hdmF0YWFycy9zdmc/c2VlZD0=') + encodeURIComponent(uid),
+                    photo: 'ai-icon.png',
+
 
           coins: isBossEmail ? 999999 : 4000,
           level: isBossEmail ? 17 : 1,
