@@ -124,6 +124,7 @@ if (exitBtn) {
     }
   };
 }
+
 async function syncRoom() {
   const roomScreen = document.getElementById("screenRoom");
   if (!roomScreen || !roomScreen.classList.contains("active")) return;
@@ -151,18 +152,6 @@ async function syncRoom() {
         fetch(`${FIREBASE_RTDB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
       }
     }
-
-        for (const idx of Object.keys(seats)) {
-      const p = seats[idx];
-      if (p && (!p.lastSeen || Date.now() - Number(p.lastSeen) > 45000)) {
-        delete seats[idx];
-        fetch(`${FIREBASE_RTDB_URL}/${rId}/seats/${idx}.json`, { method: "DELETE" });
-      }
-    }
-
-    const activePlayers = Object.values(seats).filter(p => p && p.name);
-    const statusEl = document.getElementById("tableStatusText");
-
 
     const activePlayers = Object.values(seats).filter(p => p && p.name);
     const statusEl = document.getElementById("tableStatusText");
