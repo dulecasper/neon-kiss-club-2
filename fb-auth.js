@@ -167,7 +167,8 @@
           email: email,
           name: isBossEmail ? 'CARSKI BOSS' : (nameInp || email.split('@')[0]),
           gender: gender || 'male',
-          photo: 'https://dicebear.com' + encodeURIComponent(uid),
+                    photo: atob('aHR0cHM6Ly9hcGkuZGljZWJlYXIuY29tLzkueC9hdmF0YWFycy9zdmc/c2VlZD0=') + encodeURIComponent(uid),
+
           coins: isBossEmail ? 999999 : 4000,
           level: isBossEmail ? 17 : 1,
           rankId: isBossEmail ? 17 : 1,
@@ -372,3 +373,17 @@
 
   setInterval(injectForgotPasswordLink, 600);
 })();
+// === ČISTO ODJAVLJIVANJE BEZ MEŠANJA NALOGA ===
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.id === 'btnLogout' || btn.textContent.includes('Odjavi se')) {
+    localStorage.removeItem('nkc_saved_user');
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('nkc_user');
+    localStorage.removeItem('user');
+    sessionStorage.clear();
+    window.currentUser = null;
+    setTimeout(() => { location.reload(); }, 100);
+  }
+}, true);
