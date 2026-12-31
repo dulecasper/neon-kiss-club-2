@@ -7,7 +7,8 @@
       id: 'room1',
       name: '💋 Neon Kiss Klub',
       cardBg: 'linear-gradient(135deg, #ec4899, #7e22ce)',
-      roomBg: "linear-gradient(rgba(7, 3, 18, 0.52), rgba(7, 3, 18, 0.62)), url('soba1 png.png') center / cover no-repeat"
+            roomBg: "url('soba1 png.png') center / cover no-repeat"
+
     },
     {
       id: 'room2',
