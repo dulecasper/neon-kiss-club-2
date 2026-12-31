@@ -868,53 +868,40 @@ if (typeof renderProfileView === "function") renderProfileView(user);
       document.getElementById("modalMenu").classList.remove("hidden");
     };
 
-    // Otvaranje BOSS Panela i učitavanje liste svih igrača
-    document.getElementById("btnOpenBossPanel").onclick = async function() {
-      if (!currentUser || !currentUser.isBoss) return;
-      document.getElementById("modalMenu").classList.add("hidden");
-      document.getElementById("modalBossPanel").classList.remove("hidden");
+    // Čuvanje profila, sinhronizacija novčića u sobi i prijem novčića od BOSS-a
+setInterval(async () => {
+  try {
+    const isBoss = (typeof currentUser !== 'undefined' && currentUser && (currentUser.isBoss || currentUser.uid === 'boss_duki')) ||
+                   document.body.innerText.includes('CARSKI BOSS');
 
-      const res = await fetch(DB_URL + "/players.json");
-      const players = (await res.json()) || {};
-      const selCoins = document.getElementById("bossCoinsPlayer");
-      const selRank = document.getElementById("bossRankPlayer");
-      const selBan = document.getElementById("bossBanPlayer");
- const selWarn = document.getElementById("bossWarnPlayer");
- selWarn.innerHTML = '<option value="">Izaberi igrača...</option>';
-
-      selCoins.innerHTML = '<option value="">Izaberi igrača...</option>';
-      selRank.innerHTML = '<option value="">Izaberi igrača...</option>';
-      selBan.innerHTML = '<option value="">Izaberi igrača...</option>';
- 
-
-      Object.values(players).forEach(p => {
-        if (!p || !p.uid) return;
-        const label = p.name + " (🪙 " + (p.coins || 0) + " | Rang " + (p.rankId || 1) + ")";
-        selCoins.innerHTML += '<option value="' + p.uid + '">' + label + '</option>';
-        selRank.innerHTML += '<option value="' + p.uid + '">' + p.name + ' (trenutno rang ' + (p.rankId || 1) + ')</option>';
-        selBan.innerHTML += '<option value="' + (p.ip || "") + '">' + p.name + (p.ip ? ' [' + p.ip + ']' : ' [nema IP]') + '</option>';
-             const w = Number(p.warnings) || 0;
-     selWarn.innerHTML += '<option value="' + p.uid + '">' + p.name + ' (' + w + '/3' + (w >= 3 ? ' 🚨 PRED BAN' : '') + ')</option>';
-
-      });
-    };
-
-    // Slanje i skidanje parica
-    async function updatePlayerCoins(isAdd) {
-      const uid = document.getElementById("bossCoinsPlayer").value;
-      const amt = parseInt(document.getElementById("bossCoinsAmount").value, 10);
-      const msg = document.getElementById("bossCoinsMsg");
-      if (!uid || !amt || amt <= 0) { msg.textContent = "Izaberi igrača i unesi iznos!"; return; }
-
-      const res = await fetch(DB_URL + "/players/" + uid + ".json");
-      const p = await res.json();
-      if (!p) return;
-      const newCoins = Math.max(0, (Number(p.coins) || 0) + (isAdd ? amt : -amt));
-      await fetch(DB_URL + "/players/" + uid + ".json", { method: "PATCH", body: JSON.stringify({ coins: newCoins }) });
-      msg.textContent = (isAdd ? "✅ Poslato +" : "✅ Skinuto -") + amt + " novčića igraču " + p.name + " (novo stanje: " + newCoins + ")";
+    if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid && !isBoss) {
+      const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://firebaseio.com';
+      const res = await fetch(dbBase + '/players/' + currentUser.uid + '/coins.json');
+      const dbCoins = await res.json();
+      if (dbCoins !== null && dbCoins !== undefined && Number(dbCoins) !== Number(currentUser.coins)) {
+        currentUser.coins = Number(dbCoins);
+        const invKey = 'nkc_inv_' + currentUser.uid;
+        try {
+          const inv = JSON.parse(localStorage.getItem(invKey) || 'null');
+          if (inv) { inv.coins = Number(dbCoins); localStorage.setItem(invKey, JSON.stringify(inv)); }
+        } catch (e) {}
+      }
+      const saved = JSON.parse(localStorage.getItem('nkc_saved_user') || '{}');
+      localStorage.setItem('nkc_saved_user', JSON.stringify(Object.assign({}, saved, currentUser)));
     }
-    document.getElementById("btnGiveCoins").onclick = () => updatePlayerCoins(true);
-    document.getElementById("btnTakeCoins").onclick = () => updatePlayerCoins(false);
+
+    const lc = document.getElementById('lobbyCoins');
+    const hc = document.getElementById('hudCoins');
+    if (isBoss) {
+      if (hc) hc.textContent = '∞';
+    } else if (typeof currentUser !== 'undefined' && currentUser && currentUser.coins !== undefined) {
+      const fmt = Number(currentUser.coins).toLocaleString('sr-RS');
+      if (lc) lc.textContent = fmt;
+      if (hc) hc.textContent = fmt;
+    }
+  } catch (e) {}
+}, 2500);
+
 
     // Dodela ranga po imenu
     document.getElementById("btnSetRank").onclick = async function() {
