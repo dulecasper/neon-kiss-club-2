@@ -3,18 +3,39 @@
   window.CURRENT_ROOM_ID = window.CURRENT_ROOM_ID || 'room1';
 
   const PUBLIC_ROOMS = [
-    { id: 'room1', name: '💋 Soba 1 – Glavni klub' },
-    { id: 'room2', name: '🔥 Soba 2 – Noćni klub' },
-    { id: 'room3', name: '💎 Soba 3 – Dijamantski klub' },
-    { id: 'room4', name: '👑 Soba 4 – Carski klub' }
+    {
+      id: 'room1',
+      name: '💋 Neon Kiss Klub',
+      cardBg: 'linear-gradient(135deg, #ec4899, #7e22ce)',
+      roomBg: "linear-gradient(rgba(7, 3, 18, 0.52), rgba(7, 3, 18, 0.62)), url('soba1 png,png') center / cover no-repeat"
+    },
+    {
+      id: 'room2',
+      name: '🔥 Vatrena Noć',
+      cardBg: 'linear-gradient(135deg, #ef4444, #9a3412)',
+      roomBg: 'radial-gradient(circle at 50% 32%, rgba(239, 68, 68, 0.34) 0%, rgba(124, 45, 18, 0.52) 48%, #0d0305 100%)'
+    },
+    {
+      id: 'room3',
+      name: '💎 Plavi Dijamant',
+      cardBg: 'linear-gradient(135deg, #06b6d4, #1d4ed8)',
+      roomBg: 'radial-gradient(circle at 50% 32%, rgba(6, 182, 212, 0.32) 0%, rgba(30, 58, 138, 0.52) 48%, #020817 100%)'
+    },
+    {
+      id: 'room4',
+      name: '👑 Carski Zlatni Salon',
+      cardBg: 'linear-gradient(135deg, #f59e0b, #92400e)',
+      roomBg: 'radial-gradient(circle at 50% 32%, rgba(251, 191, 36, 0.32) 0%, rgba(120, 53, 15, 0.52) 48%, #0a0602 100%)'
+    }
   ];
 
-  // Sakrij staro roze dugme odmah i sakrij čet dok je Profil otvoren
+  const VIP_ROOM_BG = 'radial-gradient(circle at 50% 30%, rgba(250, 204, 21, 0.30) 0%, rgba(107, 33, 168, 0.60) 50%, #090214 100%)';
+
   const immediateStyle = document.createElement('style');
   immediateStyle.textContent = '#btnEnterRoom { display: none !important; } body:not(:has(#screenRoom.active)) .bottom-chat-wrapper { display: none !important; }';
   document.head.appendChild(immediateStyle);
 
-    function getUserObj() {
+  function getUserObj() {
     let u = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser : null;
     if (!u) {
       try { u = JSON.parse(localStorage.getItem('nkc_saved_user') || 'null'); } catch (e) {}
@@ -34,8 +55,7 @@
     return u;
   }
 
-
-    function isVip8OrHigher(u) {
+  function isVip8OrHigher(u) {
     const lCoins = document.getElementById('lobbyCoins');
     const lName  = document.getElementById('lobbyName');
     if ((lCoins && lCoins.textContent.includes('∞')) || (lName && lName.textContent.toUpperCase().includes('BOSS'))) {
@@ -48,6 +68,20 @@
     return rId >= 12;
   }
 
+  function applyRoomTheme(roomId) {
+    const room = document.getElementById('screenRoom');
+    if (!room) return;
+    const found = PUBLIC_ROOMS.find(r => r.id === roomId);
+    const bg = roomId.startsWith('vip_') ? VIP_ROOM_BG : (found ? found.roomBg : PUBLIC_ROOMS[0].roomBg);
+    room.style.setProperty('background', bg, 'important');
+
+    const albumBar = room.querySelector('.album-bar span');
+    if (albumBar) {
+      albumBar.textContent = roomId.startsWith('vip_')
+        ? '👑 Privatni VIP Apartman'
+        : (found ? found.name : '💋 Neon Kiss Klub');
+    }
+  }
 
   async function enterSelectedRoom(roomId, vipCodeLabel) {
     window.CURRENT_ROOM_ID = roomId;
@@ -83,7 +117,6 @@
     const modal = document.getElementById('nkc-vip-room-modal');
     if (modal) modal.remove();
 
-    // Odmah prebaci ekran sa Profila na Sobu
     const lobby = document.getElementById('screenLobby');
     const room = document.getElementById('screenRoom');
     if (lobby) {
@@ -94,6 +127,8 @@
       room.style.display = 'flex';
       room.classList.add('active');
     }
+
+    applyRoomTheme(roomId);
 
     if (typeof enterRoomHandler === 'function') {
       await enterRoomHandler();
@@ -111,7 +146,7 @@
     container.style.cssText = 'display:flex;flex-direction:column;gap:8px;width:100%;';
 
     const label = document.createElement('div');
-    label.style.cssText = 'font-size:12px;font-weight:900;color:#fde047;text-transform:uppercase;letter-spacing:0.5px;';
+    label.style.cssText = 'font-size:12px;font-weight:900;color:#4c1d95;text-transform:uppercase;letter-spacing:0.5px;';
     label.textContent = '🍾 Izaberi sobu za igru:';
     container.appendChild(label);
 
@@ -121,7 +156,7 @@
     PUBLIC_ROOMS.forEach(r => {
       const card = document.createElement('button');
       card.type = 'button';
-      card.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#ec4899,#7e22ce);color:#ffffff;border:none;box-shadow:0 4px 12px rgba(126,34,206,0.35);cursor:pointer;text-align:left;';
+      card.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:10px 12px;border-radius:14px;background:' + r.cardBg + ';color:#ffffff;border:none;box-shadow:0 4px 12px rgba(0,0,0,0.28);cursor:pointer;text-align:left;';
 
       const title = document.createElement('div');
       title.style.cssText = 'font-weight:900;font-size:13px;line-height:1.2;margin-bottom:4px;';
@@ -143,12 +178,13 @@
     const vipOpenBtn = document.createElement('button');
     vipOpenBtn.type = 'button';
     vipOpenBtn.style.cssText = 'width:100%;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#78350f,#b45309);border:1.5px solid #fde047;color:#ffffff;font-weight:900;font-size:13px;cursor:pointer;margin-top:2px;';
-    vipOpenBtn.textContent = '🔒 Privatna VIP soba (Pozivnica / VIP 8+)';
+    vipOpenBtn.textContent = '👑 Privatni VIP Apartman (Pozivnica / VIP 8+)';
     vipOpenBtn.onclick = openPrivateVipModal;
 
     container.appendChild(vipOpenBtn);
     targetWrap.appendChild(container);
   }
+
   function openPrivateVipModal() {
     if (document.getElementById('nkc-vip-room-modal')) return;
     const u = getUserObj();
