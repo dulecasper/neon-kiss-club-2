@@ -5,20 +5,20 @@
 
   window.NKC_BOOTS = { brown: BOOT_SVG_BROWN, gold: BOOT_SVG_GOLD };
 
-  function getUserState() {
+    function getUserState() {
     let u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
-    if (!u.uid) {
+    if (!u.uid || !u.email) {
       try { u = Object.assign({}, JSON.parse(localStorage.getItem('nkc_saved_user') || '{}'), u); } catch (e) {}
     }
-    const lCoins = document.getElementById('lobbyCoins');
-    const pageText = document.body.innerText || '';
-    if ((lCoins && lCoins.textContent.includes('∞')) || pageText.includes('CARSKI BOSS')) {
-      u.isBoss = true;
-      if (!u.uid) u.uid = 'boss_duki';
-      if (!u.name) u.name = 'CARSKI BOSS';
+    const isBoss = Boolean(u.email && u.email.toLowerCase() === 'dulecasper@gmail.com');
+    u.isBoss = isBoss;
+    if (isBoss) {
+      u.uid = 'boss_duki';
+      u.name = 'CARSKI BOSS';
     }
     return u;
   }
+
 
   // Upravljanje inventarom (Početni paket + Dnevni paket po nivoima)
   window.getInventory = function() {
