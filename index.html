@@ -868,9 +868,11 @@ if (typeof renderProfileView === "function") renderProfileView(user);
       document.getElementById("modalMenu").classList.remove("hidden");
     };
 
-      // Otvaranje BOSS Panela i učitavanje liste svih igrača
+        // Otvaranje BOSS Panela i učitavanje liste svih igrača
+  const BOSS_DB_URL = "https://neon-kiss-club-2-default-rtdb.firebaseio.com";
+
   async function loadBossPlayersList() {
-    const res = await fetch(DB_URL + "/players.json");
+    const res = await fetch(BOSS_DB_URL + "/players.json");
     const players = (await res.json()) || {};
     const selCoins = document.getElementById("bossCoinsPlayer");
     const selRank  = document.getElementById("bossRankPlayer");
@@ -917,11 +919,11 @@ if (typeof renderProfileView === "function") renderProfileView(user);
       return;
     }
 
-    const res = await fetch(DB_URL + "/players/" + uid + ".json");
+    const res = await fetch(BOSS_DB_URL + "/players/" + uid + ".json");
     const p = (await res.json()) || {};
     const newCoins = Math.max(0, (Number(p.coins) || 0) + (isAdd ? amt : -amt));
 
-    await fetch(DB_URL + "/players/" + uid + ".json", {
+    await fetch(BOSS_DB_URL + "/players/" + uid + ".json", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ uid: uid, coins: newCoins })
@@ -934,6 +936,7 @@ if (typeof renderProfileView === "function") renderProfileView(user);
   }
   document.getElementById("btnGiveCoins").onclick = () => updatePlayerCoins(true);
   document.getElementById("btnTakeCoins").onclick = () => updatePlayerCoins(false);
+
 
 
 
