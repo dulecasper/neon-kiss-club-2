@@ -146,10 +146,7 @@
     container.id = 'nkc-profile-rooms-box';
     container.style.cssText = 'display:flex;flex-direction:column;gap:8px;width:100%;';
 
-    const label = document.createElement('div');
-    label.style.cssText = 'font-size:12px;font-weight:900;color:#4c1d95;text-transform:uppercase;letter-spacing:0.5px;';
-    label.textContent = '🍾 Izaberi sobu za igru:';
-    container.appendChild(label);
+    
 
     const grid = document.createElement('div');
     grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
