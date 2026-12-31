@@ -267,29 +267,7 @@
     document.getElementById("modalCasinoSlot").style.display = "flex";
   };
 
-  setInterval(function() {
-    const myAct = document.getElementById("myProfileMainActions");
-    if (myAct && !document.getElementById("btnLobbyCasinoSlot")) {
-      const btn = document.createElement("button");
-      btn.id = "btnLobbyCasinoSlot";
-      btn.type = "button";
-      btn.onclick = window.openCasinoSlot;
-      btn.style.cssText = "width:100%;margin-top:8px;padding:12px;font-size:15px;font-weight:900;border-radius:10px;border:2px solid #ffd700;background:linear-gradient(90deg,#1f0936,#4a148c);color:#ffd700;cursor:pointer;";
-      btn.textContent = "🎰 Kazino Slot 5x3 (Free Spins)";
-      myAct.appendChild(btn);
-    }
-
-    const roomEl = document.getElementById("screenRoom");
-    if (roomEl && !document.getElementById("btnRoomCasinoSlot")) {
-      const rBtn = document.createElement("button");
-      rBtn.id = "btnRoomCasinoSlot";
-      rBtn.type = "button";
-      rBtn.onclick = window.openCasinoSlot;
-      rBtn.style.cssText = "position:fixed;bottom:76px;right:12px;z-index:500;padding:9px 13px;border-radius:20px;border:2px solid #ffd700;background:linear-gradient(90deg,#240b36,#6a1b9a);color:#ffd700;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.6);";
-      rBtn.textContent = "🎰 Kazino 5x3";
-      roomEl.appendChild(rBtn);
-    }
-  }, 1500);
+  
     // === KAZINO ZVUČNI EFEKTI (BEZ SPOLJNIH FAJLOVA) ===
   function playCasinoTone(type) {
     try {
