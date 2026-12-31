@@ -376,17 +376,23 @@
 
   setInterval(injectForgotPasswordLink, 600);
 })();
-// === ČISTO ODJAVLJIVANJE BEZ MEŠANJA NALOGA ===
+// === ČISTO ODJAVLJIVANJE BEZ MEŠANJA NALOGA (TELEFON + TABLET) ===
 document.addEventListener('click', function(e) {
-  const btn = e.target.closest('button');
+  const btn = e.target.closest('button, a, div');
   if (!btn) return;
-  if (btn.id === 'btnLogout' || btn.textContent.includes('Odjavi se')) {
-    localStorage.removeItem('nkc_saved_user');
-    localStorage.removeItem('currentUser');
-    localStorage.removeItem('nkc_user');
-    localStorage.removeItem('user');
-    sessionStorage.clear();
+  const txt = (btn.textContent || '').trim();
+  if (btn.id === 'btnLogout' || txt === 'Odjavi se' || txt === 'Odjava' || txt.includes('Odjavi')) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    try {
+      localStorage.removeItem('nkc_saved_user');
+      localStorage.removeItem('currentUser');
+      localStorage.removeItem('nkc_user');
+      localStorage.removeItem('user');
+      sessionStorage.clear();
+    } catch (err) {}
     window.currentUser = null;
-    setTimeout(() => { location.reload(); }, 100);
+    window.location.href = window.location.pathname + '?logout=' + Date.now();
   }
 }, true);
+
