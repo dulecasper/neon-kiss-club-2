@@ -49,7 +49,7 @@
             }).catch(() => {});
           }
 
-          const stateKey = JSON.stringify({ u: data.uid, n: data.name, p: data.photo, f: data.frame || '' });
+          const stateKey = JSON.stringify({ u: data.uid, n: data.name, p: data.photo });
           if (seatEl.getAttribute('data-nkc-sync') !== stateKey) {
             seatEl.setAttribute('data-nkc-sync', stateKey);
             seatEl.classList.add('filled');
