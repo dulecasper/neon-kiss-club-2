@@ -1678,22 +1678,7 @@ async function syncRoom() {
 
     const sortedSeatKeys = Object.keys(seats).filter(function(k) { return seats[k] && seats[k].name; }).sort(function(a, b) { return Number(a) - Number(b); });
 
-    document.querySelectorAll(".seat").forEach(function(el) {
-      const idx = el.getAttribute("data-seat");
-      const p = seats[idx];
-      if (!p) {
-        el.className = "seat";
-        el.innerHTML = "";
-        return;
-      }
-      el.className = p.isBoss ? "seat filled boss-seat" : "seat filled";
-      const ramSlika = p.isBoss ? "ram-boss.jpg" : (p.frame || "");
-      el.innerHTML =
-        (ramSlika ? '<img class="vip-frame-img" src="' + ramSlika + '" alt="" />' : '') +
-        '<img class="player-pic" src="' + p.photo + '" alt="' + p.name + '" />' +
-        '<span class="seat-label">' + p.name + '</span>' +
-        '<span class="seat-hearts-badge">💋 ' + p.hearts + '</span>';
-    });
+    
 
     const statusEl = document.getElementById("tableStatusText");
     const actionBox = getOrCreateActionBox();
