@@ -524,23 +524,53 @@
     btnEl.textContent = oldTxt;
   }
 
-  function injectSwitchRoomButton() {
+    function injectSwitchRoomButton() {
+    const oldTopBtn = document.getElementById('btnSwitchRoomTop');
+    if (oldTopBtn) oldTopBtn.remove();
+
     const roomEl = document.getElementById('screenRoom');
-    const exitBtn = document.getElementById('btnExitRoom');
-    if (!roomEl || !exitBtn || document.getElementById('btnSwitchRoomTop')) return;
+    if (!roomEl) return;
 
-    const swBtn = document.createElement('button');
-    swBtn.id = 'btnSwitchRoomTop';
-    swBtn.type = 'button';
-    swBtn.textContent = '🔄 Soba';
-    swBtn.title = 'Pređi u sledeću slobodnu sobu';
-    swBtn.style.cssText = 'padding:5px 10px;border-radius:10px;border:1.5px solid #fde047;background:linear-gradient(135deg,#6d28d9,#be185d);color:#ffffff;font-weight:900;font-size:12px;cursor:pointer;margin-left:6px;box-shadow:0 2px 8px rgba(0,0,0,0.45);';
-    swBtn.onclick = function() {
-      switchToNextAvailableRoom(swBtn);
+    const albumBar = roomEl.querySelector('.album-bar');
+    const albumSpan = albumBar ? albumBar.querySelector('span') : null;
+    if (!albumBar || !albumSpan) return;
+
+    // Ukloni dugačku plavu pozadinu sa cele srednje trake
+    albumBar.style.background = 'transparent';
+    albumBar.style.boxShadow = 'none';
+    albumBar.style.border = 'none';
+
+    let compactBtn = document.getElementById('btnSwitchRoomCompact');
+    if (!compactBtn) {
+      albumSpan.style.display = 'none';
+
+      compactBtn = document.createElement('button');
+      compactBtn.id = 'btnSwitchRoomCompact';
+      compactBtn.type = 'button';
+      compactBtn.style.cssText = 'padding:5px 10px;border-radius:999px;border:1.5px solid #fde047;background:linear-gradient(135deg,#6d28d9,#be185d);color:#ffffff;font-weight:900;font-size:11px;line-height:1.1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.5);white-space:nowrap;max-width:115px;overflow:hidden;text-overflow:ellipsis;';
+      compactBtn.onclick = function() {
+        switchToNextAvailableRoom(compactBtn);
+      };
+
+      albumSpan.parentNode.insertBefore(compactBtn, albumSpan.nextSibling);
+    }
+
+    const curId = window.CURRENT_ROOM_ID || 'room1';
+    const shortNames = {
+      room1: '💋 Klub 1',
+      room2: '🔥 Klub 2',
+      room3: '💎 Klub 3',
+      room4: '👑 Klub 4'
     };
+    const labelName = curId.startsWith('vip_')
+      ? '👑 VIP'
+      : (shortNames[curId] || '💋 Klub 1');
 
-    exitBtn.parentNode.insertBefore(swBtn, exitBtn.nextSibling);
+    if (!compactBtn.disabled) {
+      compactBtn.textContent = labelName + ' 🔄';
+    }
   }
 
   setInterval(injectSwitchRoomButton, 800);
 })();
+
