@@ -29,6 +29,22 @@
         }
       }
     }
+        ,
+    {
+      id: 'neonDarts',
+      icon: '🎯',
+      title: 'Neon Pikado 301',
+      subtitle: 'Solo Bot & 1v1 Arena',
+      tag: '1v1 / SOLO',
+      bg: 'linear-gradient(135deg, #701a75, #be185d)',
+      border: '#38bdf8',
+      onOpen: function() {
+        if (typeof window.openNeonDarts === 'function') {
+          window.openNeonDarts();
+        }
+      }
+    }
+
     // NOVU IGRU SAMO DODAŠ OVDE KAO NOVI { ... } BLOK!
   ];
 
