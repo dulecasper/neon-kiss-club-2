@@ -509,13 +509,14 @@
     }
   }
 
-  function runBotTurn() {
+    function runBotTurn() {
     if (botBusy || state.winner || state.turn !== 'p2') return;
     botBusy = true;
 
     const canvas = document.getElementById('nkc-darts-canvas');
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
+    const maxR = cx - 6;
     let throwsDone = 0;
 
     function botThrowStep() {
@@ -524,8 +525,27 @@
         return;
       }
       throwsDone++;
-      const bx = cx + (Math.random() - 0.5) * 145;
-      const by = cy - 20 + (Math.random() - 0.5) * 145;
+
+      const botScore = state.p2.score;
+      let targetX = cx;
+      let targetY = cy - maxR * 0.48; // Cilja Triple 20 (gornji deo)
+      let spread = 46; // Srednje rasipanje ruke
+
+      if (botScore <= 50) {
+        // U završnici gađa centar (Bullseye / 25)
+        targetX = cx;
+        targetY = cy;
+        spread = 42;
+      } else if (botScore <= 80) {
+        // Priprema za izlaz: gađa donji/bočni deo (19 ili 18)
+        targetX = cx - maxR * 0.15;
+        targetY = cy + maxR * 0.45;
+        spread = 48;
+      }
+
+      const bx = targetX + (Math.random() - 0.5) * spread * 2;
+      const by = targetY + (Math.random() - 0.5) * spread * 2;
+
       processThrow(bx, by);
       if (!state.winner && state.dartsLeft > 0) {
         setTimeout(botThrowStep, 950);
@@ -535,6 +555,7 @@
     }
     setTimeout(botThrowStep, 900);
   }
+
 
   function handleMatchFinish() {
     const iWon = (state.winner === myRole);
