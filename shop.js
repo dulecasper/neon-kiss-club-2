@@ -412,7 +412,7 @@ window.completeWeddingWithRing = async function(ringId) {
   `;
   document.head.appendChild(style);
 
-  function refreshStaffDecorations() {
+    function refreshStaffDecorations() {
     const u = getShopUser();
     const isBoss = Boolean(u.isBoss || u.uid === 'boss_duki');
     const isMod = Boolean(u.isMod || u.role === 'mod');
@@ -437,34 +437,6 @@ window.completeWeddingWithRing = async function(ringId) {
       }
       if (!fImg.src.endsWith(myFrameSrc)) fImg.src = myFrameSrc;
     }
-
-    const mySeatIdx = (window.mySeatIndex !== undefined) ? window.mySeatIndex : (isBoss ? 0 : -1);
-    document.querySelectorAll('#screenRoom .seat.filled').forEach(seatEl => {
-      const seatIdx = Number(seatEl.getAttribute('data-seat'));
-      let fSrc = '';
-      if (seatIdx === mySeatIdx) fSrc = myFrameSrc;
-      else {
-        const seatData = (window.roomSeatsData && window.roomSeatsData[seatIdx]) ? window.roomSeatsData[seatIdx] : null;
-        if (seatData) {
-          if (seatData.isBoss) fSrc = STAFF_FRAMES.boss;
-          else if (seatData.isMod || seatData.role === 'mod') fSrc = STAFF_FRAMES.mod;
-        }
-      }
-      let vipImg = seatEl.querySelector('.nkc-seat-frame');
-      if (fSrc) {
-        if (!vipImg) {
-          vipImg = document.createElement('img');
-          vipImg.className = 'nkc-live-frame nkc-seat-frame';
-          seatEl.appendChild(vipImg);
-        }
-        if (vipImg.getAttribute('data-src') !== fSrc) {
-          vipImg.src = fSrc;
-          vipImg.setAttribute('data-src', fSrc);
-        }
-      } else if (vipImg) {
-        vipImg.remove();
-      }
-    });
   }
 
   setInterval(() => {
@@ -473,3 +445,4 @@ window.completeWeddingWithRing = async function(ringId) {
   }, 1000);
   setInterval(checkIncomingProposals, 3000);
 })();
+
