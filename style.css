@@ -749,6 +749,48 @@ button:active { transform: scale(0.96); }
   z-index: 10 !important;
 }
 
+/* === BELA SLOVA I VEĆE IKONICE NA PROFILU (#screenLobby) === */
+#screenLobby,
+#screenLobby h1,
+#screenLobby h2,
+#screenLobby h3,
+#screenLobby .lobby-header,
+#screenLobby .lobby-header *,
+#screenLobby #lobbyName,
+#screenLobby .profile-stats-row,
+#screenLobby .profile-stats-row *,
+#screenLobby #lobbyStars,
+#screenLobby #lobbyGiftsCount,
+#screenLobby #lobbyFriendsCount {
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75) !important;
+}
+
+/* Veće brojke i ikonice za poene, poklone i prijatelje */
+#screenLobby .profile-stats-row {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  gap: 10px !important;
+}
+
+#screenLobby .profile-stats-row .stat-icon,
+#screenLobby .profile-stats-row span:first-child {
+  font-size: 20px !important;
+}
+
+/* Zlatni natpis za bedž ranga (CARSKI BOSS) */
+#screenLobby #lobbyRankBadge {
+  color: #fde047 !important;
+  background: rgba(0, 0, 0, 0.45) !important;
+  border: 1px solid #fde047 !important;
+}
+
+/* Vidljiv beli/zlatni naslov "IZABERI SOBU ZA IGRU:" */
+#nkc-profile-rooms-box > div:first-child {
+  color: #fde047 !important;
+  font-size: 13px !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85) !important;
+}
 
 
 
