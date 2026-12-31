@@ -1,3 +1,5 @@
+const DB_URL = window.DB_URL || window.databaseURL || 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
+
 let currentBottleDeg = 0;
 let lastGiftTs = 0;
 
