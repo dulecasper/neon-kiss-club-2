@@ -1,5 +1,5 @@
 (function() {
-  const DB_BASE = 'https://firebaseio.com';
+  const DB_BASE = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
 
   function getMySavedFrame() {
     const me = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
@@ -23,8 +23,10 @@
     const roomScreen = document.getElementById('screenRoom');
     if (!roomScreen || window.getComputedStyle(roomScreen).display === 'none') return;
 
+    const activeRoom = window.CURRENT_ROOM_ID || 'room1';
+
     try {
-      const res = await fetch(DB_BASE + '/room1/seats.json');
+      const res = await fetch(DB_BASE + '/' + activeRoom + '/seats.json');
       const seatsData = await res.json();
       window.roomSeatsData = seatsData || {};
 
@@ -41,7 +43,7 @@
         if (data && (data.uid || data.name)) {
           if (myUid && data.uid === myUid && myFrame && data.frame !== myFrame) {
             data.frame = myFrame;
-            fetch(DB_BASE + '/room1/seats/' + i + '/frame.json', {
+            fetch(DB_BASE + '/' + activeRoom + '/seats/' + i + '/frame.json', {
               method: 'PUT',
               body: JSON.stringify(myFrame)
             }).catch(() => {});
