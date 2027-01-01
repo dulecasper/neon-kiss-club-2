@@ -1,4 +1,19 @@
 (function() {
+    // Zaštita od slučajnog brisanja prijave iz drugih skripti pri osvežavanju stranice
+  const origRemove = localStorage.removeItem.bind(localStorage);
+  const origClear = localStorage.clear.bind(localStorage);
+  localStorage.removeItem = function(key) {
+    if (key === 'nkc_permanent_session' && !window.__nkcManualLogout) return;
+    origRemove(key);
+  };
+  localStorage.clear = function() {
+    const keep = localStorage.getItem('nkc_permanent_session');
+    const keepAccs = localStorage.getItem('nkc_fb_accounts');
+    origClear();
+    if (keep && !window.__nkcManualLogout) localStorage.setItem('nkc_permanent_session', keep);
+    if (keepAccs) localStorage.setItem('nkc_fb_accounts', keepAccs);
+  };
+
   const API_KEY = 'AIzaSyDBVQbHqSXmenr-88bMgjB10dFLBQ-zm78';
   const DB_BASE = 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
   const BOSS_EMAIL = 'dulecasper@gmail.com';
@@ -346,6 +361,8 @@
     if (!btn) return;
     const txt = (btn.textContent || '').trim();
     if (btn.id === 'btnLogout' || txt === 'Odjavi se' || txt === 'Odjava') {
+            window.__nkcManualLogout = true;
+
       e.preventDefault();
       e.stopImmediatePropagation();
       try {
