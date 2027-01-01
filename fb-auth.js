@@ -258,6 +258,8 @@
 
       saveAccountCard({ email: email, pass: pass, name: profile.name, photo: profile.photo });
       localStorage.setItem('nkc_saved_user', JSON.stringify(profile));
+      localStorage.setItem('nkc_permanent_session', JSON.stringify(profile));
+
       localStorage.setItem('currentUser', JSON.stringify(profile));
       window.currentUser = profile;
 
@@ -281,12 +283,40 @@
     }
   }
 
-  if (!localStorage.getItem('nkc_saved_user')) {
-    buildFacebookAuthScreen();
+    // Čuvamo i rezervnu kopiju sesije da je app.js ne može slučajno obrisati pri osvežavanju
+  function restoreSessionOnLoad() {
+    const raw = localStorage.getItem('nkc_saved_user') || localStorage.getItem('nkc_permanent_session');
+    if (!raw) {
+      buildFacebookAuthScreen();
+      return;
+    }
+    try {
+      const p = JSON.parse(raw);
+      if (!p || !p.email) {
+        buildFacebookAuthScreen();
+        return;
+      }
+      localStorage.setItem('nkc_saved_user', raw);
+      localStorage.setItem('nkc_permanent_session', raw);
+      window.currentUser = p;
+
+      const lobby = document.getElementById('screenLobby');
+      if (lobby) {
+        lobby.classList.add('active');
+        lobby.style.display = 'block';
+      }
+      if (document.getElementById('lobbyName')) document.getElementById('lobbyName').textContent = p.name || 'Igrač';
+      if (document.getElementById('lobbyAvatar')) document.getElementById('lobbyAvatar').src = p.photo || 'ai-icon.png';
+      if (document.getElementById('lobbyCoins')) document.getElementById('lobbyCoins').textContent = (p.email.toLowerCase() === BOSS_EMAIL) ? '∞' : (p.coins || 0);
+    } catch (e) {
+      buildFacebookAuthScreen();
+    }
   }
 
+  restoreSessionOnLoad();
+
   setInterval(() => {
-    const raw = localStorage.getItem('nkc_saved_user');
+    const raw = localStorage.getItem('nkc_saved_user') || localStorage.getItem('nkc_permanent_session');
     if (!raw) {
       buildFacebookAuthScreen();
       return;
@@ -303,8 +333,11 @@
       }
       if (typeof currentUser !== 'undefined' && currentUser) Object.assign(currentUser, p);
       window.currentUser = p;
-      localStorage.setItem('currentUser', JSON.stringify(p));
-      localStorage.setItem('nkc_user', JSON.stringify(p));
+      const str = JSON.stringify(p);
+      localStorage.setItem('nkc_saved_user', str);
+      localStorage.setItem('nkc_permanent_session', str);
+      localStorage.setItem('currentUser', str);
+      localStorage.setItem('nkc_user', str);
     } catch (e) {}
   }, 500);
 
@@ -317,6 +350,7 @@
       e.stopImmediatePropagation();
       try {
         localStorage.removeItem('nkc_saved_user');
+        localStorage.removeItem('nkc_permanent_session');
         localStorage.removeItem('currentUser');
         localStorage.removeItem('nkc_user');
         localStorage.removeItem('user');
