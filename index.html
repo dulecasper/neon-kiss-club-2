@@ -134,6 +134,8 @@ body .kk-grid-10,
     <div style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(15,5,36,0.55);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,0.12);">
       <span id="lobbyTopTitle" style="font-weight:900;font-size:17px;color:#ffffff;display:flex;align-items:center;gap:6px;text-shadow:0 1px 4px rgba(0,0,0,0.7);">💋 Profil člana</span>
       <div style="display:flex;gap:8px;align-items:center;">
+            <button id="btnProfileBossPanel" type="button" onclick="document.getElementById('modalBossPanel').classList.remove('hidden')" style="display:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;border:1px solid #fde68a;border-radius:10px;padding:6px 10px;font-weight:900;font-size:12px;cursor:pointer;">👑 BOSS</button>
+
         <button id="btnBackToMyProfile" type="button" onclick="returnToMyProfile()" style="display:none;background:#4c1d95;color:#ffffff;border:1px solid #c084fc;border-radius:10px;padding:6px 12px;font-weight:800;font-size:12px;cursor:pointer;">← Moj profil</button>
         <button id="btnLogout" type="button" style="background:rgba(225,29,72,0.25);color:#ffffff;border:1px solid #fb7185;border-radius:10px;padding:6px 12px;font-weight:800;font-size:12px;cursor:pointer;">Odjavi se</button>
       </div>
@@ -387,9 +389,7 @@ body .kk-grid-10,
         <button type="button" class="btn-close-modal" onclick="document.getElementById('modalMenu').classList.add('hidden')">✖ Zatvori</button>
       </div>
       <div class="menu-grid">
-        <button type="button" id="btnOpenBossPanel" class="menu-big-btn boss-only-btn hidden">👑 BOSS PANEL</button>
         <button type="button" id="btnMenuSlots" class="menu-big-btn">🎰 Voćkice</button>
-
         <button type="button" id="btnMenuMembers" class="menu-big-btn">👥 Članovi</button>
       </div>
     </div>
@@ -2009,6 +2009,23 @@ setInterval(syncRoom, 2000);
 <script src="games-hub.js?v=3"></script>
 <script src="darts-game.js?v=2"></script>
  <script src="fb-auth.js?v=30"></script> 
+<script>
+  setInterval(function() {
+    var newBossBtn = document.getElementById('btnProfileBossPanel');
+    var rankEl = document.getElementById('lobbyRank');
+    if (newBossBtn && rankEl) {
+      var rankTxt = (rankEl.textContent || '').toUpperCase();
+      if (rankTxt.indexOf('CARSKI BOSS') !== -1 || rankTxt.indexOf('BOSS') !== -1) {
+        newBossBtn.style.display = 'inline-block';
+      } else {
+        newBossBtn.style.display = 'none';
+      }
+    }
+  }, 1000);
+</script>
+
+  
+
 </body>
 </html>
 
