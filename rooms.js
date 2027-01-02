@@ -36,11 +36,15 @@
   immediateStyle.textContent = '#btnEnterRoom { display: none !important; } body:not(:has(#screenRoom.active)) .bottom-chat-wrapper { display: none !important; }';
   document.head.appendChild(immediateStyle);
 
-  function getUserObj() {
-    let u = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser : null;
+    function getUserObj() {
+    let u = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser : (window.currentUser || null);
     if (!u) {
-      try { u = JSON.parse(localStorage.getItem('nkc_saved_user') || 'null'); } catch (e) {}
+      try {
+        const raw = localStorage.getItem('nkc_permanent_session') || localStorage.getItem('nkc_saved_user') || localStorage.getItem('currentUser');
+        u = JSON.parse(raw || 'null');
+      } catch (e) {}
     }
+
     const lCoins = document.getElementById('lobbyCoins');
     const lName  = document.getElementById('lobbyName');
         const isScreenBoss = Boolean(u && u.email && u.email.toLowerCase() === 'dulecasper@gmail.com');
@@ -599,5 +603,26 @@
   }
 
   setInterval(injectSwitchRoomButton, 800);
+    // Održava prisustvo igrača za stolom i osvežava ostale igrače na svake 3 sekunde
+  setInterval(async () => {
+    const roomEl = document.getElementById('screenRoom');
+    if (!roomEl || !roomEl.classList.contains('active')) return;
+    const rId = window.CURRENT_ROOM_ID || 'room1';
+    const u = getUserObj();
+    if (!u || !u.uid) return;
+
+    if (typeof window.mySeatIndex === 'number' && window.mySeatIndex >= 0) {
+      fetch(DB_BASE + '/' + rId + '/seats/' + window.mySeatIndex + '/lastSeen.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Date.now())
+      }).catch(() => {});
+    }
+
+    if (typeof syncRoom === 'function') {
+      try { await syncRoom(); } catch (e) {}
+    }
+  }, 3000);
+
 })();
 
