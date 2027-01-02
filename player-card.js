@@ -1,11 +1,17 @@
 (function() {
-  // Isti dizajn čizmice u 2 boje: smeđa (opomena) i zlatna (izbacivanje)
   const BOOT_SVG_BROWN = '<svg viewBox="0 0 64 64" width="46" height="46"><path d="M18 8h18v26c0 4 3 6 8 7l10 2c4 1 6 4 6 8v5H14v-9c0-4 2-7 4-11V8z" fill="#92400e" stroke="#fde68a" stroke-width="2.5"/><path d="M18 14h18M18 20h18" stroke="#f59e0b" stroke-width="2"/><rect x="14" y="51" width="46" height="5" rx="2" fill="#451a03"/></svg>';
   const BOOT_SVG_GOLD  = '<svg viewBox="0 0 64 64" width="46" height="46"><defs><linearGradient id="gBoot" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path d="M18 8h18v26c0 4 3 6 8 7l10 2c4 1 6 4 6 8v5H14v-9c0-4 2-7 4-11V8z" fill="url(#gBoot)" stroke="#ffffff" stroke-width="2.5"/><path d="M18 14h18M18 20h18" stroke="#ffffff" stroke-width="2"/><rect x="14" y="51" width="46" height="5" rx="2" fill="#78350f"/></svg>';
 
+  const RANK_TITLES = {
+    1: "Novajlija", 2: "Napredni", 3: "Zvezda kluba", 4: "Osvajač",
+    5: "VIP 1", 6: "VIP 2", 7: "VIP 3", 8: "VIP 4", 9: "VIP 5",
+    10: "VIP 6", 11: "VIP 7", 12: "VIP 8", 13: "VIP 9", 14: "VIP 10",
+    15: "MODERATOR", 16: "Legendary", 17: "Mistik", 99: "CARSKI BOSS"
+  };
+
   window.NKC_BOOTS = { brown: BOOT_SVG_BROWN, gold: BOOT_SVG_GOLD };
 
-    function getUserState() {
+  function getUserState() {
     let u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
     if (!u.uid || !u.email) {
       try { u = Object.assign({}, JSON.parse(localStorage.getItem('nkc_saved_user') || '{}'), u); } catch (e) {}
@@ -19,8 +25,6 @@
     return u;
   }
 
-
-  // Upravljanje inventarom (Početni paket + Dnevni paket po nivoima)
   window.getInventory = function() {
     const u = getUserState();
     const uid = u.uid || 'guest';
@@ -28,16 +32,14 @@
     let inv = null;
     try { inv = JSON.parse(localStorage.getItem(key)); } catch (e) {}
 
-    // Početni poklon za novog člana: 4000 coinsa, 10 običnih čizmica, 5 šansi, 0 zlatnih (do 5. nivoa)
-        if (!inv) {
+    if (!inv) {
       const startCoins = (!u.coins || Number(u.coins) <= 100) ? 4000 : Number(u.coins);
       inv = {
         coins: startCoins,
         brownBoots: 10,
         goldBoots: 0,
         kisses: 5,
-                lastDaily: new Date().toISOString().slice(0, 10)
-
+        lastDaily: new Date().toISOString().slice(0, 10)
       };
       if (!u.isBoss) {
         u.coins = startCoins;
@@ -49,14 +51,11 @@
       }
     }
 
-
-    // Strogo pravilo: ispod 5. nivoa nema zlatnih čizmica (osim za BOSS/MOD)
     const lvl = Number(u.rankId) || Number(u.level) || 1;
     if (lvl < 5 && !u.isBoss && !u.isMod) {
       inv.goldBoots = 0;
     }
 
-    // Dnevni paket (jednom dnevno po nivoima)
     const today = new Date().toISOString().slice(0, 10);
     if (inv.lastDaily !== today && uid !== 'guest') {
       inv.lastDaily = today;
@@ -66,7 +65,6 @@
       let dailyKisses = 3;
 
       if (lvl >= 16) {
-        // Nivo 16 i 17: 4000 coinsa i DUPLO svega
         dailyCoins = 4000;
         dailyBrown = 6;
         dailyGold = 4;
@@ -77,13 +75,11 @@
         dailyGold = 2;
         dailyKisses = 3;
       } else if (lvl >= 5) {
-        // Nivo 5 - 14: 2500 coinsa + zlatne otključane
         dailyCoins = 2500;
         dailyBrown = 3;
         dailyGold = 2;
         dailyKisses = 3;
       } else {
-        // Nivo 1 - 4: skraćeno napola (2000 coinsa), bez zlatnih
         dailyCoins = 2000;
         dailyBrown = 3;
         dailyGold = 0;
@@ -115,7 +111,6 @@
     localStorage.setItem('nkc_inv_' + uid, JSON.stringify(inv));
   };
 
-  // Let čizmice od jedne stolice do druge BEZ IKAKVOG TEKSTA
   window.flyBootAnimation = function(fromSeatIdx, toSeatIdx, isGold) {
     const fromEl = document.querySelector('#screenRoom .seat[data-seat="' + fromSeatIdx + '"]');
     const toEl   = document.querySelector('#screenRoom .seat[data-seat="' + toSeatIdx + '"]');
@@ -164,8 +159,9 @@
           '<img id="nkc-pcard-frame" src="" style="display:none;position:absolute;top:50%;left:50%;width:124%;height:124%;transform:translate(-50%,-50%);pointer-events:none;object-fit:contain;" />' +
         '</div>' +
         '<div id="nkc-pcard-name" style="font-size:18px;font-weight:900;color:#fff;margin-bottom:4px;">Igrač</div>' +
-        '<div id="nkc-pcard-badge" style="display:inline-block;padding:3px 12px;border-radius:10px;background:#3b1d6e;color:#fde047;font-size:12px;font-weight:800;margin-bottom:14px;">Nivo 1</div>' +
-        '<div id="nkc-pcard-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>' +
+        '<div id="nkc-pcard-badge" style="display:inline-block;padding:3px 12px;border-radius:10px;background:#3b1d6e;color:#fde047;font-size:12px;font-weight:800;margin-bottom:6px;">Nivo 1</div>' +
+        '<div id="nkc-pcard-warns" style="display:none;margin-bottom:10px;font-size:12px;font-weight:900;color:#fca5a5;"></div>' +
+        '<div id="nkc-pcard-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"></div>' +
       '</div>';
 
     document.body.appendChild(modal);
@@ -191,7 +187,18 @@
     }
 
     document.getElementById('nkc-pcard-name').textContent = target.name || 'Igrač';
-    document.getElementById('nkc-pcard-badge').textContent = target.isBoss ? '👑 CARSKI BOSS' : (target.isMod ? '🛡️ MODERATOR' : '⭐ Nivo ' + (target.level || 1));
+    const tLvl = Number(target.rankId) || Number(target.level) || 1;
+    const rankLabel = RANK_TITLES[tLvl] || ('Nivo ' + tLvl);
+    document.getElementById('nkc-pcard-badge').textContent = (target.isBoss || tLvl === 99) ? '👑 CARSKI BOSS' : (tLvl === 15 ? '🛡️ MODERATOR' : '⭐ ' + tLvl + ' - ' + rankLabel);
+
+    const warnsEl = document.getElementById('nkc-pcard-warns');
+    const wCount = Number(target.warnings) || 0;
+    if (wCount > 0) {
+      warnsEl.style.display = 'block';
+      warnsEl.textContent = '🔴 Glavne opomene: ' + wCount + ' / 3' + (wCount >= 3 ? ' (PRED IZBACIVANJE!)' : '');
+    } else {
+      warnsEl.style.display = 'none';
+    }
 
     const actionsEl = document.getElementById('nkc-pcard-actions');
     actionsEl.innerHTML = '';
@@ -227,10 +234,10 @@
       const btnBrown = document.createElement('button');
       btnBrown.type = 'button';
       btnBrown.style.cssText = 'padding:8px 6px;border:1px solid #d97706;border-radius:12px;background:#451a03;color:#fde68a;font-weight:800;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;';
-      btnBrown.innerHTML = '<div style="transform:scale(0.65);height:26px;">' + BOOT_SVG_BROWN + '</div><span>Opomena (' + (me.isBoss ? '∞' : inv.brownBoots) + ')</span>';
+      btnBrown.innerHTML = '<div style="transform:scale(0.65);height:26px;">' + BOOT_SVG_BROWN + '</div><span>Čizmica (' + (me.isBoss ? '∞' : inv.brownBoots) + ')</span>';
       btnBrown.onclick = () => useBootOnTarget(false);
 
-      const canUseGold = (myLvl >= 5 || me.isBoss || me.isMod);
+      const canUseGold = (myLvl >= 5 || me.isBoss || me.isMod || myLvl === 15);
       const btnGold = document.createElement('button');
       btnGold.type = 'button';
       btnGold.style.cssText = canUseGold
@@ -248,10 +255,26 @@
       actionsEl.appendChild(btnPvt);
       actionsEl.appendChild(btnBrown);
       actionsEl.appendChild(btnGold);
+
+      const iAmModOrBoss = (me.isBoss || myLvl === 15 || myLvl === 99);
+      if (iAmModOrBoss && !target.isBoss && target.uid !== 'boss_duki') {
+        const btnMainWarn = document.createElement('button');
+        btnMainWarn.type = 'button';
+        btnMainWarn.style.cssText = 'grid-column:1 / -1;padding:10px;border:1.5px solid #ef4444;border-radius:12px;background:linear-gradient(135deg,#7f1d1d,#dc2626);color:#fff;font-weight:900;font-size:13px;cursor:pointer;margin-top:2px;';
+        btnMainWarn.innerHTML = '🔴 Glavna opomena (' + wCount + '/3)';
+        btnMainWarn.onclick = () => {
+          document.getElementById('nkc-player-modal').style.display = 'none';
+          if (typeof window.openWarnPopup === 'function') {
+            window.openWarnPopup(target.uid, target.name, wCount, target.seatIdx);
+          }
+        };
+        actionsEl.appendChild(btnMainWarn);
+      }
     }
 
     document.getElementById('nkc-player-modal').style.display = 'flex';
   };
+
   async function useBootOnTarget(isGold) {
     if (!activeCardTarget) return;
     const me = getUserState();
@@ -283,7 +306,6 @@
 
       if (isGold) {
         const dbBase = (typeof DB_URL !== 'undefined') ? DB_URL : 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
-
         setTimeout(async () => {
           try {
             await fetch(dbBase + '/room1/seats/' + toSeatIdx + '.json', { method: 'DELETE' });
@@ -313,7 +335,9 @@
             name: me.name || 'CARSKI BOSS',
             photo: me.photo || document.getElementById('lobbyAvatar')?.src || '',
             frame: me.frame || localStorage.getItem('nkc_frame_' + me.uid) || '',
+            rankId: me.rankId || me.level || 1,
             level: me.rankId || me.level || 1,
+            warnings: me.warnings || 0,
             isBoss: me.isBoss,
             isMod: me.isMod,
             seatIdx: seatIdx
@@ -325,9 +349,11 @@
             name: sData.name || seatEl.innerText.trim().split('\n')[0] || ('Igrač #' + (seatIdx + 1)),
             photo: sData.photo || (avImg ? avImg.src : ''),
             frame: sData.frame || '',
+            rankId: sData.rankId || sData.level || 1,
             level: sData.rankId || sData.level || 1,
+            warnings: sData.warnings || 0,
             isBoss: Boolean(sData.isBoss || sData.uid === 'boss_duki'),
-            isMod: Boolean(sData.isMod || sData.role === 'mod'),
+            isMod: Boolean(sData.isMod || sData.role === 'mod' || Number(sData.rankId) === 15),
             seatIdx: seatIdx
           });
         }
