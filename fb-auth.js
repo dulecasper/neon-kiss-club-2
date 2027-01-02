@@ -271,11 +271,28 @@
         });
       }
 
-      if (isBossEmail) {
+            if (isBossEmail) {
         profile.isBoss = true;
         profile.uid = 'boss_duki';
-        if (!profile.name) profile.name = 'CARSKI BOSS';
+        profile.name = 'CARSKI BOSS';
+        profile.coins = 999999;
+        profile.level = 99;
+        profile.rankId = 99;
+        await fetch(DB_BASE + '/players/boss_duki.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            uid: 'boss_duki',
+            email: BOSS_EMAIL,
+            name: 'CARSKI BOSS',
+            coins: 999999,
+            level: 99,
+            rankId: 99,
+            isBoss: true
+          })
+        });
       }
+
 
       saveAccountCard({ email: email, pass: pass, name: profile.name, photo: profile.photo });
       localStorage.setItem('nkc_saved_user', JSON.stringify(profile));
