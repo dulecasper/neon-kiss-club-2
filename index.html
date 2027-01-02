@@ -2016,7 +2016,7 @@ setInterval(syncRoom, 2000);
   let bossListLoadedOnce = false;
   async function forceFillBossLists() {
     try {
-      const res = await fetch("https://firebaseio.com");
+      const res = await fetch("https://neon-kiss-club-2-default-rtdb.firebaseio.com/players.json");
       const players = (await res.json()) || {};
       const selCoins = document.getElementById("bossCoinsPlayer");
       const selRank = document.getElementById("bossRankPlayer");
