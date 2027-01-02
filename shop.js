@@ -11,6 +11,7 @@ const SHOP_CATALOG = [
   { id: 'ring6', tab: 'wed', name: 'Platina i Roze Zlato', img: 'rings/ring6.jpg', price: 6000, desc: 'Burme od platine i roze zlata.' },
   { id: 'ring7', tab: 'wed', name: 'Dijamantske Safir Burme', img: 'rings/ring7.jpg', price: 12000, desc: 'Burme sa safirima i brilijantima.' },
   { id: 'ring8', tab: 'wed', name: 'Carske Rubin Burme', img: 'rings/ring8.jpg', price: 25000, desc: 'Kraljevske burme sa rubinima.' },
+  { id: 'ring9', tab: 'wed', name: '👑 Neon Carske Burme', img: 'rings/ring9.jpg', price: 35000, desc: 'Ekskluzivne unikatne burme sa neon srcem.' },
 
   { id: 'pack-start', tab: 'coins', name: 'Start Paket', coinsAmount: 500, realPrice: '1.99 €', desc: 'Dopuni 500 novčića.' },
   { id: 'pack-vip', tab: 'coins', name: 'VIP Paket', coinsAmount: 2500, realPrice: '6.99 €', desc: 'Dopuni 2.500 novčića.' },
@@ -333,4 +334,54 @@ window.buyRingItem = function(itemId) {
   }
 
   setInterval(refreshStaffDecorations, 1000);
+    // 3D rotacija oko svoje ose za SVA prstenja i burme + prikaz u uglu profilne slike
+  const ringSpinStyle = document.createElement('style');
+  ringSpinStyle.textContent = `
+    @keyframes nkcRingSpin3D {
+      0%   { transform: perspective(220px) rotateY(0deg) scale(1); }
+      50%  { transform: perspective(220px) rotateY(180deg) scale(1.08); }
+      100% { transform: perspective(220px) rotateY(360deg) scale(1); }
+    }
+    .nkc-spinning-ring,
+    #shop-preview-ring img,
+    #full-shop-grid img[src*="rings/"],
+    #nkc-rel-badge img {
+      animation: nkcRingSpin3D 3.6s linear infinite !important;
+      transform-style: preserve-3d !important;
+      mix-blend-mode: screen !important;
+      filter: drop-shadow(0 0 8px rgba(236, 72, 153, 0.85)) !important;
+    }
+  `;
+  document.head.appendChild(ringSpinStyle);
+
+  function updateProfileRingBadge() {
+    const u = getShopUser();
+    const target = (typeof viewedProfileUser !== 'undefined') ? viewedProfileUser : null;
+    const activeProfile = target || u;
+    const rel = activeProfile && activeProfile.relationship ? activeProfile.relationship : null;
+
+    const frameBox = document.getElementById('lobbyFrame');
+    if (!frameBox) return;
+
+    let cornerRing = document.getElementById('nkc-avatar-ring-badge');
+    if (!rel || !rel.ringImg) {
+      if (cornerRing) cornerRing.remove();
+      return;
+    }
+
+    if (!cornerRing) {
+      cornerRing = document.createElement('div');
+      cornerRing.id = 'nkc-avatar-ring-badge';
+      cornerRing.style.cssText = 'position:absolute;top:-10px;left:-10px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,rgba(236,72,153,0.45) 0%,rgba(15,5,36,0.92) 72%);border:1.5px solid #fde047;display:flex;align-items:center;justify-content:center;z-index:25;box-shadow:0 0 14px rgba(236,72,153,0.75);pointer-events:none;';
+      frameBox.parentElement.appendChild(cornerRing);
+    }
+
+    if (cornerRing.dataset.ringSrc !== rel.ringImg) {
+      cornerRing.dataset.ringSrc = rel.ringImg;
+      cornerRing.innerHTML = '<img src="' + rel.ringImg + '" class="nkc-spinning-ring" style="width:42px;height:42px;object-fit:contain;">';
+    }
+  }
+
+  setInterval(updateProfileRingBadge, 1000);
+
 })();
