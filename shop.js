@@ -273,6 +273,8 @@ window.buyRingItem = function(itemId) {
   const style = document.createElement('style');
   style.textContent = `
     .nkc-avatar-wrap { position: relative !important; display: inline-flex !important; align-items: center; justify-content: center; overflow: visible !important; }
+        #lobbyFrame, #lobbyFrame *, #lobbyAvatar, .nkc-lobby-wrap { border-radius: 14px !important; }
+
     .nkc-live-frame { position: absolute !important; top: 50% !important; left: 50% !important; width: 124% !important; height: 124% !important; max-width: none !important; max-height: none !important; transform: translate(-50%, -50%) !important; pointer-events: none !important; z-index: 15 !important; object-fit: contain !important; }
     #screenRoom .seat { width: 104px !important; height: 104px !important; min-height: 104px !important; max-height: 104px !important; margin: auto !important; overflow: visible !important; }
     #screenRoom .seat.filled img:not(.nkc-live-frame):not(.vip-frame-img) { width: 84% !important; height: 84% !important; border-radius: 14px !important; object-fit: cover !important; }
