@@ -295,11 +295,30 @@ window.buyRingItem = function(itemId) {
       wrap.appendChild(lobbyAv);
     }
 
+        const outerFrame = document.getElementById('lobbyFrame');
     let fImg = wrap.querySelector('.nkc-lobby-frame');
     if (!myFrameSrc) {
       if (fImg) fImg.remove();
+      if (outerFrame) {
+        outerFrame.style.border = '3px solid #fde047';
+        outerFrame.style.boxShadow = '0 0 32px rgba(236,72,153,0.65)';
+        outerFrame.style.background = '#1e1b4b';
+      }
+      lobbyAv.style.width = '100%';
+      lobbyAv.style.height = '100%';
+      lobbyAv.style.borderRadius = '25px';
       return;
     }
+
+    if (outerFrame) {
+      outerFrame.style.border = 'none';
+      outerFrame.style.boxShadow = 'none';
+      outerFrame.style.background = 'transparent';
+    }
+    lobbyAv.style.width = '84%';
+    lobbyAv.style.height = '84%';
+    lobbyAv.style.borderRadius = '22px';
+
 
     if (!fImg) {
       fImg = document.createElement('img');
