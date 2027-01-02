@@ -375,7 +375,8 @@ body .kk-grid-10,
         <button type="button" id="btnQuickGift" class="icon-action gift-action" title="Pošalji poklon">🧁</button>
         <button type="button" id="btnToggleChat" class="icon-action" onclick="document.getElementById('chatFeed').classList.toggle('collapsed')" title="Sakrij/Prikaži čat">⌄</button>
         <button type="submit" class="icon-action send-action" title="Pošalji poruku">↑</button>
-             <button type="button" id="btnOpenMenu" class="icon-action" title="Meni">☰</button>
+    <button type="button" id="btnOpenMenu" class="icon-action" title="Meni" onclick="document.getElementById('modalMenu').classList.remove('hidden')">☰</button>
+
 
       </form>
     </div>
@@ -392,21 +393,26 @@ body .kk-grid-10,
         <button type="button" id="btnMenuMembers" class="menu-big-btn">👥 Članovi</button>
       </div>
     </div>
+        
+             <!-- FULL-SCREEN BOSS PANEL (LEVO PARICE, DESNO RANGOVI I IP BAN) -->
+<div id="modalBossPanel" class="full-modal hidden">
+  <div class="modal-header">
+    <h2>👑 CARSKI BOSS PANEL</h2>
+    <button type="button" class="btn-close-modal" onclick="document.getElementById('modalBossPanel').classList.add('hidden')">✖ Zatvori</button>
+  </div>
 
-    <!-- FULL-SCREEN BOSS PANEL (LEVO PARICE, DESNO RANGOVI I IP BAN) -->
-    <div id="modalBossPanel" class="full-modal hidden">
-      <div class="modal-header">
-        <h2>👑 CARSKI BOSS PANEL</h2>
-        <button type="button" class="btn-close-modal" onclick="document.getElementById('modalBossPanel').classList.add('hidden')">✖ Zatvori</button>
-             <div class="boss-card">
-       <h3>⚠️ Opomene članova (3/3 = pred izbacivanje)</h3>
-       <select id="bossWarnPlayer"><option value="">Izaberi igrača...</option></select>
-       <div class="boss-btn-row">
-         <button type="button" id="btnBossAddWarn" class="btn-red">+ Dodeli tačku</button>
-         <button type="button" id="btnBossRemWarn" class="btn-green">- Skini tačku</button>
-       </div>
-       <p id="bossWarnMsg" class="err-msg" style="color:#fca5a5;"></p>
-     </div>
+  <div class="boss-grid">
+    <!-- LEVA STRANA: OPOMENE I SLANJE PARICA -->
+    <div class="boss-col">
+      <div class="boss-card">
+        <h3>⚠️ Opomene članova (3/3 = pred izbacivanje)</h3>
+        <select id="bossWarnPlayer"><option value="">Izaberi igrača...</option></select>
+        <div class="boss-btn-row">
+          <button type="button" id="btnBossAddWarn" class="btn-red">+ Dodeli tačku</button>
+          <button type="button" id="btnBossRemWarn" class="btn-green">- Skini tačku</button>
+        </div>
+        <p id="bossWarnMsg" class="err-msg" style="color:#fca5a5;"></p>
+      </div>
 
       </div>
 
