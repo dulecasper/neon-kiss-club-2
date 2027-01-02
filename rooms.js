@@ -135,6 +135,17 @@
     }
 
     applyRoomTheme(roomId);
+          // Postavi HUD statistiku u sobi (∞ za CARSKI BOSS)
+    const uHud = getUserObj();
+    if (uHud) {
+      const hc = document.getElementById('hudCoins');
+      const hh = document.getElementById('hudHearts');
+      const hd = document.getElementById('hudDiamonds');
+      if (hc) hc.textContent = uHud.isBoss ? '∞' : Number(uHud.coins || 0).toLocaleString('sr-RS');
+      if (hh) hh.textContent = uHud.isBoss ? '∞' : Number(uHud.hearts || 0).toLocaleString('sr-RS');
+      if (hd) hd.textContent = uHud.isBoss ? '∞' : Number(uHud.diamonds || 0).toLocaleString('sr-RS');
+    }
+
 
     // DIREKTAN UPIS IGRAČA ZA STO IZ ROOMS.JS
     try {
