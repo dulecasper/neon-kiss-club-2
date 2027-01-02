@@ -2045,6 +2045,50 @@ setInterval(syncRoom, 2000);
     } catch (e) {}
   }
 
+    async function sendOrTakeCoinsFixed(isAdd) {
+    const uid = document.getElementById("bossCoinsPlayer").value;
+    const amt = parseInt(document.getElementById("bossCoinsAmount").value, 10);
+    const msg = document.getElementById("bossCoinsMsg");
+    if (!uid || !amt || amt <= 0) {
+      if (msg) { msg.style.color = "#f87171"; msg.textContent = "Izaberi igrača i unesi iznos!"; }
+      return;
+    }
+    try {
+      const url = "https://firebaseio.com" + uid + ".json";
+      const res = await fetch(url);
+      const p = (await res.json()) || {};
+      const newCoins = Math.max(0, (Number(p.coins) || 0) + (isAdd ? amt : -amt));
+
+      await fetch(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ uid: uid, coins: newCoins })
+      });
+
+      if (msg) {
+        msg.style.color = "#4ade80";
+        msg.textContent = (isAdd ? "✅ Poslato +" : "✅ Skinuto -") + amt + " novčića! (Novo stanje: " + newCoins + ")";
+      }
+      document.getElementById("bossCoinsAmount").value = "";
+      await forceFillBossLists();
+    } catch (e) {
+      if (msg) { msg.style.color = "#f87171"; msg.textContent = "Greška pri slanju!"; }
+    }
+  }
+
+  document.addEventListener("click", function(e) {
+    if (e.target && e.target.id === "btnGiveCoins") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      sendOrTakeCoinsFixed(true);
+    } else if (e.target && e.target.id === "btnTakeCoins") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      sendOrTakeCoinsFixed(false);
+    }
+  }, true);
+
+  
   setInterval(function() {
     var newBossBtn = document.getElementById('btnProfileBossPanel');
     var rankEl = document.getElementById('lobbyRank');
