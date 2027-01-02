@@ -12,7 +12,8 @@ function getSafeCurrentUser() {
     return currentUser;
   }
   try {
-    const saved = JSON.parse(localStorage.getItem("nkc_saved_user") || "null");
+      const saved = JSON.parse(localStorage.getItem("nkc_permanent_session") || localStorage.getItem("nkc_saved_user") || "null");
+
     if (saved && saved.uid) {
       window.currentUser = saved;
       return saved;
@@ -144,6 +145,37 @@ async function syncRoom() {
     const res = await fetch(`${FIREBASE_RTDB_URL}/${rId}.json`);
     const room = (await res.json()) || {};
     const seats = room.seats || {};
+    // Crtanje svih zauzetih mesta (0..11) za stolom
+    document.querySelectorAll('#screenRoom .seat').forEach(seatEl => {
+      const idx = seatEl.getAttribute('data-seat');
+      const p = seats[idx];
+      if (!p || !p.name) {
+        if (seatEl.dataset.renderedUid) {
+          seatEl.innerHTML = '';
+          delete seatEl.dataset.renderedUid;
+          seatEl.classList.remove('occupied');
+        }
+        return;
+      }
+
+      const stateKey = p.uid + '_' + (p.photo || '') + '_' + (p.frame || '') + '_' + (p.hearts || 0);
+      if (seatEl.dataset.renderedUid === stateKey) return;
+      seatEl.dataset.renderedUid = stateKey;
+      seatEl.classList.add('occupied');
+
+      seatEl.innerHTML = `
+        <div class="seat-card" style="position:relative;width:100%;height:100%;border-radius:16px;overflow:visible;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <img src="${p.photo || 'ai-icon.png'}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;border-radius:16px;border:2px solid ${p.isBoss ? '#fde047' : '#ec4899'};" />
+          ${p.frame ? `<img src="${p.frame}" style="position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;pointer-events:none;z-index:3;" />` : ''}
+          <div style="position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:rgba(15,5,36,0.92);border:1px solid ${p.isBoss ? '#fde047' : '#a855f7'};color:#fff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:8px;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;z-index:4;">
+            ${p.isBoss ? '👑 ' : ''}${p.name}
+          </div>
+          <div style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.65);color:#fda4af;font-size:9px;font-weight:900;padding:1px 5px;border-radius:6px;z-index:4;">
+            ❤️ ${p.isBoss ? '∞' : (p.hearts || 0)}
+          </div>
+        </div>
+      `;
+    });
 
     for (const idx of Object.keys(seats)) {
       const p = seats[idx];
