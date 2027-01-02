@@ -395,7 +395,8 @@ body .kk-grid-10,
     </div>
         
              <!-- FULL-SCREEN BOSS PANEL (LEVO PARICE, DESNO RANGOVI I IP BAN) -->
-<div id="modalBossPanel" class="full-modal hidden">
+<button type="button" id="btnOpenBossPanel" class="menu-big-btn boss-only-btn" onclick="document.getElementById('modalMenu').classList.add('hidden'); document.getElementById('modalBossPanel').classList.remove('hidden');">👑 BOSS PANEL</button>
+
   <div class="modal-header">
     <h2>👑 CARSKI BOSS PANEL</h2>
     <button type="button" class="btn-close-modal" onclick="document.getElementById('modalBossPanel').classList.add('hidden')">✖ Zatvori</button>
