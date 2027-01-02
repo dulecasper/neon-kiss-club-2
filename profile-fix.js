@@ -380,36 +380,132 @@ document.addEventListener('click', async function(e) {
     container.innerHTML = '<div style="color:#f87171;padding:16px;">Greška pri učitavanju članova.</div>';
   }
 }, true);
-// 2. Osiguravanje da se svi igrači (i ti i ostali) uvek vide za stolom u sobi (#screenRoom)
+
+// GARANTOVANO SEDENJE I CRTANJE SVIH IGRAČA ZA STOLOM U SVAKOJ SOBI
 setInterval(async function() {
   try {
     const roomScreen = document.getElementById('screenRoom');
     if (!roomScreen || !roomScreen.classList.contains('active')) return;
 
-    const u = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid)
-      ? currentUser
-      : JSON.parse(localStorage.getItem('nkc_permanent_session') || localStorage.getItem('nkc_saved_user') || 'null');
+    const rId = window.CURRENT_ROOM_ID || 'room1';
+    let u = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser : (window.currentUser || null);
+    if (!u) {
+      try { u = JSON.parse(localStorage.getItem('nkc_permanent_session') || localStorage.getItem('nkc_saved_user') || 'null'); } catch (e) {}
+    }
+
+    const [seatsRes, playersRes] = await Promise.all([
+      fetch(NKC_DB_FIXED + '/' + rId + '/seats.json'),
+      fetch(NKC_DB_FIXED + '/players.json')
+    ]);
+    const seats = (await seatsRes.json()) || {};
+    const allPlayers = (await playersRes.json()) || {};
 
     if (u && u.uid) {
-      const isBoss = (u.isBoss || (u.email && u.email.toLowerCase() === 'dulecasper@gmail.com'));
-      const seatIdx = isBoss ? 0 : (window.mySeatIndex !== undefined ? window.mySeatIndex : -1);
-      if (seatIdx !== -1) {
-        window.mySeatIndex = seatIdx;
-        await fetch(NKC_DB_FIXED + '/room1/seats/' + seatIdx + '.json', {
-          method: 'PATCH',
+      const isBoss = Boolean(u.isBoss || (u.email && u.email.toLowerCase() === 'dulecasper@gmail.com'));
+      const myUid = isBoss ? 'boss_duki' : u.uid;
+      let foundSeat = -1;
+
+      Object.keys(seats).forEach(k => {
+        if (seats[k] && seats[k].uid === myUid) foundSeat = Number(k);
+      });
+
+      if (foundSeat === -1) {
+        if (isBoss) {
+          foundSeat = 0;
+        } else {
+          for (let i = 1; i < 12; i++) {
+            if (!seats[i] || !seats[i].name || (Date.now() - Number(seats[i].lastSeen || 0) > 45000)) {
+              foundSeat = i;
+              break;
+            }
+          }
+        }
+      }
+
+      if (foundSeat !== -1) {
+        window.mySeatIndex = foundSeat;
+        const dbMe = allPlayers[myUid] || {};
+        const myRank = isBoss ? 99 : (Number(dbMe.rankId || u.rankId || u.level) || 1);
+        const myWarns = isBoss ? 0 : (Number(dbMe.warnings ?? u.warnings) || 0);
+        const myPhoto = dbMe.photo || u.photo || document.getElementById('lobbyAvatar')?.src || 'ai-icon.png';
+        const myName = isBoss ? 'CARSKI BOSS' : (dbMe.name || u.name || 'Igrač');
+
+        const mySeatObj = {
+          uid: myUid,
+          name: myName,
+          photo: myPhoto,
+          isBoss: isBoss,
+          isMod: (myRank === 15),
+          rankId: myRank,
+          level: myRank,
+          warnings: myWarns,
+          frame: u.frame || localStorage.getItem('nkc_frame_' + myUid) || (isBoss ? 'frames/boss.webp' : ''),
+          hearts: isBoss ? '∞' : (dbMe.hearts || u.hearts || 0),
+          lastSeen: Date.now()
+        };
+        seats[foundSeat] = mySeatObj;
+
+        await fetch(NKC_DB_FIXED + '/' + rId + '/seats/' + foundSeat + '.json', {
+          method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            uid: isBoss ? 'boss_duki' : u.uid,
-            name: isBoss ? 'CARSKI BOSS' : (u.name || 'Igrač'),
-            photo: u.photo || document.getElementById('lobbyAvatar')?.src || 'ai-icon.png',
-            isBoss: !!isBoss,
-            rankId: isBoss ? 99 : (Number(u.rankId || u.level) || 1),
-            level: isBoss ? 99 : (Number(u.rankId || u.level) || 1),
-            warnings: Number(u.warnings) || 0,
-            lastSeen: Date.now()
-          })
+          body: JSON.stringify(mySeatObj)
         });
       }
     }
+
+    window.roomSeatsData = seats;
+    document.querySelectorAll('#screenRoom .seat').forEach(seatEl => {
+      const idx = seatEl.getAttribute('data-seat');
+      const p = seats[idx];
+      if (!p || !p.name || (p.lastSeen && Date.now() - Number(p.lastSeen) > 45000)) {
+        seatEl.innerHTML = '';
+        seatEl.classList.remove('occupied', 'filled');
+        delete seatEl.dataset.renderedUid;
+        return;
+      }
+
+      const dbP = (p.uid && allPlayers[p.uid]) ? allPlayers[p.uid] : {};
+      const liveRank = Number(dbP.rankId ?? p.rankId ?? p.level ?? 1) || 1;
+      const liveWarns = Math.min(3, Math.max(0, Number(dbP.warnings ?? p.warnings ?? 0) || 0));
+      const isMod = (liveRank === 15 || !!p.isMod);
+
+      p.rankId = liveRank;
+      p.level = liveRank;
+      p.warnings = liveWarns;
+      p.isMod = isMod;
+
+      const key = p.uid + '_' + liveRank + '_' + liveWarns + '_' + (p.photo || '').slice(-15);
+      if (seatEl.dataset.renderedUid === key) return;
+      seatEl.dataset.renderedUid = key;
+      seatEl.classList.add('occupied', 'filled');
+
+      const roleIcon = p.isBoss ? '👑 ' : (isMod ? '🛡️ ' : '');
+      const borderColor = p.isBoss ? '#fde047' : (isMod ? '#38bdf8' : '#ec4899');
+      const frameHtml = p.frame ? '<img src="' + p.frame + '" style="position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;pointer-events:none;z-index:3;" />' : '';
+      const heartsText = p.isBoss ? '∞' : (p.hearts || 0);
+
+      let dotsHtml = '';
+      if (liveWarns > 0) {
+        let d = '';
+        for (let w = 0; w < liveWarns; w++) {
+          d += '<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#ff1e1e;border:1.5px solid #fff;box-shadow:0 0 8px #ff0000;"></span>';
+        }
+        dotsHtml = '<div class="nkc-top-warn-dots" style="position:absolute;top:-7px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:rgba(15,5,36,0.95);padding:2px 7px;border-radius:999px;border:2px solid #ef4444;box-shadow:0 0 12px #ef4444;z-index:40;">' + d + '</div>';
+      }
+
+      seatEl.innerHTML =
+        '<div class="seat-card" style="position:relative;width:100%;height:100%;border-radius:16px;overflow:visible;display:flex;flex-direction:column;align-items:center;justify-content:center;">' +
+          '<img src="' + (p.photo || 'ai-icon.png') + '" style="width:100%;height:100%;object-fit:cover;border-radius:16px;border:2px solid ' + borderColor + ';" />' +
+          frameHtml +
+          dotsHtml +
+          '<div style="position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:rgba(15,5,36,0.92);border:1px solid ' + borderColor + ';color:#fff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:8px;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;z-index:4;">' +
+            roleIcon + p.name +
+          '</div>' +
+          '<div style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.65);color:#fda4af;font-size:9px;font-weight:900;padding:1px 5px;border-radius:6px;z-index:4;">' +
+            '❤️ ' + heartsText +
+          '</div>' +
+        '</div>';
+    });
   } catch (e) {}
-}, 3000);
+}, 2000);
+
