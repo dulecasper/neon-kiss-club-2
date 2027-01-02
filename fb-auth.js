@@ -372,11 +372,21 @@ sessionStorage.removeItem('nkc_logged_out_now');
       if (!p || !p.email) return;
       const isBoss = (p.email.toLowerCase() === BOSS_EMAIL);
       p.isBoss = isBoss;
-      if (isBoss) {
+            if (isBoss) {
         p.uid = 'boss_duki';
         p.name = 'CARSKI BOSS';
         p.coins = 999999;
+        p.level = 99;
+        p.rankId = 99;
+        if (document.getElementById('lobbyName')) document.getElementById('lobbyName').textContent = 'CARSKI BOSS';
+        if (document.getElementById('lobbyRank')) document.getElementById('lobbyRank').textContent = '👑 CARSKI BOSS';
+        if (document.getElementById('lobbyCoins')) document.getElementById('lobbyCoins').textContent = '∞';
+        const av = document.getElementById('lobbyAvatar');
+        if (av && (!p.photo || p.photo === 'ai-icon.png' || av.src.includes('badges/boss'))) {
+          av.src = 'ai-icon.png';
+        }
       }
+
       if (typeof currentUser !== 'undefined' && currentUser) Object.assign(currentUser, p);
       window.currentUser = p;
       const str = JSON.stringify(p);
