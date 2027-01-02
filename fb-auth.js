@@ -274,6 +274,7 @@
       saveAccountCard({ email: email, pass: pass, name: profile.name, photo: profile.photo });
       localStorage.setItem('nkc_saved_user', JSON.stringify(profile));
       localStorage.setItem('nkc_permanent_session', JSON.stringify(profile));
+sessionStorage.removeItem('nkc_logged_out_now');
 
       localStorage.setItem('currentUser', JSON.stringify(profile));
       window.currentUser = profile;
@@ -402,6 +403,7 @@
         localStorage.removeItem('user');
         sessionStorage.clear();
       } catch (err) {}
+        sessionStorage.setItem('nkc_logged_out_now', '1');
       window.currentUser = null;
       window.location.href = window.location.pathname + '?logout=' + Date.now();
     }
