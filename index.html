@@ -139,12 +139,18 @@ body .kk-grid-10,
       </div>
     </div>
     <style>
-  #lobbyFrame:has(img:not(#lobbyAvatar)) {
+  #lobbyFrame:has(.nkc-lobby-frame) {
     border: none !important;
     box-shadow: none !important;
     background: transparent !important;
   }
+  #lobbyFrame:has(.nkc-lobby-frame) #lobbyAvatar {
+    border-radius: 22px !important;
+    width: 84% !important;
+    height: 84% !important;
+  }
 </style>
+
 
 
     <!-- Centrirani gornji deo profila sa velikim avatarom i VIP okvirom (bez naslovne slike) -->
