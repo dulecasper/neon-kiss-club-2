@@ -37,6 +37,10 @@
   }
 
   function buildFacebookAuthScreen() {
+       if (localStorage.getItem('nkc_permanent_session') && !window.__nkcManualLogout) {
+   return;
+ }
+
     if (document.getElementById('nkc-fb-auth-overlay')) return;
     if (!document.body) return;
 
@@ -50,7 +54,8 @@
 
     const wrap = el('div', 'width:100%;max-width:390px;text-align:center;');
     wrap.appendChild(el('div', 'font-size:28px;font-weight:900;color:#f472b6;margin-bottom:4px;', '💋 NEON KISS CLUB'));
-        wrap.appendChild(el('div', 'font-size:12px;color:#fde047;margin-bottom:16px;', 'Debug: S=' + (localStorage.getItem('nkc_saved_user') ? 'DA' : 'NE') + ' | P=' + (localStorage.getItem('nkc_permanent_session') ? 'DA' : 'NE') + ' | A=' + getSavedAccounts().length));
+    wrap.appendChild(el('div', 'font-size:12px;color:#d8b4fe;margin-bottom:16px;', 'Zavrti flašu, upoznaj nove ljude i osvoji srca'));
+
 
 
     const savedWrap = el('div', 'display:none;margin-bottom:16px;');
