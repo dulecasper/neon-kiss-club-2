@@ -135,6 +135,8 @@
     }
 
     applyRoomTheme(roomId);
+          if (typeof enterRoomHandler === 'function') { enterRoomHandler(); }
+
           // Postavi HUD statistiku u sobi (∞ za CARSKI BOSS)
     const uHud = getUserObj();
     if (uHud) {
