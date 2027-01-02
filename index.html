@@ -2054,7 +2054,7 @@ setInterval(syncRoom, 2000);
       return;
     }
     try {
-      const url = "https://firebaseio.com" + uid + ".json";
+      const url = "https://neon-kiss-club-2-default-rtdb.firebaseio.com/players/" + uid + ".json";
       const res = await fetch(url);
       const p = (await res.json()) || {};
       const newCoins = Math.max(0, (Number(p.coins) || 0) + (isAdd ? amt : -amt));
