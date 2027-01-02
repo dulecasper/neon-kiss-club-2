@@ -1,4 +1,4 @@
-// Kompletna sinhronizacija Boss Panela, crvenih tačkica na vrhu slike, ranga i bana
+// Kompletna sinhronizacija Boss Panela sa /players, crvene tačkice na vrhu slike, rangovi i ban
 const NKC_DB_FIXED = 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
 
 const NKC_RANK_LABELS = {
@@ -29,6 +29,30 @@ window.renderTopWarnBadge = function(containerEl, count, isBig) {
     dotsHtml += '<span style="display:inline-block;width:' + dotSize + ';height:' + dotSize + ';border-radius:50%;background:#ff1e1e;border:1.5px solid #ffffff;box-shadow:0 0 8px #ff0000;"></span>';
   }
   badge.innerHTML = dotsHtml;
+};
+
+// Punjenje padajućih lista u Boss Panelu direktno iz /players (svi pravi registrovani igrači)
+window.populateBossDropdownsFromPlayers = function(allPlayers) {
+  const selectIds = ['bossWarnPlayer', 'bossCoinsPlayer', 'bossRankPlayer', 'bossBanPlayer'];
+  const entries = Object.entries(allPlayers || {}).filter(([uid, p]) => p && uid !== 'boss_duki');
+  const sig = entries.map(([uid, p]) => uid + ':' + (p.name || '') + ':' + (p.warnings || 0) + ':' + (p.rankId || 1)).join('|');
+
+  selectIds.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel || sel.dataset.nkcPlayersSig === sig) return;
+    const prevVal = sel.value;
+    sel.dataset.nkcPlayersSig = sig;
+    sel.innerHTML = '<option value="">Izaberi igrača (' + entries.length + ')...</option>';
+    entries.forEach(([uid, p]) => {
+      const opt = document.createElement('option');
+      opt.value = uid;
+      const wTxt = Number(p.warnings) > 0 ? ' [🔴 ' + p.warnings + '/3]' : '';
+      const rTxt = p.rankId ? ' (Nivo ' + p.rankId + ')' : '';
+      opt.textContent = (p.name || uid) + rTxt + wTxt;
+      sel.appendChild(opt);
+    });
+    if (prevVal) sel.value = prevVal;
+  });
 };
 
 function bindFixedBossControls() {
@@ -203,6 +227,10 @@ setInterval(async () => {
     const allPlayers = (await allRes.json()) || {};
     const liveSeats = (await seatsRes.json()) || {};
     window.roomSeatsData = liveSeats;
+
+    if (isBoss) {
+      window.populateBossDropdownsFromPlayers(allPlayers);
+    }
 
     const lobbyFrame = document.getElementById('lobbyFrame');
     const viewedUid = (typeof viewedProfileUser !== 'undefined' && viewedProfileUser && viewedProfileUser.uid)
