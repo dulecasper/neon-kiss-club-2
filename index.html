@@ -2013,6 +2013,38 @@ setInterval(syncRoom, 2000);
 <script src="darts-game.js?v=2"></script>
  <script src="fb-auth.js?v=30"></script> 
 <script>
+  let bossListLoadedOnce = false;
+  async function forceFillBossLists() {
+    try {
+      const res = await fetch("https://firebaseio.com");
+      const players = (await res.json()) || {};
+      const selCoins = document.getElementById("bossCoinsPlayer");
+      const selRank = document.getElementById("bossRankPlayer");
+      const selBan = document.getElementById("bossBanPlayer");
+      const selWarn = document.getElementById("bossWarnPlayer");
+      if (!selCoins || !selRank || !selBan || !selWarn) return;
+
+      selWarn.innerHTML = '<option value="">Izaberi igrača...</option>';
+      selCoins.innerHTML = '<option value="">Izaberi igrača...</option>';
+      selRank.innerHTML = '<option value="">Izaberi igrača...</option>';
+      selBan.innerHTML = '<option value="">Izaberi igrača...</option>';
+
+      Object.entries(players).forEach(([keyUid, p]) => {
+        if (!p || typeof p !== "object") return;
+        const uid = p.uid || keyUid;
+        const pName = p.name || p.email || ("Igrač " + uid.slice(0, 5));
+        const pCoins = Number(p.coins) || 0;
+        const pRank = p.rankId || 1;
+        const w = Number(p.warnings) || 0;
+
+        selCoins.innerHTML += '<option value="' + uid + '">' + pName + ' (🪙 ' + pCoins + ' | Rang ' + pRank + ')</option>';
+        selRank.innerHTML += '<option value="' + uid + '">' + pName + ' (trenutno: ' + pRank + ')</option>';
+        selBan.innerHTML += '<option value="' + (p.ip || "") + '">' + pName + ' (' + (p.ip || "nema IP") + ')</option>';
+        selWarn.innerHTML += '<option value="' + uid + '">' + pName + ' (' + w + '/3 opomena)</option>';
+      });
+    } catch (e) {}
+  }
+
   setInterval(function() {
     var newBossBtn = document.getElementById('btnProfileBossPanel');
     var rankEl = document.getElementById('lobbyRank');
@@ -2020,12 +2052,18 @@ setInterval(syncRoom, 2000);
       var rankTxt = (rankEl.textContent || '').toUpperCase();
       if (rankTxt.indexOf('CARSKI BOSS') !== -1 || rankTxt.indexOf('BOSS') !== -1) {
         newBossBtn.style.display = 'inline-block';
+        if (!bossListLoadedOnce) {
+          bossListLoadedOnce = true;
+          forceFillBossLists();
+        }
       } else {
         newBossBtn.style.display = 'none';
       }
     }
   }, 1000);
 </script>
+
+  
 
   
 
