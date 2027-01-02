@@ -169,7 +169,8 @@ body .kk-grid-10,
           <input type="file" accept="image/*" style="display:none;" onchange="changeProfilePhoto(this)">
         </label>
       </div>
-          <button id="btnProfileBossPanel" type="button" onclick="document.getElementById('modalBossPanel').classList.remove('hidden')" style="display:none;position:absolute;right:18px;top:95px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;border:2px solid #fde68a;border-radius:12px;padding:8px 12px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4);z-index:20;">👑 BOSS<br>PANEL</button>
+            <button id="btnProfileBossPanel" type="button" onclick="var bp=document.getElementById('modalBossPanel'); document.body.appendChild(bp); bp.classList.remove('hidden'); bp.style.display='block'; bp.style.position='fixed'; bp.style.inset='0'; bp.style.zIndex='999999';" style="display:none;position:absolute;right:18px;top:95px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;border:2px solid #fde68a;border-radius:12px;padding:8px 12px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4);z-index:50;">👑 BOSS<br>PANEL</button>
+
 
       <!-- Zaključani pol u sredini -->
             <div id="genderSelectBox" style="display:flex;justify-content:center;gap:6px;margin-bottom:8px;">
@@ -399,7 +400,8 @@ body .kk-grid-10,
     <div id="modalBossPanel" class="full-modal hidden">
       <div class="modal-header">
         <h2>👑 CARSKI BOSS PANEL</h2>
-        <button type="button" class="btn-close-modal" onclick="document.getElementById('modalBossPanel').classList.add('hidden')">✖ Zatvori</button>
+        <button type="button" class="btn-close-modal" onclick="var bp=document.getElementById('modalBossPanel'); bp.classList.add('hidden'); bp.style.display='none';">✖ Zatvori</button>
+
       </div>
 
       <div class="boss-grid">
