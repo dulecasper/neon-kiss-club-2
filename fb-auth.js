@@ -323,6 +323,11 @@
       if (document.getElementById('lobbyName')) document.getElementById('lobbyName').textContent = p.name || 'Igrač';
       if (document.getElementById('lobbyAvatar')) document.getElementById('lobbyAvatar').src = p.photo || 'ai-icon.png';
       if (document.getElementById('lobbyCoins')) document.getElementById('lobbyCoins').textContent = (p.email.toLowerCase() === BOSS_EMAIL) ? '∞' : (p.coins || 0);
+        // Obavesti app.js i profile-fix.js da je korisnik već ulogovan
+      if (typeof initLobby === 'function') initLobby();
+      if (typeof loadPlayerData === 'function') loadPlayerData(p.uid);
+      if (typeof renderLobby === 'function') renderLobby();
+
     } catch (e) {
       buildFacebookAuthScreen();
     }
@@ -353,6 +358,11 @@
       localStorage.setItem('nkc_permanent_session', str);
       localStorage.setItem('currentUser', str);
       localStorage.setItem('nkc_user', str);
+              const ov = document.getElementById('nkc-fb-auth-overlay');
+      if (ov) ov.remove();
+      const oldLogin = document.getElementById('screenLogin');
+      if (oldLogin) oldLogin.classList.remove('active');
+
     } catch (e) {}
   }, 500);
 
