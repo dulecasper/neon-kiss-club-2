@@ -508,4 +508,102 @@ setInterval(async function() {
     });
   } catch (e) {}
 }, 2000);
+// SLANJE I SKIDANJE PARICA IZ BOSS PANELA
+document.addEventListener('click', async function(e) {
+  const btn = e.target.closest('#btnGiveCoins, #btnTakeCoins');
+  if (!btn) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
 
+  const isAdd = (btn.id === 'btnGiveCoins');
+  const uid = document.getElementById('bossCoinsPlayer')?.value;
+  const amt = parseInt(document.getElementById('bossCoinsAmount')?.value, 10);
+  const msg = document.getElementById('bossCoinsMsg');
+
+  if (!uid || !amt || amt <= 0) {
+    if (msg) {
+      msg.style.color = '#f87171';
+      msg.textContent = 'Izaberi igrača i unesi iznos novčića!';
+    }
+    return;
+  }
+
+  btn.disabled = true;
+  try {
+    const url = NKC_DB_FIXED + '/players/' + uid + '.json';
+    const res = await fetch(url);
+    const p = (await res.json()) || {};
+    const curCoins = Number(p.coins) || 0;
+    const newCoins = Math.max(0, curCoins + (isAdd ? amt : -amt));
+
+    await fetch(url, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid: uid, coins: newCoins })
+    });
+
+    if (msg) {
+      msg.style.color = '#4ade80';
+      msg.textContent = (isAdd ? '✅ Poslato +' : '✅ Skinuto -') + amt.toLocaleString('sr-RS') + ' 🪙 (Novo stanje: ' + newCoins.toLocaleString('sr-RS') + ')';
+    }
+    const amtInp = document.getElementById('bossCoinsAmount');
+    if (amtInp) amtInp.value = '';
+    if (typeof forceFillBossLists === 'function') await forceFillBossLists();
+  } catch (err) {
+    if (msg) {
+      msg.style.color = '#f87171';
+      msg.textContent = 'Greška pri slanju parica!';
+    }
+  }
+  btn.disabled = false;
+}, true);
+
+// TRENUTNO OSVEŽAVANJE RANGA NA PROFILU, ZA STOLOM I U KARTICI IGRAČA
+setInterval(async function() {
+  try {
+    const res = await fetch(NKC_DB_FIXED + '/players.json');
+    const allP = (await res.json()) || {};
+
+    // 1. Osveži bedž ranga na profilu (#lobbyRank) - i kad gledaš svoj i kad gledaš tuđi profil
+    const rankEl = document.getElementById('lobbyRank');
+    const viewedUid = (typeof viewedProfileUser !== 'undefined' && viewedProfileUser && viewedProfileUser.uid)
+      ? viewedProfileUser.uid
+      : (typeof currentUser !== 'undefined' && currentUser ? currentUser.uid : null);
+
+    if (rankEl && viewedUid && allP[viewedUid]) {
+      const p = allP[viewedUid];
+      const isBossP = Boolean(p.isBoss || viewedUid === 'boss_duki' || (p.email && p.email.toLowerCase() === 'dulecasper@gmail.com'));
+      const rId = isBossP ? 99 : (Number(p.rankId || p.level) || 1);
+      const rLabel = isBossP ? '👑 CARSKI BOSS' : ('⭐ ' + (NKC_RANK_LABELS[rId] || ('Nivo ' + rId)));
+      if (rankEl.textContent !== rLabel) {
+        rankEl.textContent = rLabel;
+      }
+    }
+
+    // 2. Ako je trenutni korisnik taj igrač, sačuvaj mu novi rang u sesiju da ga druge skripte ne vrate na Nivo 1
+    if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid && allP[currentUser.uid]) {
+      const meDb = allP[currentUser.uid];
+      const isBossMe = Boolean(currentUser.isBoss || (currentUser.email && currentUser.email.toLowerCase() === 'dulecasper@gmail.com'));
+      if (!isBossMe && meDb.rankId !== undefined) {
+        const newR = Number(meDb.rankId) || 1;
+        currentUser.rankId = newR;
+        currentUser.level = newR;
+        currentUser.rankName = NKC_RANK_LABELS[newR] || ('Nivo ' + newR);
+        currentUser.isMod = (newR === 15);
+      }
+    }
+
+    // 3. Osveži rang na stolicama u sobi (#screenRoom .seat) da se vidi i za stolom i kad klikneš na sliku
+    if (window.roomSeatsData) {
+      Object.keys(window.roomSeatsData).forEach(idx => {
+        const s = window.roomSeatsData[idx];
+        if (s && s.uid && allP[s.uid]) {
+          const liveR = Number(allP[s.uid].rankId || allP[s.uid].level || 1) || 1;
+          s.rankId = liveR;
+          s.level = liveR;
+          s.isMod = (liveR === 15);
+        }
+      });
+    }
+  } catch (e) {}
+}, 1200);
