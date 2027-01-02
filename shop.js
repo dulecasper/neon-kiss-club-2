@@ -1,4 +1,7 @@
 const SHOP_CATALOG = [
+  { id: 'frame-boss', tab: 'frames', name: '👑 Carski BOSS Ram', img: 'frames/boss.webp', price: 0, desc: 'Ekskluzivni zlatni zmajev ram za BOSS nalog.' },
+  { id: 'frame-mod', tab: 'frames', name: '🛡️ Moderator Ram', img: 'frames/mod.webp', price: 0, desc: 'Specijalni zaštitni ram za Moderatore kluba.' },
+
   { id: 'ring1', tab: 'eng', name: 'Plavi Safir', img: 'rings/ring1.jpg', price: 1500, desc: 'Verenički prsten sa plavim safirom.' },
   { id: 'ring2', tab: 'eng', name: 'Roze Kruna Srca', img: 'rings/ring2.jpg', price: 3000, desc: 'Prsten od roze zlata u obliku srca.' },
   { id: 'ring3', tab: 'eng', name: 'Kraljevski Smaragd', img: 'rings/ring3.jpg', price: 5000, desc: 'Zlatni verenički prsten sa smaragdom.' },
@@ -19,22 +22,60 @@ const STAFF_FRAMES = {
   mod: 'frames/mod.webp'
 };
 
-let shopCurrentTab = 'eng';
+let shopCurrentTab = 'frames';
 let weddingTargetUser = null;
 
 function getShopUser() {
-  let u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
+  let u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : (window.currentUser || {});
   if (!u.uid || !u.email) {
-    try { u = Object.assign({}, JSON.parse(localStorage.getItem('nkc_saved_user') || '{}'), u); } catch (e) {}
+    try {
+      const raw = localStorage.getItem('nkc_permanent_session') || localStorage.getItem('nkc_saved_user') || '{}';
+      u = Object.assign({}, JSON.parse(raw), u);
+    } catch (e) {}
   }
   const isBoss = Boolean(u.email && u.email.toLowerCase() === 'dulecasper@gmail.com');
   u.isBoss = isBoss;
-  if (isBoss) {
-    u.uid = 'boss_duki';
-  }
+  if (isBoss) u.uid = 'boss_duki';
   return u;
 }
 
+function getSelectedFrameSrc(u) {
+  if (!u || !u.uid) return '';
+  const custom = localStorage.getItem('nkc_frame_' + u.uid);
+  if (custom !== null) return custom;
+  if (u.frame) return u.frame;
+  if (u.isBoss || u.uid === 'boss_duki') return STAFF_FRAMES.boss;
+  if (u.isMod || u.role === 'mod') return STAFF_FRAMES.mod;
+  return '';
+}
+
+window.equipShopFrame = async function(frameSrc) {
+  const u = getShopUser();
+  if (!u || !u.uid) return;
+  localStorage.setItem('nkc_frame_' + u.uid, frameSrc);
+  u.frame = frameSrc;
+  if (window.currentUser) window.currentUser.frame = frameSrc;
+
+  const frameEl = document.getElementById('shop-preview-frame');
+  if (frameEl) {
+    if (frameSrc) {
+      frameEl.src = frameSrc;
+      frameEl.style.display = 'block';
+    } else {
+      frameEl.style.display = 'none';
+    }
+  }
+
+  if (typeof DB_URL !== 'undefined') {
+    fetch(DB_URL + '/players/' + u.uid + '/frame.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(frameSrc)
+    }).catch(() => {});
+  }
+
+  renderFullShopGrid();
+};
 
 function updateShopHeaderUI() {
   const u = getShopUser();
@@ -50,6 +91,7 @@ function updateShopHeaderUI() {
     else if (u.photo) previewAvatar.src = u.photo;
   }
 }
+
 window.openFullShop = function(defaultTab) {
   const modal = document.getElementById('full-shop-modal');
   if (!modal) return;
@@ -58,19 +100,25 @@ window.openFullShop = function(defaultTab) {
 
   ['shop', 'ranks', 'rings'].forEach(t => {
     const btn = document.getElementById('tab-btn-' + t);
-    if (btn) btn.style.display = 'none';
+    if (btn) {
+      if (t === 'shop') {
+        btn.style.display = 'inline-block';
+        btn.textContent = '🖼️ Ramovi';
+        btn.onclick = () => switchFullShopTab('frames');
+      } else {
+        btn.style.display = 'none';
+      }
+    }
   });
 
   const frameEl = document.getElementById('shop-preview-frame');
   const ringEl = document.getElementById('shop-preview-ring');
   const u = getShopUser();
+  const activeFrame = getSelectedFrameSrc(u);
 
   if (frameEl) {
-    if (u.isBoss) {
-      frameEl.src = STAFF_FRAMES.boss;
-      frameEl.style.display = 'block';
-    } else if (u.isMod || u.role === 'mod') {
-      frameEl.src = STAFF_FRAMES.mod;
+    if (activeFrame) {
+      frameEl.src = activeFrame;
       frameEl.style.display = 'block';
     } else {
       frameEl.style.display = 'none';
@@ -78,7 +126,7 @@ window.openFullShop = function(defaultTab) {
   }
   if (ringEl) ringEl.style.display = 'none';
 
-  switchFullShopTab(defaultTab || 'eng');
+  switchFullShopTab(defaultTab || 'frames');
 };
 
 window.closeFullShop = function() {
@@ -89,8 +137,9 @@ window.closeFullShop = function() {
 
 window.switchFullShopTab = function(tabName) {
   shopCurrentTab = tabName;
-  ['eng', 'wed', 'coins'].forEach(t => {
-    const btn = document.getElementById('tab-btn-' + t);
+  const tabMap = { frames: 'tab-btn-shop', eng: 'tab-btn-eng', wed: 'tab-btn-wed', coins: 'tab-btn-coins' };
+  Object.keys(tabMap).forEach(t => {
+    const btn = document.getElementById(tabMap[t]);
     if (!btn) return;
     if (t === tabName) {
       btn.style.background = 'linear-gradient(135deg,#9333ea,#ec4899)';
@@ -112,8 +161,16 @@ window.previewShopItem = function(itemId) {
   const titleEl = document.getElementById('shop-preview-title');
   const descEl = document.getElementById('shop-preview-desc');
   const ringEl = document.getElementById('shop-preview-ring');
+  const frameEl = document.getElementById('shop-preview-frame');
 
-  if (item.tab === 'coins') {
+  if (item.tab === 'frames') {
+    if (titleEl) titleEl.textContent = item.name;
+    if (descEl) descEl.textContent = item.desc;
+    if (frameEl) {
+      frameEl.src = item.img;
+      frameEl.style.display = 'block';
+    }
+  } else if (item.tab === 'coins') {
     if (titleEl) titleEl.textContent = item.name + ' (' + item.coinsAmount.toLocaleString() + ' novčića)';
     if (descEl) descEl.textContent = item.desc;
   } else {
@@ -125,7 +182,6 @@ window.previewShopItem = function(itemId) {
     }
   }
 };
-
 function renderFullShopGrid() {
   const grid = document.getElementById('full-shop-grid');
   if (!grid) return;
@@ -133,6 +189,7 @@ function renderFullShopGrid() {
 
   const u = getShopUser();
   const isBoss = Boolean(u.isBoss || u.uid === 'boss_duki');
+  const activeFrame = getSelectedFrameSrc(u);
   const ownedRings = JSON.parse(localStorage.getItem('nkc_owned_rings') || '{}');
   const items = SHOP_CATALOG.filter(i => i.tab === shopCurrentTab);
 
@@ -141,7 +198,15 @@ function renderFullShopGrid() {
     let subHtml = '';
     let btnHtml = '';
 
-    if (item.tab === 'coins') {
+    if (item.tab === 'frames') {
+      visualHtml = '<div style="height:82px;width:82px;background:#120826;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;border:1px solid #581c87;"><img src="' + item.img + '" alt="' + item.name + '" style="width:76px;height:76px;object-fit:contain;"></div>';
+      const isEquipped = (activeFrame === item.img);
+      if (isEquipped) {
+        btnHtml = '<button type="button" onclick="event.stopPropagation(); equipShopFrame(\'\')" style="width:100%;padding:6px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-weight:900;font-size:11px;cursor:pointer;">✔ Postavljeno (Skini)</button>';
+      } else {
+        btnHtml = '<button type="button" onclick="event.stopPropagation(); equipShopFrame(\'' + item.img + '\')" style="width:100%;padding:6px;border:none;border-radius:8px;background:linear-gradient(135deg,#ec4899,#9333ea);color:#fff;font-weight:900;font-size:11px;cursor:pointer;">✨ Postavi ram</button>';
+      }
+    } else if (item.tab === 'coins') {
       visualHtml = '<div style="height:64px;display:flex;align-items:center;justify-content:center;font-size:38px;">💰</div>';
       subHtml = '<div style="font-size:13px;font-weight:900;color:#fde047;margin-bottom:8px;">🪙 ' + item.coinsAmount.toLocaleString() + ' novčića</div>';
       btnHtml = '<button type="button" onclick="event.stopPropagation(); buyCoinPackage(\'' + item.id + '\')" style="width:100%;padding:7px;border:none;border-radius:8px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:900;font-size:13px;cursor:pointer;">' + item.realPrice + '</button>';
@@ -203,206 +268,8 @@ window.buyRingItem = function(itemId) {
   renderFullShopGrid();
   alert('Kupili ste: ' + item.name + '!');
 };
-window.proposeToViewedUser = async function() {
-  const u = getShopUser();
-  const target = (typeof viewedProfileUser !== 'undefined') ? viewedProfileUser : null;
-  if (!u || !u.uid || !target || !target.uid || u.uid === target.uid) return;
 
-  const isBoss = Boolean(u.isBoss || u.uid === 'boss_duki');
-  const owned = JSON.parse(localStorage.getItem('nkc_owned_rings') || '{}');
-  const availableEngRings = SHOP_CATALOG.filter(i => i.tab === 'eng' && (isBoss || owned[i.id]));
-
-  if (availableEngRings.length === 0) {
-    alert('Prvo morate kupiti verenički prsten u Prodavnici!');
-    openFullShop('eng');
-    return;
-  }
-
-  let msg = 'Izaberi broj vereničkog prstena za prosidbu (' + target.name + '):\n';
-  availableEngRings.forEach((r, idx) => {
-    msg += (idx + 1) + '. ' + r.name + '\n';
-  });
-  const choice = prompt(msg, '1');
-  if (!choice) return;
-  const chosenRing = availableEngRings[Number(choice) - 1] || availableEngRings[0];
-
-  if (typeof DB_URL !== 'undefined') {
-    await fetch(DB_URL + '/proposals/' + target.uid + '.json', {
-      method: 'PUT',
-      body: JSON.stringify({
-        fromUid: u.uid,
-        fromName: u.name || 'Igrač',
-        fromGender: u.gender || 'M',
-        ringId: chosenRing.id,
-        ringName: chosenRing.name,
-        ringImg: chosenRing.img,
-        ts: Date.now()
-      })
-    });
-    alert('💍 Poslali ste prosidbu članu ' + target.name + ' sa prstenom: ' + chosenRing.name + '!');
-  }
-};
-
-window.startWeddingFromProfile = function() {
-  const target = (typeof viewedProfileUser !== 'undefined') ? viewedProfileUser : null;
-  if (!target) return;
-  weddingTargetUser = target;
-  openFullShop('wed');
-  setTimeout(() => {
-    alert('💒 Izaberi svadbene burme za venčanje sa ' + target.name + '!');
-  }, 200);
-};
-
-window.completeWeddingWithRing = async function(ringId) {
-  const item = SHOP_CATALOG.find(i => i.id === ringId);
-  const u = getShopUser();
-  const target = weddingTargetUser;
-  if (!item || !u || !target) return;
-
-  const isBoss = Boolean(u.isBoss || u.uid === 'boss_duki');
-  const currentCoins = Number(u.coins) || 0;
-  const owned = JSON.parse(localStorage.getItem('nkc_owned_rings') || '{}');
-
-  if (!isBoss && !owned[item.id] && currentCoins < item.price) {
-    alert('Nemate dovoljno novčića za ove svadbene burme!');
-    switchFullShopTab('coins');
-    return;
-  }
-
-  if (!isBoss && !owned[item.id]) {
-    const newCoins = currentCoins - item.price;
-    u.coins = newCoins;
-    if (typeof currentUser !== 'undefined' && currentUser) currentUser.coins = newCoins;
-    const lCoins = document.getElementById('lobbyCoins');
-    const rCoins = document.getElementById('roomMyCoins');
-    if (lCoins) lCoins.textContent = newCoins;
-    if (rCoins) rCoins.textContent = newCoins;
-    await fetch(DB_URL + '/players/' + u.uid + '.json', { method: 'PATCH', body: JSON.stringify({ coins: newCoins }) });
-  }
-
-  owned[item.id] = true;
-  localStorage.setItem('nkc_owned_rings', JSON.stringify(owned));
-
-  const wedData = { status: 'married', partnerUid: target.uid, partnerName: target.name, ringId: item.id, ringName: item.name, ringImg: item.img, date: Date.now() };
-  const partnerWedData = { status: 'married', partnerUid: u.uid, partnerName: u.name, ringId: item.id, ringName: item.name, ringImg: item.img, date: Date.now() };
-
-  if (typeof DB_URL !== 'undefined') {
-    await fetch(DB_URL + '/players/' + u.uid + '/relationship.json', { method: 'PUT', body: JSON.stringify(wedData) });
-    await fetch(DB_URL + '/players/' + target.uid + '/relationship.json', { method: 'PUT', body: JSON.stringify(partnerWedData) });
-    await fetch(DB_URL + '/chat.json', {
-      method: 'POST',
-      body: JSON.stringify({
-        sender: 'SYSTEM',
-        text: '💒🎉 SVADBA U KLUBU! ' + u.name + ' i ' + target.name + ' su se upravo venčali uz ' + item.name + '!',
-        time: Date.now(),
-        rankId: 99
-      })
-    });
-  }
-
-  weddingTargetUser = null;
-  closeFullShop();
-  alert('💒 Čestitamo! Upravo ste se venčali sa ' + target.name + '!');
-};
 (function() {
-  let lastProposalTs = 0;
-
-  async function checkIncomingProposals() {
-    const u = getShopUser();
-    if (!u || !u.uid || typeof DB_URL === 'undefined') return;
-    try {
-      const res = await fetch(DB_URL + '/proposals/' + u.uid + '.json');
-      const prop = await res.json();
-      if (prop && prop.ts && prop.ts !== lastProposalTs) {
-        lastProposalTs = prop.ts;
-        const accept = confirm('💍 PROSIDBA!\n\n' + prop.fromName + ' te prosi sa prstenom: ' + prop.ringName + '!\n\nDa li prihvataš veridbu?');
-        await fetch(DB_URL + '/proposals/' + u.uid + '.json', { method: 'DELETE' });
-
-        if (accept) {
-          const myRel = { status: 'engaged', partnerUid: prop.fromUid, partnerName: prop.fromName, ringId: prop.ringId, ringName: prop.ringName, ringImg: prop.ringImg, date: Date.now() };
-          const hisRel = { status: 'engaged', partnerUid: u.uid, partnerName: u.name, ringId: prop.ringId, ringName: prop.ringName, ringImg: prop.ringImg, date: Date.now() };
-
-          await fetch(DB_URL + '/players/' + u.uid + '/relationship.json', { method: 'PUT', body: JSON.stringify(myRel) });
-          await fetch(DB_URL + '/players/' + prop.fromUid + '/relationship.json', { method: 'PUT', body: JSON.stringify(hisRel) });
-          await fetch(DB_URL + '/chat.json', {
-            method: 'POST',
-            body: JSON.stringify({
-              sender: 'SYSTEM',
-              text: '💍✨ NOVA VERIDBA! ' + prop.fromName + ' i ' + u.name + ' su se upravo verili (' + prop.ringName + ')!',
-              time: Date.now(),
-              rankId: 99
-            })
-          });
-          alert('💍 Čestitamo! Sada ste vereni sa ' + prop.fromName + '!');
-        }
-      }
-    } catch (e) {}
-  }
-
-  function injectRelationshipUI() {
-    const u = getShopUser();
-    const target = (typeof viewedProfileUser !== 'undefined') ? viewedProfileUser : null;
-    const activeProfile = target || u;
-    const rel = activeProfile && activeProfile.relationship ? activeProfile.relationship : null;
-    const lobbyRankEl = document.getElementById('lobbyRank');
-
-    if (lobbyRankEl) {
-      let relBadge = document.getElementById('nkc-rel-badge');
-      if (rel && rel.partnerName) {
-        if (!relBadge) {
-          relBadge = document.createElement('div');
-          relBadge.id = 'nkc-rel-badge';
-          relBadge.style.cssText = 'margin-top:6px;display:inline-flex;align-items:center;gap:6px;background:rgba(236,72,153,0.18);border:1px solid #ec4899;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:800;color:#fbcfe8;';
-          lobbyRankEl.parentNode.insertBefore(relBadge, lobbyRankEl.nextSibling);
-        }
-        const iconTxt = rel.status === 'married' ? '💒 U braku sa: ' : '💍 Vereni sa: ';
-        relBadge.innerHTML = '<img src="' + rel.ringImg + '" style="width:22px;height:22px;object-fit:contain;mix-blend-mode:screen;"> <span>' + iconTxt + rel.partnerName + '</span>';
-      } else if (relBadge) {
-        relBadge.remove();
-      }
-    }
-
-    const pmBtn = document.querySelector('button[onclick*="openPrivateChatWithViewed"]');
-    if (pmBtn && target && u && target.uid !== u.uid) {
-      let relBtn = document.getElementById('nkc-action-rel-btn');
-      if (!relBtn) {
-        relBtn = document.createElement('button');
-        relBtn.id = 'nkc-action-rel-btn';
-        relBtn.type = 'button';
-        relBtn.style.cssText = 'margin-top:6px;width:100%;padding:9px 12px;border:none;border-radius:12px;font-weight:900;font-size:13px;cursor:pointer;color:#fff;';
-        pmBtn.parentNode.insertBefore(relBtn, pmBtn.nextSibling);
-      }
-
-      const myRel = u.relationship || null;
-      const isEngagedWithTarget = myRel && myRel.status === 'engaged' && myRel.partnerUid === target.uid;
-      const isMarriedWithTarget = myRel && myRel.status === 'married' && myRel.partnerUid === target.uid;
-      const isMale = (u.gender || 'M').toUpperCase() === 'M';
-
-      if (isMarriedWithTarget) {
-        relBtn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
-        relBtn.textContent = '💒 U braku ste (' + myRel.ringName + ')';
-        relBtn.onclick = null;
-      } else if (isEngagedWithTarget && isMale) {
-        relBtn.style.background = 'linear-gradient(135deg,#f59e0b,#ec4899)';
-        relBtn.textContent = '💒 OŽENI SE';
-        relBtn.onclick = window.startWeddingFromProfile;
-      } else if (isEngagedWithTarget && !isMale) {
-        relBtn.style.background = 'linear-gradient(135deg,#8b5cf6,#ec4899)';
-        relBtn.textContent = '💍 Vereni ste (čeka se da te oženi)';
-        relBtn.onclick = null;
-      } else if (!myRel) {
-        relBtn.style.background = 'linear-gradient(135deg,#ec4899,#9333ea)';
-        relBtn.textContent = '💍 Zaprosi';
-        relBtn.onclick = window.proposeToViewedUser;
-      } else {
-        relBtn.style.display = 'none';
-      }
-    } else {
-      const oldBtn = document.getElementById('nkc-action-rel-btn');
-      if (oldBtn) oldBtn.remove();
-    }
-  }
-
   const style = document.createElement('style');
   style.textContent = `
     .nkc-avatar-wrap { position: relative !important; display: inline-flex !important; align-items: center; justify-content: center; overflow: visible !important; }
@@ -412,37 +279,35 @@ window.completeWeddingWithRing = async function(ringId) {
   `;
   document.head.appendChild(style);
 
-    function refreshStaffDecorations() {
+  function refreshStaffDecorations() {
     const u = getShopUser();
-    const isBoss = Boolean(u.isBoss || u.uid === 'boss_duki');
-    const isMod = Boolean(u.isMod || u.role === 'mod');
-    const myFrameSrc = isBoss ? STAFF_FRAMES.boss : (isMod ? STAFF_FRAMES.mod : '');
-
+    const myFrameSrc = getSelectedFrameSrc(u);
     const lobbyAv = document.getElementById('lobbyAvatar');
-    if (lobbyAv && myFrameSrc) {
-      let wrap = lobbyAv.parentElement;
-      if (!wrap || !wrap.classList.contains('nkc-lobby-wrap')) {
-        wrap = document.createElement('div');
-        wrap.className = 'nkc-avatar-wrap nkc-lobby-wrap';
-        wrap.style.width = (lobbyAv.offsetWidth || 160) + 'px';
-        wrap.style.height = (lobbyAv.offsetHeight || 160) + 'px';
-        lobbyAv.parentNode.insertBefore(wrap, lobbyAv);
-        wrap.appendChild(lobbyAv);
-      }
-      let fImg = wrap.querySelector('.nkc-lobby-frame');
-      if (!fImg) {
-        fImg = document.createElement('img');
-        fImg.className = 'nkc-live-frame nkc-lobby-frame';
-        wrap.appendChild(fImg);
-      }
-      if (!fImg.src.endsWith(myFrameSrc)) fImg.src = myFrameSrc;
+    if (!lobbyAv) return;
+
+    let wrap = lobbyAv.parentElement;
+    if (!wrap || !wrap.classList.contains('nkc-lobby-wrap')) {
+      wrap = document.createElement('div');
+      wrap.className = 'nkc-avatar-wrap nkc-lobby-wrap';
+      wrap.style.width = (lobbyAv.offsetWidth || 168) + 'px';
+      wrap.style.height = (lobbyAv.offsetHeight || 168) + 'px';
+      lobbyAv.parentNode.insertBefore(wrap, lobbyAv);
+      wrap.appendChild(lobbyAv);
     }
+
+    let fImg = wrap.querySelector('.nkc-lobby-frame');
+    if (!myFrameSrc) {
+      if (fImg) fImg.remove();
+      return;
+    }
+
+    if (!fImg) {
+      fImg = document.createElement('img');
+      fImg.className = 'nkc-live-frame nkc-lobby-frame';
+      wrap.appendChild(fImg);
+    }
+    if (!fImg.src.endsWith(myFrameSrc)) fImg.src = myFrameSrc;
   }
 
-  setInterval(() => {
-    refreshStaffDecorations();
-    injectRelationshipUI();
-  }, 1000);
-  setInterval(checkIncomingProposals, 3000);
+  setInterval(refreshStaffDecorations, 1000);
 })();
-
