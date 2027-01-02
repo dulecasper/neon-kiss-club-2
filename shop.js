@@ -315,9 +315,11 @@ window.buyRingItem = function(itemId) {
       outerFrame.style.boxShadow = 'none';
       outerFrame.style.background = 'transparent';
     }
-    lobbyAv.style.width = '84%';
-    lobbyAv.style.height = '84%';
-    lobbyAv.style.borderRadius = '22px';
+        lobbyAv.style.setProperty('width', '78%', 'important');
+    lobbyAv.style.setProperty('height', '78%', 'important');
+    lobbyAv.style.setProperty('border-radius', '14px', 'important');
+    lobbyAv.style.setProperty('object-fit', 'cover', 'important');
+
 
 
     if (!fImg) {
