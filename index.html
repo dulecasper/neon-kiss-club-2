@@ -1996,209 +1996,36 @@ setInterval(syncRoom, 2000);
 
 <script src="shop.js?v=35"></script>
 <script src="chat.js?v=13"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 <script src="emojis.js?v=4"></script>
-<script src="player-card.js?v=6"></script>
+<script src="player-card.js?v=7"></script>
 <script src="gifts.js?v=2"></script>
 <script src="pvt.js?v=5"></script>
-<script src="room-sync.js?v=7"></script>
+<script src="room-sync.js?v=8"></script>
 <script src="daily-timer.js?v=4"></script>
 
 <link rel="stylesheet" href="style.css?v=8">
 <script src="rooms.js?v=18"></script>
 <script src="fruit-roulette.js?v=2"></script>
-<script src="profile-fix.js?v=16"></script>
+<script src="profile-fix.js?v=17"></script>
 <script src="casino-slot.js?v=6"></script>
 <script src="games-hub.js?v=3"></script>
 <script src="darts-game.js?v=2"></script>
- <script src="fb-auth.js?v=30"></script> 
-<script>
-  let bossListLoadedOnce = false;
-  async function forceFillBossLists() {
-    try {
-      const res = await fetch("https://neon-kiss-club-2-default-rtdb.firebaseio.com/players.json");
-      const players = (await res.json()) || {};
-      const selCoins = document.getElementById("bossCoinsPlayer");
-      const selRank = document.getElementById("bossRankPlayer");
-      const selBan = document.getElementById("bossBanPlayer");
-      const selWarn = document.getElementById("bossWarnPlayer");
-      if (!selCoins || !selRank || !selBan || !selWarn) return;
-
-      selWarn.innerHTML = '<option value="">Izaberi igrača...</option>';
-      selCoins.innerHTML = '<option value="">Izaberi igrača...</option>';
-      selRank.innerHTML = '<option value="">Izaberi igrača...</option>';
-      selBan.innerHTML = '<option value="">Izaberi igrača...</option>';
-
-      Object.entries(players).forEach(([keyUid, p]) => {
-        if (!p || typeof p !== "object") return;
-        const uid = p.uid || keyUid;
-        const pName = p.name || p.email || ("Igrač " + uid.slice(0, 5));
-        const pCoins = Number(p.coins) || 0;
-        const pRank = p.rankId || 1;
-        const w = Number(p.warnings) || 0;
-
-        selCoins.innerHTML += '<option value="' + uid + '">' + pName + ' (🪙 ' + pCoins + ' | Rang ' + pRank + ')</option>';
-        selRank.innerHTML += '<option value="' + uid + '">' + pName + ' (trenutno: ' + pRank + ')</option>';
-        selBan.innerHTML += '<option value="' + (p.ip || "") + '">' + pName + ' (' + (p.ip || "nema IP") + ')</option>';
-        selWarn.innerHTML += '<option value="' + uid + '">' + pName + ' (' + w + '/3 opomena)</option>';
-      });
-    } catch (e) {}
-  }
-
-    async function sendOrTakeCoinsFixed(isAdd) {
-    const uid = document.getElementById("bossCoinsPlayer").value;
-    const amt = parseInt(document.getElementById("bossCoinsAmount").value, 10);
-    const msg = document.getElementById("bossCoinsMsg");
-    if (!uid || !amt || amt <= 0) {
-      if (msg) { msg.style.color = "#f87171"; msg.textContent = "Izaberi igrača i unesi iznos!"; }
-      return;
-    }
-    try {
-      const url = "https://neon-kiss-club-2-default-rtdb.firebaseio.com/players/" + uid + ".json";
-      const res = await fetch(url);
-      const p = (await res.json()) || {};
-      const newCoins = Math.max(0, (Number(p.coins) || 0) + (isAdd ? amt : -amt));
-
-      await fetch(url, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ uid: uid, coins: newCoins })
-      });
-
-      if (msg) {
-        msg.style.color = "#4ade80";
-        msg.textContent = (isAdd ? "✅ Poslato +" : "✅ Skinuto -") + amt + " novčića! (Novo stanje: " + newCoins + ")";
-      }
-      document.getElementById("bossCoinsAmount").value = "";
-      await forceFillBossLists();
-    } catch (e) {
-      if (msg) { msg.style.color = "#f87171"; msg.textContent = "Greška pri slanju!"; }
+ <script>
+setInterval(function() {
+  var newBossBtn = document.getElementById('btnProfileBossPanel');
+  var rankEl = document.getElementById('lobbyRank');
+  if (newBossBtn && rankEl) {
+    var rankTxt = (rankEl.textContent || '').toUpperCase();
+    if (rankTxt.indexOf('CARSKI BOSS') !== -1 || rankTxt.indexOf('BOSS') !== -1) {
+      newBossBtn.style.display = 'inline-block';
+    } else {
+      newBossBtn.style.display = 'none';
     }
   }
-
-  document.addEventListener("click", function(e) {
-    if (e.target && e.target.id === "btnGiveCoins") {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      sendOrTakeCoinsFixed(true);
-    } else if (e.target && e.target.id === "btnTakeCoins") {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      sendOrTakeCoinsFixed(false);
-    }
-  }, true);
-
-  
-  setInterval(function() {
-    var newBossBtn = document.getElementById('btnProfileBossPanel');
-    var rankEl = document.getElementById('lobbyRank');
-    if (newBossBtn && rankEl) {
-      var rankTxt = (rankEl.textContent || '').toUpperCase();
-      if (rankTxt.indexOf('CARSKI BOSS') !== -1 || rankTxt.indexOf('BOSS') !== -1) {
-        newBossBtn.style.display = 'inline-block';
-        if (!bossListLoadedOnce) {
-          bossListLoadedOnce = true;
-          forceFillBossLists();
-        }
-      } else {
-        newBossBtn.style.display = 'none';
-      }
-    }
-  }, 1000);
+}, 1000);
 </script>
 
-  <script>
-  const BOSS_DB_FIXED = "https://neon-kiss-club-2-default-rtdb.firebaseio.com";
-
-  async function handleBossRank() {
-    const uid = document.getElementById("bossRankPlayer")?.value;
-    const rankSel = document.getElementById("bossRankSelect");
-    const rankId = parseInt(rankSel?.value, 10);
-    const rankName = rankSel?.options[rankSel.selectedIndex]?.text || ("Rang " + rankId);
-    const msg = document.getElementById("bossRankMsg");
-    if (!uid || !rankId) {
-      if (msg) { msg.style.color = "#f87171"; msg.textContent = "Izaberi igrača i rang!"; }
-      return;
-    }
-    try {
-      await fetch(BOSS_DB_FIXED + "/players/" + uid + ".json", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ uid: uid, rankId: rankId, level: rankId, rankName: rankName })
-      });
-      if (msg) { msg.style.color = "#4ade80"; msg.textContent = "✅ Dodeljen rang: " + rankName; }
-      if (typeof forceFillBossLists === "function") await forceFillBossLists();
-    } catch (e) {
-      if (msg) { msg.style.color = "#f87171"; msg.textContent = "Greška pri dodeli ranga!"; }
-    }
-  }
-
-  async function handleBossWarn(isAdd) {
-    const uid = document.getElementById("bossWarnPlayer")?.value;
-    const msg = document.getElementById("bossWarnMsg");
-    if (!uid) {
-      if (msg) { msg.style.color = "#f87171"; msg.textContent = "Izaberi igrača!"; }
-      return;
-    }
-    try {
-      const url = BOSS_DB_FIXED + "/players/" + uid + ".json";
-      const res = await fetch(url);
-      const p = (await res.json()) || {};
-      const newWarn = Math.max(0, Math.min(3, (Number(p.warnings) || 0) + (isAdd ? 1 : -1)));
-      await fetch(url, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ uid: uid, warnings: newWarn })
-      });
-      if (msg) { msg.style.color = "#4ade80"; msg.textContent = "✅ Opomene ažurirane: " + newWarn + "/3"; }
-      if (typeof forceFillBossLists === "function") await forceFillBossLists();
-    } catch (e) {
-      if (msg) { msg.style.color = "#f87171"; msg.textContent = "Greška pri opomeni!"; }
-    }
-  }
-
-  async function handleBossBan(isBan) {
-    const sel = document.getElementById("bossBanPlayer");
-    const ip = sel?.value;
-    const msg = document.getElementById("bossBanMsg");
-    if (!ip) {
-      if (msg) { msg.style.color = "#f87171"; msg.textContent = "Izaberi igrača sa IP adresom!"; }
-      return;
-    }
-    try {
-      const safeIp = ip.replace(/\./g, "_");
-      const url = BOSS_DB_FIXED + "/bannedIps/" + safeIp + ".json";
-      if (isBan) {
-        await fetch(url, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ip: ip, bannedAt: Date.now() })
-        });
-        if (msg) { msg.style.color = "#4ade80"; msg.textContent = "🚫 IP adresa " + ip + " je banovana!"; }
-      } else {
-        await fetch(url, { method: "DELETE" });
-        if (msg) { msg.style.color = "#4ade80"; msg.textContent = "✅ Skinut ban za IP: " + ip; }
-      }
-    } catch (e) {
-      if (msg) { msg.style.color = "#f87171"; msg.textContent = "Greška pri IP banu!"; }
-    }
-  }
-
-  document.addEventListener("click", function(e) {
-    const id = e.target && e.target.id;
-    if (id === "btnGiveRank" || id === "btnBossSetRank" || id === "btnAssignRank") {
-      e.preventDefault(); e.stopImmediatePropagation(); handleBossRank();
-    } else if (id === "btnBossAddWarn") {
-      e.preventDefault(); e.stopImmediatePropagation(); handleBossWarn(true);
-    } else if (id === "btnBossRemWarn") {
-      e.preventDefault(); e.stopImmediatePropagation(); handleBossWarn(false);
-    } else if (id === "btnBossBanIp" || id === "btnIpBan" || id === "btnBanIp") {
-      e.preventDefault(); e.stopImmediatePropagation(); handleBossBan(true);
-    } else if (id === "btnBossUnbanIp" || id === "btnIpUnban" || id === "btnUnbanIp") {
-      e.preventDefault(); e.stopImmediatePropagation(); handleBossBan(false);
-    }
-  }, true);
-</script>
 
 
   
