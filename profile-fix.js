@@ -1,4 +1,6 @@
-// Sinhronizacija novčića, ranga, opomena (crvenih tačkica na vrhu slike) i bana
+// Kompletna sinhronizacija Boss Panela, crvenih tačkica na vrhu slike, ranga i bana
+const NKC_DB_FIXED = 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
+
 const NKC_RANK_LABELS = {
   1: "1 - Novajlija", 2: "2 - Napredni", 3: "3 - Zvezda kluba", 4: "4 - Osvajač",
   5: "5 - VIP 1", 6: "6 - VIP 2", 7: "7 - VIP 3", 8: "8 - VIP 4", 9: "9 - VIP 5",
@@ -6,9 +8,6 @@ const NKC_RANK_LABELS = {
   15: "15 - MODERATOR", 16: "16 - Legendary", 17: "17 - Mistik", 99: "👑 BOSS"
 };
 
-const NKC_DB_FIXED = 'https://neon-kiss-club-2-default-rtdb.firebaseio.com';
-
-// Pomoćna funkcija koja crta jarko crvene tačkice na vrhu slike (svima vidljivo)
 window.renderTopWarnBadge = function(containerEl, count, isBig) {
   if (!containerEl) return;
   let badge = containerEl.querySelector('.nkc-top-warn-dots');
@@ -22,72 +21,189 @@ window.renderTopWarnBadge = function(containerEl, count, isBig) {
     badge.className = 'nkc-top-warn-dots';
     containerEl.appendChild(badge);
   }
-  const dotSize = isBig ? '14px' : '11px';
+  const dotSize = isBig ? '15px' : '11px';
   const topPos = isBig ? '-10px' : '-7px';
-  badge.style.cssText = 'position:absolute;top:' + topPos + ';left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:5px;background:rgba(15,5,36,0.95);padding:' + (isBig ? '4px 10px' : '2px 7px') + ';border-radius:999px;border:2px solid #ef4444;box-shadow:0 0 12px rgba(239,68,68,0.9);z-index:30;pointer-events:none;';
+  badge.style.cssText = 'position:absolute;top:' + topPos + ';left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:5px;background:rgba(15,5,36,0.96);padding:' + (isBig ? '4px 11px' : '2px 7px') + ';border-radius:999px;border:2px solid #ef4444;box-shadow:0 0 14px #ef4444;z-index:50;pointer-events:none;';
   let dotsHtml = '';
   for (let i = 0; i < w; i++) {
-    dotsHtml += '<span style="display:inline-block;width:' + dotSize + ';height:' + dotSize + ';border-radius:50%;background:#ef4444;border:1.5px solid #ffffff;box-shadow:0 0 8px #ff0000;"></span>';
+    dotsHtml += '<span style="display:inline-block;width:' + dotSize + ';height:' + dotSize + ';border-radius:50%;background:#ff1e1e;border:1.5px solid #ffffff;box-shadow:0 0 8px #ff0000;"></span>';
   }
   badge.innerHTML = dotsHtml;
 };
 
-// Popravka dugmića u Boss Panelu za dodelu i skidanje crvenih tačkica
-function bindFixedBossWarnButtons() {
+function bindFixedBossControls() {
   const btnAdd = document.getElementById('btnBossAddWarn');
   const btnRem = document.getElementById('btnBossRemWarn');
-  if (!btnAdd || !btnRem || btnAdd.dataset.nkcFixed === '1') return;
-  btnAdd.dataset.nkcFixed = '1';
-  btnRem.dataset.nkcFixed = '1';
+  if (btnAdd && btnRem && btnAdd.dataset.nkcFixed !== '1') {
+    btnAdd.dataset.nkcFixed = '1';
+    btnRem.dataset.nkcFixed = '1';
 
-  async function updateWarnFromBoss(delta) {
-    const uid = document.getElementById('bossWarnPlayer')?.value;
-    const msg = document.getElementById('bossWarnMsg');
-    if (!uid) { if (msg) msg.textContent = 'Izaberi igrača!'; return; }
+    async function handleBossWarn(delta) {
+      const uid = document.getElementById('bossWarnPlayer')?.value;
+      const msg = document.getElementById('bossWarnMsg');
+      if (!uid) { if (msg) msg.textContent = 'Izaberi igrača!'; return; }
 
-    const res = await fetch(NKC_DB_FIXED + '/players/' + uid + '.json');
-    const p = (await res.json()) || {};
-    const nextW = Math.max(0, Math.min(3, (Number(p.warnings) || 0) + delta));
+      const res = await fetch(NKC_DB_FIXED + '/players/' + uid + '.json');
+      const p = (await res.json()) || {};
+      const nextW = Math.max(0, Math.min(3, (Number(p.warnings) || 0) + delta));
 
-    await fetch(NKC_DB_FIXED + '/players/' + uid + '.json', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ warnings: nextW })
-    });
+      await fetch(NKC_DB_FIXED + '/players/' + uid + '.json', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ warnings: nextW })
+      });
 
-    // Odmah ažuriraj i stolicu u sobi ako igrač sedi za stolom (da svi odmah vide)
-    const seatsRes = await fetch(NKC_DB_FIXED + '/room1/seats.json');
-    const seats = (await seatsRes.json()) || {};
-    for (const idx of Object.keys(seats)) {
-      if (seats[idx] && seats[idx].uid === uid) {
-        await fetch(NKC_DB_FIXED + '/room1/seats/' + idx + '.json', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ warnings: nextW })
-        });
+      const seatsRes = await fetch(NKC_DB_FIXED + '/room1/seats.json');
+      const seats = (await seatsRes.json()) || {};
+      for (const idx of Object.keys(seats)) {
+        if (seats[idx] && seats[idx].uid === uid) {
+          await fetch(NKC_DB_FIXED + '/room1/seats/' + idx + '.json', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ warnings: nextW })
+          });
+        }
+      }
+
+      if (msg) {
+        msg.style.color = nextW >= 3 ? '#ef4444' : '#fde047';
+        msg.textContent = '🔴 ' + (p.name || uid) + ' ima ' + nextW + '/3 opomena' + (nextW >= 3 ? ' (SPREMAN ZA BAN!)' : '');
       }
     }
 
-    if (msg) {
-      msg.style.color = nextW >= 3 ? '#ef4444' : '#fde047';
-      msg.textContent = '🔴 ' + (p.name || 'Igrač') + ' sada ima ' + nextW + '/3 opomena' + (nextW >= 3 ? ' (SPREMAN ZA BAN!)' : '');
-    }
+    btnAdd.onclick = () => handleBossWarn(1);
+    btnRem.onclick = () => handleBossWarn(-1);
   }
 
-  btnAdd.onclick = () => updateWarnFromBoss(1);
-  btnRem.onclick = () => updateWarnFromBoss(-1);
+  const btnRank = document.getElementById('btnSetRank');
+  if (btnRank && btnRank.dataset.nkcFixed !== '1') {
+    btnRank.dataset.nkcFixed = '1';
+    btnRank.onclick = async () => {
+      const uid = document.getElementById('bossRankPlayer')?.value;
+      const newRank = Number(document.getElementById('bossRankSelect')?.value || 1);
+      const msg = document.getElementById('bossRankMsg');
+      if (!uid) { if (msg) { msg.style.color = '#f87171'; msg.textContent = 'Izaberi igrača!'; } return; }
+
+      const isMod = (newRank === 15);
+      const isBoss = (newRank === 99);
+
+      await fetch(NKC_DB_FIXED + '/players/' + uid + '.json', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          rankId: newRank,
+          level: newRank,
+          isMod: isMod,
+          isBoss: isBoss,
+          role: isBoss ? 'boss' : (isMod ? 'mod' : 'player')
+        })
+      });
+
+      const seatsRes = await fetch(NKC_DB_FIXED + '/room1/seats.json');
+      const seats = (await seatsRes.json()) || {};
+      for (const idx of Object.keys(seats)) {
+        if (seats[idx] && seats[idx].uid === uid) {
+          await fetch(NKC_DB_FIXED + '/room1/seats/' + idx + '.json', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              rankId: newRank,
+              level: newRank,
+              isMod: isMod,
+              isBoss: isBoss
+            })
+          });
+        }
+      }
+
+      if (msg) {
+        msg.style.color = '#4ade80';
+        msg.textContent = '✅ Dodeljen rang: ' + (NKC_RANK_LABELS[newRank] || newRank);
+      }
+    };
+  }
+  const btnBan = document.getElementById('btnBanIp');
+  const btnUnban = document.getElementById('btnUnbanIp');
+  if (btnBan && btnBan.dataset.nkcFixed !== '1') {
+    btnBan.dataset.nkcFixed = '1';
+    btnBan.onclick = async () => {
+      const uid = document.getElementById('bossBanPlayer')?.value;
+      const manualIp = (document.getElementById('bossManualIp')?.value || '').trim();
+      const days = document.getElementById('bossBanDays')?.value || 'permanent';
+      const msg = document.getElementById('bossBanMsg');
+
+      if (!uid && !manualIp) {
+        if (msg) msg.textContent = 'Izaberi igrača ili unesi IP!';
+        return;
+      }
+
+      const until = days === 'permanent' ? 'permanent' : (Date.now() + Number(days) * 86400000);
+
+      if (uid) {
+        await fetch(NKC_DB_FIXED + '/bannedUsers/' + uid + '.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ until: until, bannedAt: Date.now() })
+        });
+
+        const seatsRes = await fetch(NKC_DB_FIXED + '/room1/seats.json');
+        const seats = (await seatsRes.json()) || {};
+        for (const idx of Object.keys(seats)) {
+          if (seats[idx] && seats[idx].uid === uid) {
+            await fetch(NKC_DB_FIXED + '/room1/seats/' + idx + '.json', { method: 'DELETE' });
+          }
+        }
+      }
+
+      if (manualIp) {
+        const ipKey = manualIp.replace(/\./g, '_');
+        await fetch(NKC_DB_FIXED + '/bannedIps/' + ipKey + '.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ip: manualIp, until: until, bannedAt: Date.now() })
+        });
+      }
+
+      if (msg) {
+        msg.style.color = '#f87171';
+        msg.textContent = '🚫 Ban je aktiviran (' + (days === 'permanent' ? 'TRAJNO' : days + ' dana') + ')!';
+      }
+    };
+  }
+
+  if (btnUnban && btnUnban.dataset.nkcFixed !== '1') {
+    btnUnban.dataset.nkcFixed = '1';
+    btnUnban.onclick = async () => {
+      const uid = document.getElementById('bossBanPlayer')?.value;
+      const manualIp = (document.getElementById('bossManualIp')?.value || '').trim();
+      const msg = document.getElementById('bossBanMsg');
+
+      if (uid) await fetch(NKC_DB_FIXED + '/bannedUsers/' + uid + '.json', { method: 'DELETE' });
+      if (manualIp) {
+        const ipKey = manualIp.replace(/\./g, '_');
+        await fetch(NKC_DB_FIXED + '/bannedIps/' + ipKey + '.json', { method: 'DELETE' });
+      }
+      if (msg) {
+        msg.style.color = '#4ade80';
+        msg.textContent = '✅ Ban je skinut!';
+      }
+    };
+  }
 }
 
 setInterval(async () => {
   try {
-    bindFixedBossWarnButtons();
+    bindFixedBossControls();
     const isBoss = (typeof currentUser !== 'undefined' && currentUser && currentUser.email && currentUser.email.toLowerCase() === 'dulecasper@gmail.com');
 
-    // Učitaj sve igrače da bi se crvene tačkice videle na vrhu slike SVAKOM igraču (i u profilu i za stolom)
-    const allRes = await fetch(NKC_DB_FIXED + '/players.json');
+    const [allRes, seatsRes] = await Promise.all([
+      fetch(NKC_DB_FIXED + '/players.json'),
+      fetch(NKC_DB_FIXED + '/room1/seats.json')
+    ]);
     const allPlayers = (await allRes.json()) || {};
+    const liveSeats = (await seatsRes.json()) || {};
+    window.roomSeatsData = liveSeats;
 
-    // 1. Prikaz tačkica na velikoj slici u profilu (#lobbyFrame) - i kad gledaš svoj i kad gledaš tuđi profil
     const lobbyFrame = document.getElementById('lobbyFrame');
     const viewedUid = (typeof viewedProfileUser !== 'undefined' && viewedProfileUser && viewedProfileUser.uid)
       ? viewedProfileUser.uid
@@ -96,22 +212,18 @@ setInterval(async () => {
       window.renderTopWarnBadge(lobbyFrame, allPlayers[viewedUid].warnings || 0, true);
     }
 
-    // 2. Prikaz tačkica na vrhu slike za stolom u sobi (#screenRoom .seat) za SVE igrače
-    if (window.roomSeatsData) {
-      document.querySelectorAll('#screenRoom .seat').forEach(seatEl => {
-        const idx = seatEl.getAttribute('data-seat');
-        const s = window.roomSeatsData[idx];
-        const card = seatEl.querySelector('.seat-card');
-        if (card && s && s.uid) {
-          const wCount = (allPlayers[s.uid] && allPlayers[s.uid].warnings !== undefined)
-            ? Number(allPlayers[s.uid].warnings)
-            : Number(s.warnings || 0);
-          window.renderTopWarnBadge(card, wCount, false);
-        }
-      });
-    }
+    document.querySelectorAll('#screenRoom .seat').forEach(seatEl => {
+      const idx = seatEl.getAttribute('data-seat');
+      const s = liveSeats[idx];
+      const card = seatEl.querySelector('.seat-card');
+      if (card && s && s.uid) {
+        const wCount = (allPlayers[s.uid] && allPlayers[s.uid].warnings !== undefined)
+          ? Number(allPlayers[s.uid].warnings)
+          : Number(s.warnings || 0);
+        window.renderTopWarnBadge(card, wCount, false);
+      }
+    });
 
-    // 3. Sinhronizacija trenutnog korisnika (ban, novčići, rang, opomene)
     if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid && !isBoss) {
       const banRes = await fetch(NKC_DB_FIXED + '/bannedUsers/' + currentUser.uid + '.json');
       const banData = await banRes.json();
