@@ -381,10 +381,7 @@ sessionStorage.removeItem('nkc_logged_out_now');
         if (document.getElementById('lobbyName')) document.getElementById('lobbyName').textContent = 'CARSKI BOSS';
         if (document.getElementById('lobbyRank')) document.getElementById('lobbyRank').textContent = '👑 CARSKI BOSS';
         if (document.getElementById('lobbyCoins')) document.getElementById('lobbyCoins').textContent = '∞';
-        const av = document.getElementById('lobbyAvatar');
-        if (av && (!p.photo || p.photo === 'ai-icon.png' || av.src.includes('badges/boss'))) {
-          av.src = 'ai-icon.png';
-        }
+        
       }
 
       if (typeof currentUser !== 'undefined' && currentUser) Object.assign(currentUser, p);
@@ -424,4 +421,60 @@ sessionStorage.removeItem('nkc_logged_out_now');
       window.location.href = window.location.pathname + '?logout=' + Date.now();
     }
   }, true);
+      // Trajna promena profilne slike klikom na kamericu 📷
+  window.changeProfilePhoto = function(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = async function() {
+        const canvas = document.createElement('canvas');
+        const size = 256;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+        const av = document.getElementById('lobbyAvatar');
+        if (av) av.src = dataUrl;
+
+        const raw = localStorage.getItem('nkc_permanent_session') || localStorage.getItem('nkc_saved_user');
+        if (raw) {
+          try {
+            const p = JSON.parse(raw);
+            p.photo = dataUrl;
+            const str = JSON.stringify(p);
+            localStorage.setItem('nkc_permanent_session', str);
+            localStorage.setItem('nkc_saved_user', str);
+            localStorage.setItem('currentUser', str);
+            window.currentUser = p;
+
+            const accs = getSavedAccounts();
+            if (accs.length > 0 && accs[0].email === p.email) {
+              accs[0].photo = dataUrl;
+              localStorage.setItem('nkc_fb_accounts', JSON.stringify(accs));
+            }
+
+            if (p.uid) {
+              await fetch(DB_BASE + '/players/' + p.uid + '/photo.json', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dataUrl)
+              });
+            }
+          } catch (err) {}
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
 })();
