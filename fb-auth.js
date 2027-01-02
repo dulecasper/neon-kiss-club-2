@@ -299,12 +299,32 @@
   }
 
     // Čuvamo i rezervnu kopiju sesije da je app.js ne može slučajno obrisati pri osvežavanju
-  function restoreSessionOnLoad() {
-    const raw = localStorage.getItem('nkc_saved_user') || localStorage.getItem('nkc_permanent_session');
+    function restoreSessionOnLoad() {
+    let raw = localStorage.getItem('nkc_saved_user') || localStorage.getItem('nkc_permanent_session');
+    
+    if (!raw && !sessionStorage.getItem('nkc_logged_out_now')) {
+      const accs = getSavedAccounts();
+      if (accs && accs.length > 0 && accs[0].email) {
+        const isBoss = (accs[0].email.toLowerCase() === BOSS_EMAIL);
+        const restored = {
+          uid: isBoss ? 'boss_duki' : accs[0].email.replace(/[^a-z0-9]/gi, '_'),
+          email: accs[0].email,
+          name: isBoss ? 'CARSKI BOSS' : (accs[0].name || 'Igrač'),
+          photo: accs[0].photo || 'ai-icon.png',
+          coins: isBoss ? 999999 : 4000,
+          level: isBoss ? 17 : 1,
+          rankId: isBoss ? 17 : 1,
+          isBoss: isBoss
+        };
+        raw = JSON.stringify(restored);
+      }
+    }
+
     if (!raw) {
       buildFacebookAuthScreen();
       return;
     }
+
     try {
       const p = JSON.parse(raw);
       if (!p || !p.email) {
@@ -315,6 +335,9 @@
       localStorage.setItem('nkc_permanent_session', raw);
       window.currentUser = p;
 
+      const ov = document.getElementById('nkc-fb-auth-overlay');
+      if (ov) ov.remove();
+
       const lobby = document.getElementById('screenLobby');
       if (lobby) {
         lobby.classList.add('active');
@@ -323,15 +346,11 @@
       if (document.getElementById('lobbyName')) document.getElementById('lobbyName').textContent = p.name || 'Igrač';
       if (document.getElementById('lobbyAvatar')) document.getElementById('lobbyAvatar').src = p.photo || 'ai-icon.png';
       if (document.getElementById('lobbyCoins')) document.getElementById('lobbyCoins').textContent = (p.email.toLowerCase() === BOSS_EMAIL) ? '∞' : (p.coins || 0);
-        // Obavesti app.js i profile-fix.js da je korisnik već ulogovan
-      if (typeof initLobby === 'function') initLobby();
-      if (typeof loadPlayerData === 'function') loadPlayerData(p.uid);
-      if (typeof renderLobby === 'function') renderLobby();
-
     } catch (e) {
       buildFacebookAuthScreen();
     }
   }
+
 
   restoreSessionOnLoad();
 
