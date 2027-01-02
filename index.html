@@ -2011,26 +2011,228 @@ setInterval(syncRoom, 2000);
 <script src="casino-slot.js?v=6"></script>
 <script src="games-hub.js?v=3"></script>
 <script src="darts-game.js?v=2"></script>
- <script>
+
+<script>
+const BOSS_DB_FIXED = "https://neon-kiss-club-2-default-rtdb.firebaseio.com";
+
+const BOSS_RANK_NAMES = {
+  1: "1 - Novajlija", 2: "2 - Napredni", 3: "3 - Zvezda kluba", 4: "4 - Osvajač",
+  5: "5 - VIP 1", 6: "6 - VIP 2", 7: "7 - VIP 3", 8: "8 - VIP 4", 9: "9 - VIP 5",
+  10: "10 - VIP 6", 11: "11 - VIP 7", 12: "12 - VIP 8", 13: "13 - VIP 9", 14: "14 - VIP 10",
+  15: "15 - MODERATOR", 16: "16 - Legendary", 17: "17 - Mistik", 99: "👑 BOSS"
+};
+
+let bossListLoadedOnce = false;
+
+async function forceFillBossLists() {
+  try {
+    const res = await fetch(BOSS_DB_FIXED + "/players.json");
+    const players = (await res.json()) || {};
+    const selCoins = document.getElementById("bossCoinsPlayer");
+    const selRank = document.getElementById("bossRankPlayer");
+    const selBan = document.getElementById("bossBanPlayer");
+    const selWarn = document.getElementById("bossWarnPlayer");
+    if (!selCoins || !selRank || !selBan || !selWarn) return;
+
+    const prevWarn = selWarn.value;
+    const prevCoins = selCoins.value;
+    const prevRank = selRank.value;
+    const prevBan = selBan.value;
+
+    selWarn.innerHTML = '<option value="">Izaberi igrača...</option>';
+    selCoins.innerHTML = '<option value="">Izaberi igrača...</option>';
+    selRank.innerHTML = '<option value="">Izaberi igrača...</option>';
+    selBan.innerHTML = '<option value="">Izaberi igrača...</option>';
+
+    Object.entries(players).forEach(([keyUid, p]) => {
+      if (!p || typeof p !== "object") return;
+      const uid = p.uid || keyUid;
+      if (uid === "boss_duki") return;
+      const pName = p.name || p.email || ("Igrač " + uid.slice(0, 5));
+      const pCoins = Number(p.coins) || 0;
+      const pRank = p.rankId || 1;
+      const w = Number(p.warnings) || 0;
+
+      selCoins.innerHTML += '<option value="' + uid + '">' + pName + ' (🪙 ' + pCoins + ')</option>';
+      selRank.innerHTML += '<option value="' + uid + '">' + pName + ' (trenutno: Nivo ' + pRank + ')</option>';
+      selBan.innerHTML += '<option value="' + uid + '">' + pName + (p.ip ? ' [' + p.ip + ']' : '') + '</option>';
+      selWarn.innerHTML += '<option value="' + uid + '">' + pName + ' (🔴 ' + w + '/3)</option>';
+    });
+
+    if (prevWarn) selWarn.value = prevWarn;
+    if (prevCoins) selCoins.value = prevCoins;
+    if (prevRank) selRank.value = prevRank;
+    if (prevBan) selBan.value = prevBan;
+  } catch (e) {}
+}
+
+async function sendOrTakeCoinsFixed(isAdd) {
+  const uid = document.getElementById("bossCoinsPlayer")?.value;
+  const amt = parseInt(document.getElementById("bossCoinsAmount")?.value, 10);
+  const msg = document.getElementById("bossCoinsMsg");
+  if (!uid || !amt || amt <= 0) {
+    if (msg) { msg.style.color = "#f87171"; msg.textContent = "Izaberi igrača i unesi iznos!"; }
+    return;
+  }
+  try {
+    const url = BOSS_DB_FIXED + "/players/" + uid + ".json";
+    const res = await fetch(url);
+    const p = (await res.json()) || {};
+    const newCoins = Math.max(0, (Number(p.coins) || 0) + (isAdd ? amt : -amt));
+    await fetch(url, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ uid: uid, coins: newCoins })
+    });
+    if (msg) {
+      msg.style.color = "#4ade80";
+      msg.textContent = (isAdd ? "✅ Poslato +" : "✅ Skinuto -") + amt + " novčića!";
+    }
+    document.getElementById("bossCoinsAmount").value = "";
+    await forceFillBossLists();
+  } catch (e) {
+    if (msg) { msg.style.color = "#f87171"; msg.textContent = "Greška pri slanju novčića!"; }
+  }
+}
+async function handleBossRank() {
+  const uid = document.getElementById("bossRankPlayer")?.value;
+  const rankSel = document.getElementById("bossRankSelect");
+  const rankId = parseInt(rankSel?.value, 10);
+  const msg = document.getElementById("bossRankMsg");
+  if (!uid || !rankId) {
+    if (msg) { msg.style.color = "#f87171"; msg.textContent = "Izaberi igrača i rang!"; }
+    return;
+  }
+  const rankName = BOSS_RANK_NAMES[rankId] || ("Nivo " + rankId);
+  try {
+    await fetch(BOSS_DB_FIXED + "/players/" + uid + ".json", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        uid: uid,
+        rankId: rankId,
+        level: rankId,
+        rankName: rankName,
+        isMod: (rankId === 15),
+        isBoss: (rankId === 99),
+        role: (rankId === 99 ? "boss" : (rankId === 15 ? "mod" : "player"))
+      })
+    });
+    if (msg) { msg.style.color = "#4ade80"; msg.textContent = "✅ Dodeljen rang: " + rankName; }
+    await forceFillBossLists();
+  } catch (e) {
+    if (msg) { msg.style.color = "#f87171"; msg.textContent = "Greška pri dodeli ranga!"; }
+  }
+}
+
+async function handleBossWarn(isAdd) {
+  const uid = document.getElementById("bossWarnPlayer")?.value;
+  const msg = document.getElementById("bossWarnMsg");
+  if (!uid) {
+    if (msg) { msg.style.color = "#f87171"; msg.textContent = "Izaberi igrača!"; }
+    return;
+  }
+  try {
+    const url = BOSS_DB_FIXED + "/players/" + uid + ".json";
+    const res = await fetch(url);
+    const p = (await res.json()) || {};
+    const newWarn = Math.max(0, Math.min(3, (Number(p.warnings) || 0) + (isAdd ? 1 : -1)));
+    await fetch(url, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ uid: uid, warnings: newWarn })
+    });
+    if (msg) {
+      msg.style.color = newWarn >= 3 ? "#ef4444" : "#4ade80";
+      msg.textContent = "✅ Opomene ažurirane: " + newWarn + "/3" + (newWarn >= 3 ? " (PRED BAN!)" : "");
+    }
+    await forceFillBossLists();
+  } catch (e) {
+    if (msg) { msg.style.color = "#f87171"; msg.textContent = "Greška pri opomenama!"; }
+  }
+}
+
+async function handleBossBan(isBan) {
+  const uid = document.getElementById("bossBanPlayer")?.value;
+  const manualIp = (document.getElementById("bossManualIp")?.value || "").trim();
+  const days = document.getElementById("bossBanDays")?.value || "permanent";
+  const msg = document.getElementById("bossBanMsg");
+  if (!uid && !manualIp) {
+    if (msg) { msg.style.color = "#f87171"; msg.textContent = "Izaberi igrača ili unesi IP!"; }
+    return;
+  }
+  const until = days === "permanent" ? "permanent" : (Date.now() + Number(days) * 86400000);
+  try {
+    if (uid) {
+      await fetch(BOSS_DB_FIXED + "/bannedUsers/" + uid + ".json", {
+        method: isBan ? "PUT" : "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: isBan ? JSON.stringify({ uid: uid, until: until, bannedAt: Date.now() }) : null
+      });
+      if (isBan) {
+        const sRes = await fetch(BOSS_DB_FIXED + "/room1/seats.json");
+        const seats = (await sRes.json()) || {};
+        for (const idx of Object.keys(seats)) {
+          if (seats[idx] && seats[idx].uid === uid) {
+            await fetch(BOSS_DB_FIXED + "/room1/seats/" + idx + ".json", { method: "DELETE" });
+          }
+        }
+      }
+    }
+    if (manualIp) {
+      const safeIp = manualIp.replace(/\./g, "_");
+      await fetch(BOSS_DB_FIXED + "/bannedIps/" + safeIp + ".json", {
+        method: isBan ? "PUT" : "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: isBan ? JSON.stringify({ ip: manualIp, until: until, bannedAt: Date.now() }) : null
+      });
+    }
+    if (msg) {
+      msg.style.color = isBan ? "#f87171" : "#4ade80";
+      msg.textContent = isBan ? "🚫 Ban je aktiviran!" : "✅ Ban je skinut!";
+    }
+  } catch (e) {
+    if (msg) { msg.style.color = "#f87171"; msg.textContent = "Greška pri banovanju!"; }
+  }
+}
+
+document.addEventListener("click", function(e) {
+  const id = e.target && e.target.id;
+  if (id === "btnGiveCoins") { e.preventDefault(); e.stopImmediatePropagation(); sendOrTakeCoinsFixed(true); }
+  else if (id === "btnTakeCoins") { e.preventDefault(); e.stopImmediatePropagation(); sendOrTakeCoinsFixed(false); }
+  else if (id === "btnSetRank" || id === "btnGiveRank" || id === "btnBossSetRank") { e.preventDefault(); e.stopImmediatePropagation(); handleBossRank(); }
+  else if (id === "btnBossAddWarn") { e.preventDefault(); e.stopImmediatePropagation(); handleBossWarn(true); }
+  else if (id === "btnBossRemWarn") { e.preventDefault(); e.stopImmediatePropagation(); handleBossWarn(false); }
+  else if (id === "btnBanIp" || id === "btnBossBanIp") { e.preventDefault(); e.stopImmediatePropagation(); handleBossBan(true); }
+  else if (id === "btnUnbanIp" || id === "btnBossUnbanIp") { e.preventDefault(); e.stopImmediatePropagation(); handleBossBan(false); }
+}, true);
+
 setInterval(function() {
-  var newBossBtn = document.getElementById('btnProfileBossPanel');
-  var rankEl = document.getElementById('lobbyRank');
-  if (newBossBtn && rankEl) {
-    var rankTxt = (rankEl.textContent || '').toUpperCase();
-    if (rankTxt.indexOf('CARSKI BOSS') !== -1 || rankTxt.indexOf('BOSS') !== -1) {
-      newBossBtn.style.display = 'inline-block';
+  var newBossBtn = document.getElementById("btnProfileBossPanel");
+  var rankEl = document.getElementById("lobbyRank");
+  var isBossMail = (typeof currentUser !== "undefined" && currentUser && currentUser.email && currentUser.email.toLowerCase() === "dulecasper@gmail.com");
+  if (newBossBtn) {
+    var rankTxt = rankEl ? (rankEl.textContent || "").toUpperCase() : "";
+    if (isBossMail || rankTxt.indexOf("CARSKI BOSS") !== -1 || rankTxt.indexOf("BOSS") !== -1) {
+      newBossBtn.style.display = "inline-block";
+      if (!bossListLoadedOnce) {
+        bossListLoadedOnce = true;
+        forceFillBossLists();
+      }
     } else {
-      newBossBtn.style.display = 'none';
+      newBossBtn.style.display = "none";
     }
   }
 }, 1000);
 </script>
+</body>
+</html>
+
 
 
 
   
 
-</body>
-</html>
+
 
       
