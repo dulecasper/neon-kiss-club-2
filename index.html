@@ -821,16 +821,11 @@ if (typeof renderProfileView === "function") renderProfileView(user);
       } catch (e) {}
     })();
 
-    // Otvaranje Menija
-    document.getElementById("btnOpenMenu").onclick = function() {
-      const bossBtn = document.getElementById("btnOpenBossPanel");
-      if (currentUser && currentUser.isBoss) {
-        bossBtn.classList.remove("hidden");
-      } else {
-        bossBtn.classList.add("hidden");
-      }
-      document.getElementById("modalMenu").classList.remove("hidden");
-    };
+          // Otvaranje Menija
+      document.getElementById("btnOpenMenu").onclick = function() {
+        document.getElementById("modalMenu").classList.remove("hidden");
+      };
+
 
         // Otvaranje BOSS Panela i učitavanje liste svih igrača
   const BOSS_DB_URL = "https://neon-kiss-club-2-default-rtdb.firebaseio.com";
@@ -864,13 +859,18 @@ if (typeof renderProfileView === "function") renderProfileView(user);
     });
   }
 
-  document.getElementById("btnOpenBossPanel").onclick = async function() {
-    const isBoss = (currentUser && currentUser.isBoss) || document.body.innerText.includes("CARSKI BOSS");
-    if (!isBoss) return;
-    document.getElementById("modalMenu").classList.add("hidden");
-    document.getElementById("modalBossPanel").classList.remove("hidden");
-    await loadBossPlayersList();
-  };
+       document.getElementById("btnProfileBossPanel").onclick = async function() {
+        const bp = document.getElementById("modalBossPanel");
+        document.body.appendChild(bp);
+        bp.classList.remove("hidden");
+        bp.style.display = "block";
+        bp.style.position = "fixed";
+        bp.style.inset = "0";
+        bp.style.zIndex = "999999";
+        await loadBossPlayersList();
+      };
+ 
+  
 
   // Slanje i skidanje parica
   async function updatePlayerCoins(isAdd) {
